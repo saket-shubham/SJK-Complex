@@ -1,0 +1,11 @@
+/*
+ * Loaded only when scripts are switched off (see the <noscript> in app/root.tsx).
+ *
+ * A few components keep part of their content closed until a script opens it. Without
+ * scripts nothing could open it, so here it is all shown.
+ */
+
+/* Tabs: every panel is shown, one under the other. */
+[role='tabpanel'] {
+  display: block;
+}

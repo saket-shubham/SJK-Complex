@@ -1,0 +1,68 @@
+Complete Website Sitemap
+Planning draft v1.0; 18 December 2026
+Information architecture and screen inventory for the website-first B2B + B2C release. Routes are proposed naming conventions; they are not deployed URLs. P0 means launch; P1 means later enhancement; F means future multi-vendor or app.
+1. Primary navigation
+Use a shared header on desktop and mobile: brand/home, prominent product search, category menu, shop by requirement (home, office, business), bulk request, account and cart. Footer: customer support, delivery/returns, privacy, terms and contact. Mobile navigation prioritises search, categories, account and cart.
+Public route | Screen / main purpose | Priority | 
+/ | Home: search, shop by requirement, featured categories and business enquiry. | P0 | 
+/categories | Browse all hardware categories and nested categories. | P0 | 
+/c/:category | Category listing with filters, sort and product cards. | P0 | 
+/search?q=… | Search results; filters, empty state and recent queries. | P0 | 
+/brands; /brands/:slug | Approved brands list and brand catalogue. | P1 | 
+/p/:slug | Product details, variant and pack selection, price, availability, cart and quote action. | P0 | 
+/solutions/:segment | Home, office or business-specific collections; same product catalogue. | P1 | 
+/bulk-quote | Bulk request form; request status after sign-in. | P0 | 
+/compare; /wishlist | Structured product comparison and saved products. | P1 | 
+Category taxonomy
+Home → Categories → Category → Subcategory → Product → Variant. Proposed launch: door/window fittings; cabinet/furniture hardware; kitchen hardware; plumbing fittings; fasteners/fixings; bathroom accessories; storage; office maintenance. Category attributes drive filters, rather than separate duplicate pages for each pack or finish.
+2. Checkout, accounts and support
+Route | Screen / action | Priority | 
+/cart | Edit quantities, remove items, view current subtotal, check eligibility. | P0 | 
+/checkout | Sign-in gate, address, shipping, price validation, terms and payment. | P0 | 
+/checkout/payment-result | Display processing, success or failure; confirm via server status. | P0 | 
+/order-confirmation/:id | Confirmation, order reference and next steps. | P0 | 
+/login; /register | Authentication and basic account verification. | P0 | 
+/account | Customer account dashboard. | P0 | 
+/account/profile; /account/addresses | Own profile and delivery/billing addresses. | P0 | 
+/account/orders; /account/orders/:id | Order history, tracking, invoice and eligible returns. | P0 | 
+/account/returns | Return/refund requests and current status. | P0 | 
+/account/wishlist | Saved product list and project list (later). | P1 | 
+/help; /contact | Support routes, clear contact and complaint process. | P0 | 
+/policy/:slug | Shipping, returns, privacy, terms and reviewed policy pages. | P0 | 
+Retail user journey
+Home or search → filtered listing → product → variant/pack → cart → delivery eligibility → verified account/checkout → payment result → confirmation → order detail. Payment failures return to a recoverable checkout; stock or price changes show an explicit message before the buyer reconfirms.
+Cross-screen states
+Every data-driven screen needs loading, empty, unavailable, validation failure and server error views. Private routes require authentication; IDs alone never establish permission. Search and listing state should survive back navigation.
+3. Business buyer and staff navigation
+Route | Purpose | Priority | 
+/business | Business purchasing overview and enquiry entry. | P0 | 
+/business/apply | Company profile and verification request. | P0 | 
+/account/business | Company profile and approved business status. | P0 | 
+/account/quotes | Quote requests with status and history. | P0 | 
+/account/quotes/:id | Current revision, validity, item details, accept/decline and order reference. | P0 | 
+/account/purchase-lists | Project lists and reorder from previous purchase. | P1 | 
+/admin | Restricted staff dashboard: orders, stock, quotes and exceptions. | P0 | 
+/admin/catalogue; /admin/categories | Catalogue drafts, attributes, variants, pricing, publication and imports. | P0 | 
+/admin/inventory; /admin/suppliers | Stock movements, reservations and approved supplier records. | P0 | 
+/admin/orders; /admin/returns | Order fulfilment, return review and refund status. | P0 | 
+/admin/businesses; /admin/quotes | Business verification, quote revisions and status. | P0 | 
+/admin/reports; /admin/settings | Authorised reporting, roles, configuration and audit. | P0 | 
+Business journey
+Business page or product → company profile → manual verification → bulk request → staff-reviewed quotation → buyer reviews current revision → accepts → stock/price validation → order or assisted review → delivery status and invoice.
+4. Future navigation and release boundaries
+Future route | Purpose / dependency | 
+/seller/apply | Independent seller registration; approved business verification and agreement. | 
+/seller/dashboard | Seller-scoped orders, stock and alerts; seller identity and permissions required. | 
+/seller/offers | Manage independent offers against common catalogue; moderation and publication rules. | 
+/seller/orders; /seller/returns | Seller-specific fulfilment and customer issue management; split-order rules. | 
+/seller/settlements | Ledger-based settlement records, commission and reconciliation; provider/legal review. | 
+/admin/sellers; /admin/moderation | Seller approval, listing moderation, disputes and performance. | 
+/p/:slug (enhanced) | Compare eligible seller offers without duplicating product pages. | 
+Mobile app | Same APIs and account/order/quote data; app-specific navigation only. | 
+Design review checklist
+All P0 screens have responsive desktop and mobile examples; navigation links connect to their intended destinations.
+Product cards and details show pack sizes and exact selected variant. Filters describe measurable attributes and hide irrelevant ones.
+Checkout totals and quote revisions are readable before acceptance. Do not rely only on colour for status or field errors.
+Staff routes are excluded from public navigation and protected on the server. Future routes remain disabled until their operational and security prerequisites are met.
+Cross-document traceability
+Catalogue and account routes implement SRS FR-01–08; cart and checkout implement FR-09–15; business and staff routes implement FR-16–23. Architecture document defines APIs, roles, database and state controls for these screens. Actual route paths may change with implementation; preserve requirement IDs and user journeys.

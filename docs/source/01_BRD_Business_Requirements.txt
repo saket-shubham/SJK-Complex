@@ -1,0 +1,53 @@
+Business Requirements Document (BRD)
+Planning draft v1.0; 18 December 2026
+Decision brief for a website-first hardware commerce business serving individual buyers and business customers. This document defines the proposed launch scope, business outcomes, operational ownership and decisions to validate before development.
+1. Business vision and launch model
+Build one online destination for non-restricted home improvement, office maintenance and general business supplies. Launch as a single merchant selling to both B2C (business-to-consumer) and B2B (business-to-business) customers. Use a catalogue and inventory design that can later support independent sellers without redesigning the whole platform.
+Segment | Primary need | Proposed experience | 
+Homeowners / individuals | Find compatible products in small quantities. | Browse specifications, compare variants, clear pack size, checkout and tracking. | 
+Offices / facilities | Repeat maintenance purchases. | Saved lists, account details, invoices and repeat orders. | 
+Contractors / project buyers | Multiple items and quantity requirements. | Project lists, quote requests and agreed delivery schedules. | 
+Factory / business buyers | Recurring general maintenance and procurement. | Verified business profile, bulk quotation and purchase-order reference. | 
+2. Value proposition
+Accurate dimensions, material, finish, pack size and compatibility reduce wrong-item orders.
+Retail checkout plus a selective, human-reviewed bulk quotation workflow serve different buying habits.
+Transparent availability, delivery eligibility, complete prices and support build customer trust.
+3. Scope and boundaries
+Launch must-have | Later, after demand validation | 
+Mobile-responsive web storefront; account, search, filters, product details, cart and order history. | Native mobile application; shared authenticated APIs. | 
+Retail checkout; serviceability check; tax/invoice support subject to approval; returns and support. | Integrated search by image; enhanced recommendations; multilingual catalogue expansion. | 
+B2B account; bulk enquiry; quote revision and acceptance; assisted fulfilment. | Independent sellers, seller portal, seller-specific payouts and disputes. | 
+Staff catalogue, stock, orders, quotes and audit history. | Supplier stock sync, multiple warehouses and sophisticated procurement reporting. | 
+Initial product catalogue
+Pilot categories proposed for review: door and window fittings, cabinet/furniture fittings, kitchen organisers, plumbing fittings, fasteners and fixings, bathroom accessories, storage and office maintenance. A target of 300–500 approved SKUs is a planning assumption, not validated demand. Catalogue expansion requires product safety and compliance review. Regulated or inherently dangerous goods are out of launch scope.
+Operating model
+Begin with one responsible merchant and a controlled catalogue; decide whether stock is held locally or fulfilled by approved business suppliers.
+Before publishing stock or delivery promises, confirm availability, lead time, pack quantities, returns ownership and supplier accountability.
+Use realistic serviceable PIN codes and a documented process for unavailable, damaged, incorrect and returned goods.
+4. Operational ownership and launch gates
+Responsibility | Required outcome | 
+Business sponsor / responsible adult | Approve commercial scope, supplier arrangements, funding and legal/compliance decisions. | 
+Product owner | Own catalogue rules, roadmap, acceptance criteria and change approvals. | 
+Operations / support | Maintain availability; handle orders, quotes, complaints, dispatch and refunds. | 
+Engineering / QA | Build, test, monitor and document the system; control access and maintain backups. | 
+Finance / compliance advisor | Validate entity, tax and invoicing setup, privacy, consumer terms, returns and payment arrangements before accepting live orders. | 
+Success metrics for pilot
+Baseline the following metrics in the pilot; set targets only after observing actual volume: eligible traffic-to-order conversion, search-to-product visits, quote response time and quote acceptance, order accuracy, on-time dispatch, cancellation/return rate, repeat-purchase rate and contribution after variable fulfilment costs.
+Launch gates
+Approved catalogue, accurate prices/stock and reviewed customer-facing policies.
+Test orders pass for individual and business accounts, including payment failure, cancellation, refund and stock-unavailable cases.
+Support owners, fulfilment process, reconciliation mechanism, backup restore and incident contacts documented.
+5. Delivery plan and open decisions
+Stage | Decision / deliverable | 
+Discovery (weeks 1–2) | Customer interviews, categories, operating model and requirements baseline. | 
+Design (weeks 2–4) | Brand identity, sitemap, responsive prototype and schema/API review. | 
+Build (weeks 4–11) | Storefront, administration, catalogue, B2B quote lifecycle and integrations. | 
+QA / launch (weeks 11–14) | Sandbox tests, user acceptance, data migration, training and limited pilot. | 
+The 14-week schedule is indicative, assumes overlapping work, and is not a vendor quote or a commitment. The responsible project owner should approve a schedule and budget after requirements, products and integrations are confirmed.
+Decisions that remain open
+Brand/domain, launch city or coverage area, catalogue owner, legal operating entity and responsible account holders.
+Existing supplier/warehouse arrangements, budget, fulfilment and delivery service levels, return rules and supported payment methods.
+Whether the first B2B release includes direct checkout for verified businesses or only assisted quotations; proposed default is both retail checkout and assisted quote requests.
+Commercial terms, tax classification and invoice fields require professional confirmation. Product scope and safety exclusions must be enforced before publication.
+Baseline and change control
+This BRD is a proposed planning baseline. Confirm open decisions with the responsible business owner, then update the SRS, sitemap and technical architecture together. Do not present provisional prices, stock, tax treatment or delivery promises as verified facts.

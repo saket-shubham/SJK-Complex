@@ -1,0 +1,112 @@
+# Runs on every push: the checks a developer runs with `npm run check`, then the browser tests
+# against the production build. It deploys nothing and uses no secrets.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Checks, tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: app
+          # Not a secret: this database server exists only while the job runs.
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: hardware_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d hardware_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      # Catches the emails the browser tests cause (registration, password recovery), so the
+      # tests can follow the links in them. Nothing leaves the job.
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 1025:1025
+          - 8025:8025
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      # Automated tests use this database and refuse any name that does not end in _test.
+      TEST_DATABASE_URL: postgresql://app:ci-only@127.0.0.1:5432/hardware_test
+      # A second database that does not exist yet, so that the "Apply migrations" step shows
+      # the migrations building the schema from nothing.
+      DATABASE_URL: postgresql://app:ci-only@127.0.0.1:5432/hardware_ci
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Formatting
+        run: npm run format:check
+
+      # The font licence file must match the installed font packages, and the share picture
+      # must be there. Needs no browser.
+      - name: Generated assets
+        run: npm run assets:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Apply migrations to an empty database
+        run: npm run db:deploy
+
+      - name: Unit and integration tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install the browser for the end-to-end tests
+        run: npx playwright install --with-deps --only-shell chromium
+
+      # Tests the build made two steps above.
+      - name: End-to-end tests
+        run: npx playwright test
+
+      - name: Keep the browser test report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+.react-router
+apps/api/src/generated
+apps/api/prisma/migrations
+playwright-report
+test-results
+package-lock.json
+*.md
+docs/source

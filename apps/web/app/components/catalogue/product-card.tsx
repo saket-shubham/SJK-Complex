@@ -1,0 +1,116 @@
+import type { ProductSummary } from '@app/contracts';
+import { Link } from 'react-router';
+import { LINK_CARD, STRETCHED_LINK } from '~/components/ui/card';
+import { Badge } from '~/components/ui/feedback';
+import { formatMoney, formatPack, formatPerPack, keepUnitsTogether } from '~/lib/format';
+import { CategoryIllustration } from './category-illustration';
+
+interface ProductCardProps {
+  product: ProductSummary;
+  /** The heading level that fits the page's outline where the card is used. */
+  heading?: 'h2' | 'h3';
+}
+
+/**
+ * One product in a list.
+ *
+ * It shows only what the API sent: name, brand, code, pack and price. Where a product comes
+ * in several sizes or packs, these are the first one's, and the card says how many there
+ * are. There is no stock line, rating or delivery promise, because none of those exists yet,
+ * and a demo product is labelled as one. The picture is the category's drawing, not a
+ * photograph of the item.
+ */
+export function ProductCard({ product, heading: Heading = 'h3' }: ProductCardProps) {
+  return (
+    <article className={`${LINK_CARD} h-full`}>
+      {/* The space at the top is the label's: it must not sit on the drawing. */}
+      <div className="relative rounded-t-lg bg-sunken px-4 pt-9 pb-3">
+        <CategoryIllustration
+          slug={product.category.slug}
+          className="mx-auto aspect-4/3 w-full max-w-36"
+        />
+        {product.demo ? (
+          <span className="absolute top-2 left-2">
+            <Badge tone="demo">Demo</Badge>
+          </span>
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="text-xs text-ink-muted">{product.category.name}</p>
+        {/* Headings are balanced across their lines by default. A product name reads better
+            filled line by line: balancing tends to part a size from its unit. A run of sizes
+            that is kept together ("900 × 300 × 1500 mm") can be wider than a card on a
+            phone: there it breaks, and does not stick out of the card. */}
+        <Heading className="mt-1 font-sans text-base leading-snug font-semibold text-wrap wrap-anywhere">
+          <Link to={`/p/${product.slug}`} className={STRETCHED_LINK}>
+            {keepUnitsTogether(product.title)}
+          </Link>
+        </Heading>
+        {product.brand !== null ? (
+          <p className="mt-1 text-xs text-ink-muted">{product.brand.name}</p>
+        ) : null}
+        <p className="mt-1 font-mono text-xs text-ink-muted">Code {product.sku}</p>
+        <div className="mt-auto pt-3">
+          <p className="text-sm text-ink-muted">{formatPack(product.pack)}</p>
+          {product.saleMode === 'quote_only' ? (
+            <p className="font-heading text-xl leading-tight font-semibold">Price on quotation</p>
+          ) : (
+            <>
+              <p className="font-heading text-2xl leading-tight font-semibold">
+                {formatMoney(product.price)}
+              </p>
+              <p className="text-sm text-ink-muted">
+                {formatPerPack(product.pack)}
+                {product.demo ? ', demo price' : ''}
+              </p>
+            </>
+          )}
+          {product.variantCount > 1 ? (
+            <p className="mt-1 text-sm text-ink-muted">One of {product.variantCount} options</p>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Products as a grid: two to a row on a phone, three on a tablet, four on a wide screen. */
+export function ProductGrid({
+  products,
+  heading,
+}: {
+  products: readonly ProductSummary[];
+  heading?: 'h2' | 'h3';
+}) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+      {products.map((product) => (
+        <li key={product.slug}>
+          <ProductCard product={product} heading={heading} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Grey shapes of a product grid, shown while results are on their way. */
+export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="rounded-lg border border-border bg-surface">
+          <div className="aspect-4/3 animate-pulse rounded-t-lg bg-sunken" />
+          <div className="space-y-2 p-3 sm:p-4">
+            <div className="h-3 w-1/2 animate-pulse rounded-sm bg-sunken" />
+            <div className="h-4 w-full animate-pulse rounded-sm bg-sunken" />
+            <div className="h-4 w-2/3 animate-pulse rounded-sm bg-sunken" />
+            <div className="h-7 w-1/3 animate-pulse rounded-sm bg-sunken" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

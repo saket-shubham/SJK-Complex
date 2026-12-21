@@ -1,0 +1,65 @@
+Software Requirements Specification (SRS)
+Planning draft v1.0; 18 December 2026
+Developer-facing specification for a single-merchant B2B + B2C storefront. Requirement IDs are stable references for estimation, implementation and testing. The BRD defines business scope; the sitemap defines screen routes; the architecture defines data and service boundaries.
+1. Actors, priorities and system boundaries
+Actor | Permissions / responsibilities | 
+Guest | Browse public catalogue and delivery estimates; add items to a cart; create account or sign in before placing an order. | 
+Customer | Manage own profile, addresses, cart, purchases and requests; cannot see another customer's information. | 
+Business buyer | Customer features plus company profile, quote requests, approved commercial pricing and PO references. | 
+Operations staff | Restricted catalogue, stock, order and quote functions according to assigned roles. | 
+Administrator | Manage assigned staff access, configuration, audit and approved product visibility; no routine shared credentials. | 
+Future seller | Reserved role only. No seller registration, payout or independent seller console in launch release. | 
+Priority notation: P0 = launch-critical; P1 = useful after stable pilot; F = future marketplace or app. Unless listed otherwise, all functional requirements below are P0. Only approved, non-restricted goods are eligible for customer purchase.
+System rules
+A product page represents one catalogue product with variants; each variant can have one or more internal offers, but only the platform merchant may publish offers at launch.
+Money is recorded as integer minor units with currency; all payable totals are calculated and validated server-side.
+Public prices reflect pack units and eligible delivery charges; applicable tax/invoice treatment is configured only after professional review.
+2. Storefront and catalogue requirements
+ID | Requirement | Acceptance condition | 
+FR-01 | Browse category and product pages; dedicated brand pages (P1). | Only approved active products appear; links address stable slugs; unavailable products are clearly labelled. | 
+FR-02 | Search by name, SKU and synonyms. | Search returns relevant approved records; no-result state offers alternate terms and support. | 
+FR-03 | Filter and sort catalogue. | Filter by category, brand, material, dimensions/finish where applicable, price and stock; controls combine and reset. | 
+FR-04 | Display product and variant details. | Photos, dimensions, material, pack size, model, availability, price, warranty/return policy and source documentation where approved. | 
+FR-05 | Manage cart. | Add, update, remove; verify quantities/offer at checkout; invalid item or stock change produces a clear notice. | 
+FR-06 | Delivery eligibility. | PIN code and parcel constraints determine eligible methods/estimate; unavailable locations cannot complete delivery order. | 
+FR-07 | Account and addresses. | Verify contact method, sign in/out, update own details and manage multiple addresses with access checks. | 
+FR-08 | Wishlist and compare (P1). | Saved lists persist for customer; compare like attributes without manufacturing missing values. | 
+Product data validation
+Required attributes: category, title, merchant offer, variant SKU, pack unit, minimum quantity, price/currency, availability, approved image, material and relevant measurements. Category-specific fields must be configurable; unknown specifications remain explicitly unknown. Duplicate SKU, negative stock, unsupported category, missing mandatory attributes and unapproved listing state block publication.
+3. Order, payment and fulfilment
+ID | Requirement | Acceptance condition | 
+FR-09 | Checkout and order creation. | Reprice cart on server, validate address, stock and terms; produce immutable order lines and one order reference. | 
+FR-10 | Payment integration. | Hosted provider flow in approved merchant account; verify signed callback/webhook and idempotency; no card data stored. | 
+FR-11 | Order status and tracking. | Customer sees only own order; confirmed, processing, shipped, delivered, cancelled and exception states recorded with timestamps. | 
+FR-12 | Inventory reservation. | Reserve stock atomically before confirmation; release expired/cancelled reservations; prevent negative availability. | 
+FR-13 | Invoice and order summary. | Generate confirmed order summary and approved invoice; preserve bill-to/ship-to, line pricing and tax snapshot. | 
+FR-14 | Returns and refund requests. | Eligible customer submits item/reason; staff reviews; status and refund references visible; no duplicate refund. | 
+FR-15 | Notifications. | Send permitted order/quote/dispatch updates; failures retried without repeating order/payment operations. | 
+State and exception rules
+Order: pending payment → confirmed → processing → shipped → delivered. Pending/confirmed orders may become cancelled if policy allows; fulfilment exceptions are explicit. Payment: initiated → authorised/captured, failed, expired or refunded (including partial when supported). Returns: requested → reviewed → accepted/rejected → received/resolved. Order and payment states remain separate. Review late callbacks, split shipments and refund failures before launch.
+4. B2B, back office and controls
+ID | Requirement | Acceptance condition | 
+FR-16 | Business profile. | Buyer submits company details and optional tax ID; staff approves after verification. Private data stays restricted. | 
+FR-17 | Bulk quote request. | Customer submits items, quantities, delivery PIN and notes; quote-only and unavailable items are distinguished. | 
+FR-18 | Quote management. | Staff creates/revises quote with validity date, pack sizes, prices, tax treatment, terms and availability. | 
+FR-19 | Quote acceptance. | Buyer accepts current non-expired revision; system revalidates availability and generates traceable order or assisted review. | 
+FR-20 | Reorder from purchase history (P1). | Copy previous order to editable cart using current stock/prices, never auto-charge. | 
+FR-21 | Back-office catalogue and stock. | Authorised staff creates drafts, reviews/publishes, imports validated CSV, records stock changes and approved supplier records. | 
+FR-22 | Back-office orders and quotes. | Search, filter and permitted transitions; record actor and reason for changes; support can review relevant orders only. | 
+FR-23 | Reports and audit. | Export authorised order/stock/quote data; filter date/status; audit changes to prices, permissions, stock and refunds. | 
+B2B pricing policy
+Tier prices are defined per offer, pack unit and quantity band. Business-specific quotes override standard prices only when approved and valid. Show non-overlapping quantity bands, minimum order constraints, expiry and shipping/tax treatment. No automatic credit or financing at launch; commercial agreements remain subject to approval.
+5. Non-functional and acceptance requirements
+ID | Proposed target | Verification | 
+NFR-01 | Responsive, keyboard-accessible storefront; readable contrast, labels and error states. | Desktop/mobile walkthrough and accessibility checks. | 
+NFR-02 | Initial performance target: p95 API response under 500 ms for ordinary catalogue reads under agreed pilot load (excluding third parties). | Load test on representative data; revise target with traffic estimates. | 
+NFR-03 | Staff MFA, role checks, HTTPS, password hashing or trusted identity provider, rate limits, secrets management. | Security test, role matrix, dependency and endpoint checks. | 
+NFR-04 | Personal data minimisation; retention and deletion policy; payment tokens/references only. | Data inventory and compliance review; account-access tests. | 
+NFR-05 | Daily backups and recovery exercise; initial RPO 24 h / RTO 8 h as proposed service targets. | Restore staging backup and record actual recovery results. | 
+NFR-06 | Logging/metrics without sensitive fields; alert on payment/order discrepancies and failed jobs. | Simulated webhook retry, reconciliation and incident review. | 
+Acceptance test pack
+B2C: search → variant → cart → eligible address → successful sandbox payment → order/stock reconciliation; repeat with failed, duplicate and delayed payment.
+B2B: profile → quote request → revision → expired quote blocked → current quote accepted → traceable order.
+Staff: least-privilege checks, stock import validation, refund audit, unavailable item and wrong-address handling.
+Release only after BRD scope approval, data readiness, security/backup checks and signed user acceptance by responsible owner.
+All numerical performance and recovery targets are provisional until the team confirms traffic, infrastructure and operational capacity.

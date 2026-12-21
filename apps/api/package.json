@@ -1,0 +1,50 @@
+{
+  "name": "@app/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NestJS API and background worker.",
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "predev": "npm run build",
+    "dev": "concurrently --kill-others-on-fail --names tsc,http,worker --prefix-colors auto \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch --enable-source-maps dist/main.js\" \"node --watch --enable-source-maps dist/worker.js\"",
+    "start": "node --enable-source-maps dist/main.js",
+    "start:worker": "node --enable-source-maps dist/worker.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:int": "vitest run --project integration",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:reset": "prisma migrate reset",
+    "db:seed": "npm run build && node --enable-source-maps dist/seed.js",
+    "admin:create": "npm run build && node --enable-source-maps dist/create-admin.js"
+  },
+  "dependencies": {
+    "@app/contracts": "0.1.0",
+    "@nestjs/common": "12.7.3",
+    "@nestjs/core": "12.7.3",
+    "@nestjs/platform-express": "12.7.3",
+    "@nestjs/swagger": "12.1.3",
+    "@nestjs/throttler": "6.8.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "5.3.0",
+    "helmet": "9.0.0",
+    "nestjs-pino": "5.3.2",
+    "nodemailer": "10.6.7",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "12.7.3",
+    "@types/express": "5.0.6",
+    "pino-pretty": "13.2.0",
+    "prisma": "7.10.1"
+  }
+}

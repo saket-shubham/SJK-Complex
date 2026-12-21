@@ -1,0 +1,72 @@
+Technical Architecture & Database Design
+Planning draft v1.0; 18 December 2026
+Proposed engineering blueprint for the website-first B2B + B2C release, designed to expand into a mobile application and an independent seller marketplace. This is a design draft, not an implemented or audited system.
+1. Architecture decision
+Use a modular monolith with well-defined service modules and a versioned API. This reduces launch complexity while preserving separate responsibilities for catalogue, offers, stock, carts, checkout, orders, quotes and accounts. Split services later only when measured scale or organisational needs justify it.
+Layer | Proposed component / responsibility | 
+Web client | Next.js + React, responsive HTML/CSS; public product pages and authenticated buyer/staff routes. | 
+API | Node.js + NestJS, REST /api/v1; validation, authorisation and application transactions. | 
+Data | PostgreSQL; constraints, transactions, indexes and migration history. | 
+Cache / jobs | Redis or managed queue when justified; rate limiting, reservation expiry, retries, notifications. | 
+Search | PostgreSQL search for pilot; Meilisearch if catalogue scale/relevance requires it. Index published records only. | 
+Object storage | Private uploaded documents; approved public product images via CDN; signed private access. | 
+Integrations | Approved hosted payment provider, shipping adapter, invoice/notification services; sandbox first. | 
+Future mobile | Flutter or React Native app uses existing API; no duplicated business logic. | 
+Conceptual data flow
+Browser / future app → HTTPS edge → web frontend → versioned API → PostgreSQL. API publishes asynchronous events through a transactional outbox to workers, search, notifications and integrations. Provider callbacks enter validated webhook endpoints. Staff use role-restricted admin screens.
+2. Core domain model and relationships
+PK = primary key, FK = foreign key, UQ = unique constraint. Use generated stable IDs, UTC timestamps, explicit statuses and immutable snapshots for financial/order records. Merchant is the only active seller type at launch.
+Entity | Key fields and links | Constraint / purpose | 
+users; roles; user_roles | id, contact, status; role_id, user_id FK | Unique verified contact; scoped roles. | 
+businesses; memberships | id, name, verification_status; business_id, user_id FK | Business membership authorises company context. | 
+addresses | id, user_id or business_id FK, PIN, address fields | One owning context; checkout copies snapshot. | 
+categories; brands | id, parent_id FK, slug; brand_id | Unique slugs per route; attribute schema by category. | 
+products | id, category_id, brand_id, title, slug, publication_state | Common descriptive catalogue; independent of seller price. | 
+variants | id, product_id FK, canonical_sku, attributes, pack_unit | UQ canonical SKU; valid category attributes. | 
+sellers | id, type, status, owner_business_id nullable | Seed single platform seller. Others disabled until marketplace release. | 
+offers; price_tiers | id, seller_id, variant_id, seller_sku, unit_price_minor, currency, status; offer_id, min_qty, tier_price_minor | UQ seller + seller SKU; valid quantity bands; offers separate from product. | 
+warehouses; inventory | warehouse_id, offer_id FK, on_hand, reserved | UQ warehouse + offer; on_hand ≥ reserved ≥ 0. | 
+suppliers; supplier_items | id, approval_status, contact; supplier_id, offer_id, lead_time | Internal approved supplier/offer link; not a marketplace seller. | 
+Catalogue relationship
+Category 1 → many Products; Product 1 → many Variants; Variant 1 → many Offers; Seller 1 → many Offers. Each Offer can have multiple stock records and tier prices. One platform seller at launch allows the same common product to receive further independent offers later.
+3. Transaction and procurement data
+Entity | Key fields and links | Integrity rule | 
+carts; cart_items | cart_id, user_id; offer_id, quantity | UQ cart + offer; positive pack quantity. | 
+stock_reservations; stock_movements | id, inventory_id, qty, expiry, status; movement_id, reason | Atomic reserve/release; append movement audit. | 
+orders; order_items | id, buyer_id, business_id nullable, totals, order_status; order_id, offer_id, seller_id, price/variant snapshot | Immutable line snapshot; sums match minor-unit totals. | 
+shipments; shipment_items | id, order_id, seller_id, carrier_ref, state; order_item_id, qty | Delivered/shipped quantities cannot exceed ordered quantity. | 
+payment_attempts; provider_events | id, order_id, provider_ref, amount, status; event_id, processed_at | UQ provider event/reference where applicable; idempotent callbacks. | 
+returns; refunds | id, order_item_id, quantity, reason, state; payment_id, amount, status | Refund total bounded by captured eligible amount; audited. | 
+quotes; quote_revisions; quote_items | buyer/business_id, status; quote_id, revision_no, valid_until; offer or requested item, quantity and pricing | UQ quote + revision; accept current valid revision only. | 
+audit_events; outbox_events | actor, object_type/id, action, created_at; event payload, state, retries | Append audit, scoped access; transactional outbox retries. | 
+Future marketplace extensions
+Add seller onboarding records, commissions, seller order groups, settlement ledger, payout/reconciliation records, disputes and seller-specific serviceability. Do not silently treat a single merchant order as a marketplace settlement. Model commission/refund allocation and approval requirements before enabling third-party sellers.
+4. API boundaries and critical workflows
+Module | Illustrative endpoints (API v1) | 
+Catalogue / search | GET /categories, /products, /products/:slug, /search; approved attributes and offer selection. | 
+Account / business | POST /auth/session; GET/PATCH /me; CRUD /me/addresses; POST /business-applications. | 
+Cart / checkout | GET /cart; POST/PATCH /cart/items; POST /checkout/validate; POST /orders with idempotency key. | 
+Payment / orders | POST /payments/session; POST /webhooks/payment; GET /me/orders/:id; POST /me/returns. | 
+Quotes | POST /quotes; GET /me/quotes/:id; POST /quotes/:id/accept; staff revision endpoints. | 
+Staff | Restricted /admin/catalogue, /inventory, /orders, /quotes, /businesses, /reports and /audit. | 
+Transaction workflow
+Server resolves valid offer, eligible delivery and pricing from current data; buyer confirms final totals.
+Create pending order and stock reservation in a database transaction; initialise approved payment flow outside that transaction.
+Verify provider webhook signature and identifiers; process each event once; reconcile amount/currency and transition eligible order to confirmed.
+Commit order/stock change and outbox event together; retry notifications and dispatch instructions independently. Expired or cancelled attempts release reservation under policy. Late captures are reconciled and escalated, not ignored.
+B2B workflow
+Quote request → staff review → revision with expiry and terms → buyer accepts current revision → revalidation of price/availability → order creation or required review. Store quote ID/revision on derived order; acceptance is idempotent.
+5. Security, deployment and verification
+Area | Design control | 
+Access and identity | Least privilege; staff MFA; per-resource ownership/tenant checks; secured sessions; no self-assignment of roles. | 
+Data protection | HTTPS, protected secrets, encryption at rest, redacted logs, private document storage and retention policy; never persist card details. | 
+Integrity | Minor-unit currency math, signed provider callbacks, unique idempotency keys, transactions, concurrency tests and daily reconciliation. | 
+Infrastructure | Separate development, staging and production; CI checks, reviewed migrations, managed database and object storage; rollback plan. | 
+Operations | Backup and restore drill, health checks, logs/metrics, incident contacts; alert failed callbacks, queue backlog and stock discrepancies. | 
+Release controls | Sandbox integrations, end-to-end journeys, access/security testing and responsible owner approval before live processing. | 
+Scalability and migration strategy
+Index product slugs, approved search attributes, offer/variant/seller IDs, customer/order timestamps and inventory keys. Measure queries before introducing additional caches.
+Seed platform merchant and keep seller_id on offers and order lines from day one. Use migrations with backfills, tests and rollback considerations before enabling new sellers.
+API maintains backwards compatibility for future mobile clients. Public catalogue/search indexes are derived data, not pricing or availability authority.
+Estimate pilot traffic, SKU count and peak simultaneous checkouts before choosing infrastructure size. Review BRD, SRS and sitemap together at each phase gate.
+Technology choices and schema are proposed; the engineering team must validate vendor capabilities, product data, security/privacy requirements, tax handling and provider agreements before implementation.

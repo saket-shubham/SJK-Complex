@@ -1,0 +1,75 @@
+{
+  "name": "hardware-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single-merchant B2B and B2C hardware supplies storefront (web, API, shared contracts).",
+  "type": "module",
+  "engines": {
+    "node": ">=26.14.0 <27",
+    "npm": ">=11"
+  },
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "codegen": "npm run build -w @app/contracts && npm run db:generate -w @app/api && npm run typegen -w @app/web",
+    "predev": "npm run codegen",
+    "dev": "concurrently --kill-others-on-fail --names contracts,api,web --prefix-colors auto \"npm run dev -w @app/contracts\" \"npm run dev -w @app/api\" \"npm run dev -w @app/web\"",
+    "prebuild": "npm run codegen",
+    "build": "npm run build -w @app/api && npm run build -w @app/web",
+    "start:api": "npm run start -w @app/api",
+    "start:worker": "npm run start:worker -w @app/api",
+    "start:web": "npm run start -w @app/web",
+    "prelint": "npm run codegen",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pretypecheck": "npm run codegen",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
+    "pretest": "npm run codegen",
+    "test": "npm run test --workspaces --if-present",
+    "pretest:e2e": "npm run build",
+    "test:e2e": "playwright test",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w @app/api",
+    "db:deploy": "npm run db:deploy -w @app/api",
+    "db:status": "npm run db:status -w @app/api",
+    "db:seed": "npm run db:seed -w @app/api",
+    "admin:create": "npm run admin:create -w @app/api --",
+    "db:reset": "npm run db:reset -w @app/api",
+    "assets": "node scripts/make-web-assets.mjs",
+    "assets:check": "node scripts/make-web-assets.mjs --check",
+    "check": "npm run format:check && npm run assets:check && npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "@scarf/scarf": false,
+    "fsevents": false,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
+  "scarfSettings": {
+    "enabled": false
+  }
+}
