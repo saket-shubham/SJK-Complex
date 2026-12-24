@@ -17,6 +17,8 @@ interface Head {
   ogUrl: string | undefined;
   ogImage: string | undefined;
   robotsHeader: string | undefined;
+  /** The blocks of structured data, as they were sent. */
+  data: string[];
 }
 
 async function headOf(request: APIRequestContext, path: string): Promise<Head> {
@@ -30,6 +32,9 @@ async function headOf(request: APIRequestContext, path: string): Promise<Head> {
     ogUrl: tag(/<meta property="og:url" content="([^"]*)"/),
     ogImage: tag(/<meta property="og:image" content="([^"]*)"/),
     robotsHeader: response.headers()['x-robots-tag'],
+    data: [
+      ...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ].map((match) => match[1] ?? ''),
   };
 }
 
@@ -41,6 +46,7 @@ test.describe('with search indexing switched on', () => {
     '/solutions/home',
     '/solutions/office',
     '/solutions/business',
+    '/business',
     '/help',
     '/contact',
   ];
@@ -77,8 +83,8 @@ test.describe('with search indexing switched on', () => {
       `/p/${PRODUCT.slug}?variant=DEMO-FF-5001-P200`,
       '/cart', // a visitor's own, and the checkout, which sends a visitor to sign in
       '/checkout',
-      '/bulk-quote', // planned pages
-      '/brands',
+      '/bulk-quote', // a form to sign in for, not content
+      '/compare', // one visitor's own choice of products
       '/login', // signing in and the pages the emailed links open
       '/register',
       '/forgot-password',
@@ -100,6 +106,70 @@ test.describe('with search indexing switched on', () => {
     // And a filtered one names no address of its own.
     const filtered = await headOf(request, `/c/${PRODUCT.category}?sort=price_asc`);
     expect(filtered.canonical).toBeUndefined();
+  });
+
+  test('a category describes its place in the store, on the public origin, and nothing else', async ({
+    request,
+  }) => {
+    for (const { slug } of CATEGORIES) {
+      const path = `/c/${slug}`;
+      const { data } = await headOf(request, path);
+      expect(data, path).toHaveLength(1);
+      const trail = JSON.parse(data[0] ?? '') as {
+        '@type': string;
+        itemListElement: { item?: string }[];
+      };
+      expect(trail['@type'], path).toBe('BreadcrumbList');
+      const addresses = trail.itemListElement.flatMap(({ item }) => item ?? []);
+      expect(addresses.length, path).toBeGreaterThan(0);
+      for (const address of addresses) {
+        expect(new URL(address).origin, `${path}: ${address}`).toBe(PUBLIC_ORIGIN);
+      }
+      expect(data[0], path).not.toMatch(/aggregateRating|"review"|availability/i);
+    }
+  });
+
+  test('samples, choices and searches name no address and describe nothing', async ({
+    request,
+  }) => {
+    const category = `/c/${PRODUCT.category}`;
+    for (const path of [
+      `/p/${PRODUCT.slug}`,
+      `/p/${PRODUCT.slug}?variant=DEMO-FF-5001-P200`,
+      `${category}?sort=price_asc`,
+      `${category}?attr=material%3AMild+steel`,
+      `${category}?page=2`,
+      `${category}?compare=${PRODUCT.slug}`,
+      // Only sample products are in them, so there is nothing to find yet.
+      '/brands',
+      '/brands/northfield-demo',
+      '/collections',
+      '/collections/put-up-shelves-demo',
+      `/compare?slug=${PRODUCT.slug}`,
+      '/search?q=hinge',
+    ]) {
+      const head = await headOf(request, path);
+      expect(head.status, path).toBe(200);
+      expect(head.robots, path).toBe('noindex, nofollow');
+      expect(head.canonical, path).toBeUndefined();
+      expect(head.data, path).toEqual([]);
+    }
+    for (const path of INDEXABLE.filter((address) => !address.startsWith('/c/'))) {
+      expect((await headOf(request, path)).data, path).toEqual([]);
+    }
+  });
+
+  test('the browser accepts the structured data of a category under the content policy', async ({
+    page,
+  }) => {
+    const refused: string[] = [];
+    page.on('console', (message) => {
+      if (/content security policy/i.test(message.text())) refused.push(message.text());
+    });
+    await page.goto(`/c/${PRODUCT.category}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    expect(refused).toEqual([]);
   });
 
   test('the account area and the back office show a crawler nothing at all', async ({

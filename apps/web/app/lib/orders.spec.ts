@@ -3,6 +3,7 @@ import type { Order } from '@app/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   checkedPaymentReturn,
+  goodsAfterCancellation,
   hasReturnableLine,
   isClosedUnsent,
   isPaidFor,
@@ -71,6 +72,21 @@ describe('moneyWasReceived', () => {
         ],
       }),
     ).toBe(true);
+  });
+});
+
+describe('goodsAfterCancellation', () => {
+  it('says the goods were released only when they never left', () => {
+    expect(goodsAfterCancellation({ shipment: null })).toMatch(/have been released/);
+    expect(goodsAfterCancellation({ shipment: { state: 'preparing' } })).toMatch(
+      /have been released/,
+    );
+  });
+
+  it('says a parcel was sent and did not arrive, and nothing about stock', () => {
+    const text = goodsAfterCancellation({ shipment: { state: 'undelivered' } });
+    expect(text).toMatch(/did not reach you/);
+    expect(text).not.toMatch(/released|stock/);
   });
 });
 

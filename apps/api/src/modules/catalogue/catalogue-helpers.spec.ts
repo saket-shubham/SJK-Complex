@@ -198,6 +198,12 @@ describe('toCsv', () => {
     expect(csvCell('-cmd')).toBe("'-cmd");
     // A negative number is a number, not a formula.
     expect(csvCell('-12.5')).toBe('-12.5');
+    expect(csvCell('-7')).toBe('-7');
+    // Something that only begins like a negative number is a formula all the same.
+    expect(csvCell('-1-1')).toBe("'-1-1");
+    expect(csvCell("-2+3+cmd|' /C calc'!A0")).toBe("'-2+3+cmd|' /C calc'!A0");
+    expect(csvCell('-.5+A1')).toBe("'-.5+A1");
+    expect(csvCell('-1.')).toBe("'-1.");
     expect(csvCell('plain')).toBe('plain');
   });
 });

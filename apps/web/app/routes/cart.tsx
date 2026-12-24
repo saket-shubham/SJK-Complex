@@ -16,6 +16,7 @@ import {
   packsText,
   unitPriceText,
 } from '~/components/checkout/order-parts';
+import { BuyingForNote, QuoteFromCart } from '~/components/quotes/business-parts';
 import { Button, ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, EmptyState, ErrorState } from '~/components/ui/feedback';
 import { TextInput } from '~/components/ui/field';
@@ -423,6 +424,7 @@ function Summary({ cart, signedIn }: { cart: Cart; signedIn: boolean }) {
           <p className="font-semibold">Put right the lines marked above to go on to checkout.</p>
         )}
       </div>
+      <QuoteFromCart />
     </section>
   );
 }
@@ -496,6 +498,8 @@ export default function CartPage({ loaderData, actionData }: Route.ComponentProp
               </p>
             </Alert>
           ) : null}
+
+          {lines.length > 0 ? <BuyingForNote buyingAs={cart.data.buyingAs} place="cart" /> : null}
 
           {guestCartWaiting ? (
             <Alert tone="info" title="You chose some items before you signed in">

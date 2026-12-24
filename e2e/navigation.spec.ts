@@ -195,6 +195,8 @@ test.describe('menu drawer (phone)', () => {
       'For home',
       'For offices',
       'For business',
+      'Collections',
+      'Brands',
       'Request a bulk quote',
       'Business purchasing',
       'Apply for a business account',
@@ -521,7 +523,7 @@ test.describe('account area', () => {
     );
   });
 
-  test('every page in its menu opens, and the ones that are not built say so', async ({ page }) => {
+  test('every page in its menu opens, and every one of them is built', async ({ page }) => {
     await signInAsDemo(page, DEMO.customer);
     await openPage(page, '/account');
     const hrefs = await page
@@ -530,23 +532,12 @@ test.describe('account area', () => {
       .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
 
     expect(hrefs).toHaveLength(9);
-    const built = [
-      '/account',
-      '/account/orders',
-      '/account/returns',
-      '/account/addresses',
-      '/account/profile',
-      '/account/business',
-    ];
+    // Quotes (Phase 9), the wish list and purchase lists (Phase 11) were the last three.
     for (const href of hrefs) {
       const response = await page.request.get(href);
       const html = await response.text();
       expect(response.status(), href).toBe(200);
-      if (built.includes(href)) {
-        expect(html, href).not.toContain('This page is not built yet');
-      } else {
-        expect(html, href).toContain('This page is not built yet');
-      }
+      expect(html, href).not.toContain('This page is not built yet');
     }
   });
 });
@@ -554,7 +545,7 @@ test.describe('account area', () => {
 test.describe('back office', () => {
   test('has a frame of its own, clearly not the store', async ({ page }) => {
     await signInAsDemo(page, DEMO.admin);
-    // A page that is still planned: the frame is the same around built and unbuilt pages.
+    // Any staff page: the frame is the same around all of them.
     await openPage(page, '/admin/quotes');
     const banner = page.getByRole('banner');
 
@@ -564,10 +555,13 @@ test.describe('back office', () => {
     await expect(banner).toContainText(DEMO.admin.name);
     await expect(banner.getByRole('button', { name: 'Sign out' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quotes');
-    await expect(page.getByRole('main').getByText('Planned', { exact: true })).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toContainText(
-      'Pages marked "Planned" are not built yet',
-    );
+    await expect(page.getByRole('main')).not.toContainText('This page is not built yet');
+    // The frame says what kind of build this is, on every staff page.
+    await expect(page.getByRole('contentinfo')).toContainText('Demonstration build');
+    // Of payments only: whether a carrier is simulated depends on the server's settings, and
+    // the page of a shipment says so where it is true.
+    await expect(page.getByRole('contentinfo')).toContainText('payments are simulated');
+    await expect(page.getByRole('contentinfo')).not.toContainText(/carriers? (is|are) simulated/);
     // Staff pages are never for search engines.
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
@@ -590,7 +584,8 @@ test.describe('back office', () => {
       exact: true,
     });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('link')).toHaveCount(16);
+    // Every staff page an administrator may open, "Collections" (Phase 11) the newest.
+    await expect(menu.getByRole('link')).toHaveCount(17);
     await expect(menu.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'aria-current',
       'page',

@@ -27,6 +27,15 @@ test.describe('design system page', () => {
       'Dialog and tabs',
       'Navigation',
       'Product lists and choices',
+      // Phase 11. "Keep for later" and "What happened to each line" are the headings two
+      // of its components bring with them, as they do on the pages that use them.
+      'Brands and collections',
+      'Comparing, keeping and ordering again',
+      'Keep for later',
+      'What happened to each line',
+      // Phase 9, with the heading of the business-price table.
+      'Quotations and business prices',
+      'Business prices',
       'Cart and order',
       'Table',
       'Cards',

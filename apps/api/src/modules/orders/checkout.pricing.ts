@@ -1,6 +1,7 @@
 import type {
   BasketDelivery,
   BasketDeliveryOption,
+  BuyingAs,
   CheckoutIssue,
   IndianStateCode,
   OpenOrder,
@@ -173,7 +174,10 @@ export function amountsOf(lines: readonly PricedLine[], deliveryMinor: number): 
 /**
  * The hash of an order as it would be placed: SHA-256 over everything an order copies and
  * charges. Arrays, in a fixed order, so that the same order always gives the same text.
- * A change of any price, quantity, name, address, method or charge gives another hash.
+ * A change of any price, quantity, name, address, method or charge gives another hash, and
+ * so does a change of for whom the order is priced and placed (Phase 9): a buyer who was
+ * shown an order as a business buyer and is none any more, or the other way round, is shown
+ * the order again.
  */
 export function pricingHashOf(order: {
   buyerId: string;
@@ -182,6 +186,7 @@ export function pricingHashOf(order: {
   billTo: OrderAddress;
   method: { code: string; name: string };
   amounts: OrderAmounts;
+  buyingAs: BuyingAs;
 }): string {
   const address = (a: OrderAddress): unknown[] => [
     a.fullName,
@@ -195,7 +200,7 @@ export function pricingHashOf(order: {
     a.country,
   ];
   const canonical = [
-    'order/1',
+    'order/2',
     order.buyerId,
     order.lines.map((line) => [
       line.source.offerId,
@@ -218,6 +223,7 @@ export function pricingHashOf(order: {
       order.amounts.taxMinor,
       order.amounts.totalMinor,
     ],
+    [order.buyingAs.audience, order.buyingAs.business?.id ?? null],
   ];
   return sha256Hex(JSON.stringify(canonical));
 }

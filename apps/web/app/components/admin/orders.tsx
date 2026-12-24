@@ -72,6 +72,8 @@ const SHIPMENT_TONES: Record<ShipmentState, Tone> = {
   preparing: 'warning',
   shipped: 'neutral',
   delivered: 'success',
+  exception: 'danger',
+  undelivered: 'neutral',
 };
 
 /** Where a shipment stands. */

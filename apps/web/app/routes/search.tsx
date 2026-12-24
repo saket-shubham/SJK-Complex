@@ -12,6 +12,7 @@ import {
   SortForm,
   type ListingContext,
 } from '~/components/catalogue/listing-controls';
+import { ComparisonUnderWay } from '~/components/catalogue/compare';
 import { ProductGrid, ProductGridSkeleton } from '~/components/catalogue/product-card';
 import { SearchForm } from '~/components/layout/search-form';
 import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
@@ -20,6 +21,7 @@ import { Icon } from '~/components/ui/icon';
 import { PageHeader } from '~/components/ui/page-header';
 import { Pagination } from '~/components/ui/pagination';
 import { searchCatalogue } from '~/lib/catalogue.server';
+import { carryComparison, COMPARE_PARAM, comparisonParam, readComparison } from '~/lib/compare';
 import {
   activeFilters,
   hasFilters,
@@ -46,7 +48,11 @@ export function meta({ loaderData, matches }: Route.MetaArgs): Route.MetaDescrip
 export async function loader({ context, request }: Route.LoaderArgs) {
   const params = new URL(request.url).searchParams;
   const typed = params.get('q') ?? '';
-  const query = typed.trim().replace(/\s+/g, ' ');
+  // A control character is never part of a search: it is taken for a space, as a tab is.
+  const query = typed
+    .replace(/\p{Cc}+/gu, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
 
   if (query === '') return { state: 'blank' as const, query };
 
@@ -61,6 +67,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const chosen = params.get('category') ?? '';
   const category = slugSchema.safeParse(chosen).success ? chosen : undefined;
 
+  const comparison = readComparison(params);
+
   const result = await searchCatalogue(context.get(serverContext), query, {
     category,
     state: choices,
@@ -69,7 +77,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     const reference = result.status === 'unavailable' ? result.reference : undefined;
     return data({ state: 'unavailable' as const, query, reference }, { status: 503 });
   }
-  return { state: 'results' as const, query, found: result.data, choices, category };
+  return { state: 'results' as const, query, found: result.data, choices, category, comparison };
 }
 
 function count(n: number, one: string, many: string): string {
@@ -96,14 +104,16 @@ interface ResultsProps {
   found: SearchResponse;
   choices: ListingState;
   category: string | undefined;
+  comparison: readonly string[];
 }
 
-function Results({ query, found, choices, category }: ResultsProps) {
+function Results({ query, found, choices, category, comparison }: ResultsProps) {
   const listing: ListingContext = {
     path: '/search',
-    fixed: { q: query, category },
+    fixed: { q: query, category, [COMPARE_PARAM]: comparisonParam(comparison) },
     state: choices,
   };
+  const withoutCategory = { ...listing.fixed, category: undefined };
   const narrowed = hasFilters(choices) || category !== undefined;
   const chosenCategory = found.filters.facets
     .find((facet) => facet.kind === 'category')
@@ -145,7 +155,7 @@ function Results({ query, found, choices, category }: ResultsProps) {
             {found.categories.map((match) => (
               <li key={match.slug}>
                 <Link
-                  to={`/c/${match.slug}`}
+                  to={carryComparison(`/c/${match.slug}`, comparison)}
                   className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-strong bg-surface px-4 font-semibold hover:bg-sunken"
                 >
                   {match.name}
@@ -182,7 +192,7 @@ function Results({ query, found, choices, category }: ResultsProps) {
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {chosenCategory !== undefined ? (
                   <Link
-                    to={listingHref('/search', { ...choices, attr: [], page: 1 }, { q: query })}
+                    to={listingHref('/search', { ...choices, attr: [], page: 1 }, withoutCategory)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-surface pr-3 pl-4 font-semibold hover:bg-sunken"
                   >
                     <span className="sr-only">Remove filter </span>
@@ -200,7 +210,7 @@ function Results({ query, found, choices, category }: ResultsProps) {
                   title="No products match these filters"
                   actions={
                     <ButtonLink
-                      to={listingHref('/search', withoutFilters(choices), { q: query })}
+                      to={listingHref('/search', withoutFilters(choices), withoutCategory)}
                       variant="secondary"
                     >
                       Clear filters
@@ -228,7 +238,14 @@ function Results({ query, found, choices, category }: ResultsProps) {
                   </p>
                 </EmptyState>
               ) : (
-                <ProductGrid products={found.products.items} heading="h3" />
+                <div className="space-y-4">
+                  <ComparisonUnderWay comparison={comparison} />
+                  <ProductGrid
+                    products={found.products.items}
+                    heading="h3"
+                    comparison={comparison}
+                  />
+                </div>
               )}
             </div>
             <div className="mt-8">
@@ -312,6 +329,7 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
             found={loaderData.found}
             choices={loaderData.choices}
             category={loaderData.category}
+            comparison={loaderData.comparison}
           />
         )}
       </div>

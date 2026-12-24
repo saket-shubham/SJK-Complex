@@ -6,6 +6,7 @@ import {
   type AdminReturn,
 } from '@app/contracts';
 import { data, Link } from 'react-router';
+import { ListSearch, OneBuyer } from '~/components/admin/lists';
 import { EmptyList, Reference, RefundStatusPill, ReturnStatePill } from '~/components/admin/orders';
 import { FilterLinks } from '~/components/admin/stock';
 import { TEXT_LINK } from '~/components/ui/button';
@@ -15,9 +16,10 @@ import { Pagination } from '~/components/ui/pagination';
 import { DataTable, type Column } from '~/components/ui/table';
 import { formatDateTimeIST, formatMoney } from '~/lib/format';
 import { pageCountOf, readReturnListState, returnListHref } from '~/lib/order-lists';
-import { getAdminReturns } from '~/lib/orders-admin.server';
+import { getAdminReturns, getListBuyer } from '~/lib/orders-admin.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import { isNarrowed, listCaption, matching } from '~/lib/staff-lists';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-returns';
@@ -34,35 +36,36 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
   // A state or a page number that makes no sense is ignored, not an error.
   const chosen = readReturnListState(new URL(request.url).searchParams);
-  const returns = await getAdminReturns(server, chosen);
-  return data({ returns, chosen }, { status: returns.status === 'ok' ? 200 : 503 });
+  const [returns, buyer] = await Promise.all([
+    getAdminReturns(server, chosen),
+    getListBuyer(server, chosen.buyerId),
+  ]);
+  return data({ returns, chosen, buyer }, { status: returns.status === 'ok' ? 200 : 503 });
 }
 
+// The day a return was asked for is under its order's reference, so that the whole table is
+// in sight at desktop width.
 const COLUMNS: readonly Column<AdminReturn>[] = [
   {
-    key: 'asked',
-    header: 'Asked for on',
+    key: 'order',
+    header: 'Order reference',
     rowHeader: true,
     nowrap: true,
     cell: (request) => (
       <>
-        {formatDateTimeIST(request.createdAt)}
+        <Link to={`/admin/orders/${request.orderId}`} className={TEXT_LINK}>
+          <Reference>{request.orderNumber}</Reference>
+        </Link>
+        <span className="mt-1 block font-normal text-ink-muted">
+          <span className="sr-only">Asked for on </span>
+          {formatDateTimeIST(request.createdAt)}
+        </span>
         {request.demo ? (
-          <span className="ml-2">
+          <span className="mt-1 block">
             <Badge tone="demo">Demo</Badge>
           </span>
         ) : null}
       </>
-    ),
-  },
-  {
-    key: 'order',
-    header: 'Order reference',
-    nowrap: true,
-    cell: (request) => (
-      <Link to={`/admin/orders/${request.orderId}`} className={TEXT_LINK}>
-        <Reference>{request.orderNumber}</Reference>
-      </Link>
     ),
   },
   {
@@ -112,7 +115,8 @@ const COLUMNS: readonly Column<AdminReturn>[] = [
 ];
 
 export default function AdminReturns({ loaderData }: Route.ComponentProps) {
-  const { returns, chosen } = loaderData;
+  const { returns, chosen, buyer } = loaderData;
+  const { state: open, buyerId, q } = chosen;
 
   return (
     <>
@@ -127,17 +131,28 @@ export default function AdminReturns({ loaderData }: Route.ComponentProps) {
         <FilterLinks
           label="Filter by state"
           items={[
-            { to: returnListHref(null), label: 'All', current: chosen.state === null },
+            { to: returnListHref({ buyerId, q }), label: 'All', current: open === null },
             ...RETURN_STATES.map((state) => ({
-              to: returnListHref(state),
+              to: returnListHref({ state, buyerId, q }),
               label: RETURN_STATE_LABELS[state],
-              current: chosen.state === state,
+              current: open === state,
             })),
           ]}
         />
       </div>
 
+      <ListSearch
+        label="Find by part of an order reference"
+        q={q}
+        maxLength={40}
+        current={returnListHref(chosen)}
+        keep={{ state: open, buyerId }}
+      />
+
       <div className="mt-6 space-y-6">
+        {buyer !== null ? (
+          <OneBuyer buyer={buyer} what="returns" everything={returnListHref()} />
+        ) : null}
         {returns.status !== 'ok' ? (
           <ErrorState
             title="The returns could not be loaded"
@@ -148,10 +163,10 @@ export default function AdminReturns({ loaderData }: Route.ComponentProps) {
         ) : returns.data.items.length === 0 ? (
           <EmptyList
             total={returns.data.total}
-            filtered={chosen.state !== null}
-            firstPage={returnListHref(chosen.state)}
-            everything={returnListHref(null)}
-            noMatch="No return is in this state"
+            filtered={isNarrowed({ state: open, buyerId, q })}
+            firstPage={returnListHref({ state: open, buyerId, q })}
+            everything={returnListHref()}
+            noMatch="No return matches"
             showAll="Show every return"
             nothing="Nobody has asked to return anything"
           >
@@ -160,9 +175,15 @@ export default function AdminReturns({ loaderData }: Route.ComponentProps) {
         ) : (
           <>
             <DataTable
-              caption={`${returns.data.total} ${returns.data.total === 1 ? 'return' : 'returns'}${
-                chosen.state === null ? '' : `: ${RETURN_STATE_LABELS[chosen.state]}`
-              }`}
+              caption={listCaption(
+                returns.data.total,
+                ['return', 'returns'],
+                [
+                  open === null ? null : RETURN_STATE_LABELS[open],
+                  buyerId === null ? null : 'of one customer',
+                  matching(q),
+                ],
+              )}
               columns={COLUMNS}
               rows={returns.data.items}
               rowKey={(request) => request.id}
@@ -171,7 +192,7 @@ export default function AdminReturns({ loaderData }: Route.ComponentProps) {
               label="Returns"
               page={returns.data.page}
               pageCount={pageCountOf(returns.data)}
-              hrefFor={(page) => returnListHref(chosen.state, page)}
+              hrefFor={(page) => returnListHref({ ...chosen, page })}
             />
           </>
         )}

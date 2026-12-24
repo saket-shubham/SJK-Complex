@@ -17,6 +17,14 @@ const WEB_ORIGIN = 'http://127.0.0.1:4173';
 const WEB_WITHOUT_API_ORIGIN = 'http://127.0.0.1:4174';
 /** The same web build, configured as the launched site: search engines allowed. */
 const WEB_INDEXED_ORIGIN = 'http://127.0.0.1:4175';
+/**
+ * A second API, and the same web build pointed at it, where staff type the carrier and its
+ * reference by hand, as a real site does (CARRIER_PROVIDER=manual). It shares the database
+ * and has no worker of its own: the first API's worker sends the emails.
+ */
+const MANUAL_CARRIER_API_PORT = 3101;
+const MANUAL_CARRIER_API_ORIGIN = `http://127.0.0.1:${MANUAL_CARRIER_API_PORT}`;
+const WEB_MANUAL_CARRIER_ORIGIN = 'http://127.0.0.1:4176';
 /** A port on this machine that nothing listens on. */
 const UNUSED_API_ORIGIN = 'http://127.0.0.1:3199';
 /** The address the launched site is told it has. Reserved for examples; it leads nowhere. */
@@ -30,11 +38,13 @@ const testDatabaseUrl = resolveTestDatabaseUrl(process.env);
 //   layout.spec.ts       at all four widths of docs/UI_UX_SPEC.md: 360, 768, 1024 and 1440 px
 //   api-down.spec.ts     only against the web server that has no API
 //   indexing-on.spec.ts  only against the web server configured as the launched site
+//   manual-carrier.spec.ts  only against the API where staff type the carrier by hand
 //   everything else      at the two ends of the range: 360 and 1440 px
 const LAYOUT_TESTS = /layout\.spec\.ts$/;
 const API_DOWN_TESTS = /api-down\.spec\.ts$/;
 const INDEXING_TESTS = /indexing-on\.spec\.ts$/;
-const SPECIAL_SERVER_TESTS = [API_DOWN_TESTS, INDEXING_TESTS];
+const MANUAL_CARRIER_TESTS = /manual-carrier\.spec\.ts$/;
+const SPECIAL_SERVER_TESTS = [API_DOWN_TESTS, INDEXING_TESTS, MANUAL_CARRIER_TESTS];
 
 const PHONE = {
   viewport: { width: 360, height: 740 },
@@ -65,6 +75,58 @@ function webServer(origin: string, env: Record<string, string>) {
     },
   };
 }
+
+/**
+ * The settings of the API under test. The worker, and the second API where carriers are typed
+ * by hand, run with the same ones.
+ */
+const API_ENV: Record<string, string> = {
+  NODE_ENV: 'test',
+  APP_ENV: 'test',
+  DATABASE_URL: testDatabaseUrl,
+  API_HOST: '127.0.0.1',
+  API_PORT: String(API_PORT),
+  // Links in emails lead here, and a form is accepted only from here.
+  PUBLIC_ORIGIN: WEB_ORIGIN,
+  CORS_ALLOWED_ORIGINS: WEB_ORIGIN,
+  APP_SECRET: TEST_APP_SECRET,
+  DEMO_USER_PASSWORD: DEMO_PASSWORD,
+  // Stated here so that a developer's own .env cannot change what the tests prove. What
+  // this switch does is tested in the API's own tests.
+  STAFF_MFA_REQUIRED: 'false',
+  // Pictures uploaded by the tests go to a folder of their own, outside the repository.
+  MEDIA_DIR: join(tmpdir(), 'hardware-commerce-e2e-media'),
+  // The mail catcher of docker-compose.yml. Nothing leaves this machine.
+  SMTP_HOST: '127.0.0.1',
+  SMTP_PORT: mailSettings().smtpPort,
+  SMTP_SECURE: 'false',
+  // An email is on its way a fifth of a second after the request that caused it.
+  OUTBOX_POLL_INTERVAL_MS: '200',
+  // An order waits a minute and a half for payment, so that a test can watch one lapse
+  // (PAYMENT_WINDOW_SECONDS in e2e/shop.ts), and the worker looks for those every
+  // two seconds.
+  STOCK_RESERVATION_TTL_SECONDS: '90',
+  ORDER_SWEEP_INTERVAL_MS: '2000',
+  // Payments go through the simulator, which moves no money. Its "late" report comes
+  // twenty seconds after it was chosen (SIMULATOR_LATE_SECONDS in e2e/shop.ts): long
+  // enough for a test to look at the waiting page and close the order in the meantime,
+  // also on a slow machine.
+  PAYMENT_PROVIDER: 'simulator',
+  PAYMENT_SIMULATOR_LATE_SECONDS: '20',
+  // Parcels are booked with the carrier simulator, which sends nothing anywhere. Staff
+  // press its buttons on the order's page to make it report (Phase 10).
+  CARRIER_PROVIDER: 'simulator',
+  RETURN_WINDOW_DAYS: '7',
+  // One proxy in front of the API: the web server.
+  TRUST_PROXY_HOPS: '1',
+  OPENAPI_ENABLED: 'true',
+  // Every test comes from this one machine, and together they ask far more often than
+  // one visitor would. The limit itself is tested in the API's own tests.
+  RATE_LIMIT_MAX_REQUESTS: '50000',
+  AUTH_RATE_LIMIT_MAX_REQUESTS: '50000',
+  LOG_LEVEL: 'warn',
+  LOG_PRETTY: 'false',
+};
 
 /**
  * Browser tests of the production build: the API, the worker and the web server are started
@@ -122,6 +184,16 @@ export default defineConfig({
       testMatch: INDEXING_TESTS,
       use: { baseURL: WEB_INDEXED_ORIGIN, viewport: { width: 1440, height: 900 } },
     },
+    {
+      name: 'manual-carrier-1440',
+      testMatch: MANUAL_CARRIER_TESTS,
+      use: { baseURL: WEB_MANUAL_CARRIER_ORIGIN, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'manual-carrier-360',
+      testMatch: MANUAL_CARRIER_TESTS,
+      use: { baseURL: WEB_MANUAL_CARRIER_ORIGIN, ...PHONE },
+    },
   ],
   webServer: [
     {
@@ -139,52 +211,27 @@ export default defineConfig({
       timeout: 60_000,
       stdout: 'pipe',
       stderr: 'pipe',
+      env: API_ENV,
+    },
+    {
+      // The same build once more, for manual-carrier.spec.ts. It starts after the first API,
+      // which has brought the database up to date, and it runs no worker.
+      command: 'npm run start -w @app/api',
+      url: `${MANUAL_CARRIER_API_ORIGIN}/api/v1/health/ready`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
       env: {
-        NODE_ENV: 'test',
-        APP_ENV: 'test',
-        DATABASE_URL: testDatabaseUrl,
-        API_HOST: '127.0.0.1',
-        API_PORT: String(API_PORT),
-        // Links in emails lead here, and a form is accepted only from here.
-        PUBLIC_ORIGIN: WEB_ORIGIN,
-        CORS_ALLOWED_ORIGINS: WEB_ORIGIN,
-        APP_SECRET: TEST_APP_SECRET,
-        DEMO_USER_PASSWORD: DEMO_PASSWORD,
-        // Stated here so that a developer's own .env cannot change what the tests prove. What
-        // this switch does is tested in the API's own tests.
-        STAFF_MFA_REQUIRED: 'false',
-        // Pictures uploaded by the tests go to a folder of their own, outside the repository.
-        MEDIA_DIR: join(tmpdir(), 'hardware-commerce-e2e-media'),
-        // The mail catcher of docker-compose.yml. Nothing leaves this machine.
-        SMTP_HOST: '127.0.0.1',
-        SMTP_PORT: mailSettings().smtpPort,
-        SMTP_SECURE: 'false',
-        // An email is on its way a fifth of a second after the request that caused it.
-        OUTBOX_POLL_INTERVAL_MS: '200',
-        // An order waits a minute and a half for payment, so that a test can watch one lapse
-        // (PAYMENT_WINDOW_SECONDS in e2e/shop.ts), and the worker looks for those every
-        // two seconds.
-        STOCK_RESERVATION_TTL_SECONDS: '90',
-        ORDER_SWEEP_INTERVAL_MS: '2000',
-        // Payments go through the simulator, which moves no money. Its "late" report comes
-        // twenty seconds after it was chosen (SIMULATOR_LATE_SECONDS in e2e/shop.ts): long
-        // enough for a test to look at the waiting page and close the order in the meantime,
-        // also on a slow machine.
-        PAYMENT_PROVIDER: 'simulator',
-        PAYMENT_SIMULATOR_LATE_SECONDS: '20',
-        RETURN_WINDOW_DAYS: '7',
-        // One proxy in front of the API: the web server.
-        TRUST_PROXY_HOPS: '1',
-        OPENAPI_ENABLED: 'true',
-        // Every test comes from this one machine, and together they ask far more often than
-        // one visitor would. The limit itself is tested in the API's own tests.
-        RATE_LIMIT_MAX_REQUESTS: '50000',
-        AUTH_RATE_LIMIT_MAX_REQUESTS: '50000',
-        LOG_LEVEL: 'warn',
-        LOG_PRETTY: 'false',
+        ...API_ENV,
+        API_PORT: String(MANUAL_CARRIER_API_PORT),
+        PUBLIC_ORIGIN: WEB_MANUAL_CARRIER_ORIGIN,
+        CORS_ALLOWED_ORIGINS: WEB_MANUAL_CARRIER_ORIGIN,
+        CARRIER_PROVIDER: 'manual',
       },
     },
     webServer(WEB_ORIGIN, {}),
+    webServer(WEB_MANUAL_CARRIER_ORIGIN, { API_ORIGIN: MANUAL_CARRIER_API_ORIGIN }),
     // Its failed calls to the API are the point of the test, not something to read in the log.
     webServer(WEB_WITHOUT_API_ORIGIN, { API_ORIGIN: UNUSED_API_ORIGIN, LOG_LEVEL: 'fatal' }),
     webServer(WEB_INDEXED_ORIGIN, {

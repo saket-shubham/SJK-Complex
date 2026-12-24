@@ -33,7 +33,10 @@ export function Breadcrumb({ trail, root = HOME }: BreadcrumbProps) {
             <li key={`${index}-${crumb.label}`} className="flex items-center gap-1">
               {index > 0 ? <Icon name="chevron-right" className="size-4 text-ink-muted" /> : null}
               {current || crumb.to === undefined ? (
-                <span aria-current={current ? 'page' : undefined} className="py-2 text-ink-muted">
+                <span
+                  aria-current={current ? 'page' : undefined}
+                  className="py-2 wrap-anywhere text-ink-muted"
+                >
                   {crumb.label}
                 </span>
               ) : (
@@ -78,7 +81,11 @@ export function PageHeader({
     <>
       <Breadcrumb trail={trail} root={root} />
       {labels !== undefined ? <div className="mt-3 flex flex-wrap gap-2">{labels}</div> : null}
-      <h1 className={`text-3xl md:text-4xl ${labels !== undefined ? 'mt-3' : 'mt-2'}`}>{title}</h1>
+      <h1
+        className={`wrap-anywhere text-3xl md:text-4xl ${labels !== undefined ? 'mt-3' : 'mt-2'}`}
+      >
+        {title}
+      </h1>
       {children !== undefined ? (
         <div className="mt-3 max-w-prose text-lg text-ink-muted">{children}</div>
       ) : null}

@@ -53,9 +53,19 @@ export class StaffService {
     private readonly sessions: SessionService,
   ) {}
 
-  /** Everyone who holds a staff role. */
+  /** Everyone who holds a staff role, or those of them a search or a role picks out. */
   async list(query: StaffListQuery): Promise<StaffListResponse> {
-    const where = { roles: { some: {} } };
+    const where = {
+      roles: { some: query.role === undefined ? {} : { role: query.role } },
+      ...(query.q === undefined
+        ? {}
+        : {
+            OR: [
+              { fullName: { contains: query.q, mode: 'insensitive' as const } },
+              { email: { contains: query.q.toLowerCase() } },
+            ],
+          }),
+    } satisfies Prisma.UserWhereInput;
     const [rows, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
@@ -165,6 +175,67 @@ export class StaffService {
       await this.audit.record(transaction, {
         actorId: actor.userId,
         action: 'staff.mfa_reset',
+        targetType: 'user',
+        targetId: userId,
+        requestId,
+        data: { reason, sessionsEnded: ended },
+      });
+    });
+  }
+
+  /**
+   * Suspends a customer's account, or lifts the suspension. A suspended account cannot
+   * sign in, and suspending it ends every session it has.
+   *
+   * Only for an account that holds no staff role: a member of staff is dealt with by
+   * taking the roles away, which keeps the rule that the store always has an
+   * administrator in one place. Nobody suspends their own account.
+   */
+  async setAccountStatus(
+    actor: Principal,
+    userId: string,
+    to: 'suspended' | 'active',
+    reason: string,
+    requestId: string,
+  ): Promise<void> {
+    if (actor.userId === userId) {
+      throw new AppException('CONFLICT', {
+        detail: 'You cannot suspend or reinstate your own account.',
+      });
+    }
+    await this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.findUnique({
+        where: { id: userId },
+        select: { status: true, roles: { select: { role: true } } },
+      });
+      if (user === null) {
+        throw new AppException('NOT_FOUND', { detail: 'There is no such account.' });
+      }
+      if (user.roles.length > 0) {
+        throw new AppException('CONFLICT', {
+          detail: 'This account holds a staff role. Take its roles away on the staff page first.',
+        });
+      }
+      // Once: of two requests for the same change, one finds nothing to do.
+      const changed = await transaction.user.updateMany({
+        where: { id: userId, status: to === 'suspended' ? 'active' : 'suspended' },
+        data: { status: to },
+      });
+      if (changed.count === 0) {
+        throw new AppException('CONFLICT', {
+          detail:
+            to === 'suspended'
+              ? 'This account is already suspended.'
+              : 'This account is not suspended.',
+        });
+      }
+      const ended =
+        to === 'suspended'
+          ? await this.sessions.revokeAllForUser(transaction, userId, 'suspended')
+          : 0;
+      await this.audit.record(transaction, {
+        actorId: actor.userId,
+        action: to === 'suspended' ? 'account.suspended' : 'account.reinstated',
         targetType: 'user',
         targetId: userId,
         requestId,

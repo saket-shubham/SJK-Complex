@@ -1,0 +1,41 @@
+# What a staging server needs on top of compose.production-like.yml. Written down, not
+# proven: no server exists, and this file was only checked with `docker compose config`.
+# docs/ops/STAGING_RUNBOOK.md says what must be decided and supplied before it is used.
+#
+#   node scripts/ops/stack.mjs <settings file> --with deploy/compose.staging.yml up -d --wait
+#
+# The settings file of a staging server differs from the local one in these lines:
+#
+#   HTTPS_BIND=0.0.0.0:443
+#   COMPOSE_PROFILES=                       (no mail catcher: SMTP_* name the mail provider)
+#   SITE_ADDRESS=<the test name>            (Caddy then asks a public authority for a certificate)
+#   TLS_ISSUER=<an email address for the authority's notices>
+#   PUBLIC_ORIGIN=https://<the test name>   (and CORS_ALLOWED_ORIGINS the same)
+#
+# A project of its own, so that it can stand beside a local run and never shares its volumes.
+name: hardware-staging
+
+# Without a limit the logs of a container grow until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '5'
+
+services:
+  db:
+    logging: *logging
+  migrate:
+    logging: *logging
+  api:
+    logging: *logging
+  worker:
+    logging: *logging
+  web:
+    logging: *logging
+  proxy:
+    logging: *logging
+    # Port 80 answers the certificate authority's check and sends visitors on to HTTPS. Port
+    # 443 is HTTPS_BIND of the settings file.
+    ports:
+      - '80:80'

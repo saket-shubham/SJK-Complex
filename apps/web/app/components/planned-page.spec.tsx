@@ -4,8 +4,42 @@ import { describe, expect, it } from 'vitest';
 import { PLANNED_ROUTES, type PlannedRoute } from '~/site/route-table';
 import { PlannedPage } from './planned-page';
 
+// Entries of this file's own, one for each area, so that these checks do not depend on which
+// pages happen to be planned still.
+const EXAMPLES: readonly PlannedRoute[] = [
+  {
+    id: 'example-store',
+    path: 'example',
+    title: 'Example page',
+    phase: 12,
+    area: 'store',
+    requirement: 'FR-99',
+    summary: 'A page of the public store that is not built.',
+    points: ['Do one thing there.', 'Do another.'],
+  },
+  {
+    id: 'example-account',
+    path: 'account/example',
+    title: 'Example account page',
+    phase: 12,
+    area: 'account',
+    summary: 'A page of the account that is not built.',
+    points: ['Do one thing there.'],
+  },
+  {
+    id: 'example-admin',
+    path: 'admin/example',
+    title: 'Example staff page',
+    phase: 12,
+    area: 'admin',
+    roles: 'Sales staff, administrators',
+    summary: 'A page of the back office that is not built.',
+    points: ['Do one thing there.'],
+  },
+];
+
 function entry(id: string): PlannedRoute {
-  const found = PLANNED_ROUTES.find((route) => route.id === id);
+  const found = [...PLANNED_ROUTES, ...EXAMPLES].find((route) => route.id === id);
   if (found === undefined) throw new Error(`No planned route "${id}"`);
   return found;
 }
@@ -22,7 +56,7 @@ function renderPage(id: string) {
 
 describe('PlannedPage', () => {
   it('says plainly that the page is planned, and for which phase', () => {
-    const route = renderPage('compare');
+    const route = renderPage('example-store');
 
     expect(screen.getByRole('heading', { level: 1, name: route.title })).toBeInTheDocument();
     expect(screen.getByText('Planned')).toBeInTheDocument();
@@ -34,7 +68,7 @@ describe('PlannedPage', () => {
   });
 
   it('says what the page will do', () => {
-    const route = renderPage('bulk-quote');
+    const route = renderPage('example-store');
 
     expect(screen.getByText(route.summary)).toBeInTheDocument();
     const list = screen.getByRole('heading', { name: 'What you will be able to do here' })
@@ -47,7 +81,7 @@ describe('PlannedPage', () => {
   });
 
   it('has nothing to fill in or press: it does not pretend to work', () => {
-    renderPage('bulk-quote');
+    renderPage('example-store');
 
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
@@ -57,7 +91,7 @@ describe('PlannedPage', () => {
   });
 
   it('offers a store page a way back into the store', () => {
-    renderPage('compare');
+    renderPage('example-store');
     expect(screen.getByRole('link', { name: 'Browse the categories' })).toHaveAttribute(
       'href',
       '/categories',
@@ -66,7 +100,7 @@ describe('PlannedPage', () => {
   });
 
   it('names the requirement the page serves', () => {
-    const route = renderPage('bulk-quote');
+    const route = renderPage('example-store');
     expect(route.requirement).toBeDefined();
     expect(screen.getByText(route.requirement ?? '')).toBeInTheDocument();
   });
@@ -78,12 +112,12 @@ describe('PlannedPage', () => {
         .map((item) => item.textContent);
 
     it('puts a store page under the home page', () => {
-      const route = renderPage('compare');
+      const route = renderPage('example-store');
       expect(crumbs()).toEqual(['Home', route.title]);
     });
 
     it('puts an account page under the account', () => {
-      const route = renderPage('account-quotes');
+      const route = renderPage('example-account');
       expect(crumbs()).toEqual(['Home', 'Your account', route.title]);
       expect(screen.getByRole('link', { name: 'Your account' })).toHaveAttribute(
         'href',
@@ -92,20 +126,14 @@ describe('PlannedPage', () => {
     });
 
     it('starts a staff page at the back office, not at the store', () => {
-      const route = renderPage('admin-quotes');
+      const route = renderPage('example-admin');
       expect(crumbs()).toEqual(['Back office', route.title]);
       expect(screen.getByRole('link', { name: 'Back office' })).toHaveAttribute('href', '/admin');
-    });
-
-    it('shows the back office start page as the only crumb', () => {
-      renderPage('admin');
-      expect(crumbs()).toEqual(['Back office']);
-      expect(screen.queryByRole('link', { name: 'Back office' })).toBeNull();
     });
   });
 
   it('says who will be allowed into a staff page', () => {
-    const route = renderPage('admin-quotes');
+    const route = renderPage('example-admin');
     expect(screen.getByText('Who will have access')).toBeInTheDocument();
     expect(screen.getByText(route.roles ?? '')).toBeInTheDocument();
   });

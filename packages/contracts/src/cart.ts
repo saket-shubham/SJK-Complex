@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { buyingAsSchema } from './business.js';
 import { moneySchema, packSchema, skuSchema } from './catalogue.js';
 import {
   deliveryOptionSchema,
@@ -169,6 +170,11 @@ export const cartLineSchema = z.object({
   /** True when the quantity earns a lower price than the size's ordinary one. */
   quantityPrice: z.boolean(),
   /**
+   * True when `unitPrice` is a price kept for verified businesses (Phase 9): the buyer is a
+   * business buyer and that price is lower than what every buyer pays at this quantity.
+   */
+  businessPrice: z.boolean(),
+  /**
    * Set when the price of one pack is not what the buyer was last shown for this line: what
    * it was then. The buyer is told, and the line is charged at `unitPrice`.
    */
@@ -200,6 +206,11 @@ export const cartSchema = z.object({
   guestCartWaiting: z.boolean(),
   /** The signed-in buyer's order that is waiting for payment, if there is one. */
   openOrder: openOrderSchema.nullable(),
+  /**
+   * For whom the cart was priced (Phase 9): a verified business the buyer is an active
+   * member of, or everybody. Worked out by the server on every read.
+   */
+  buyingAs: buyingAsSchema,
 });
 export type Cart = z.infer<typeof cartSchema>;
 

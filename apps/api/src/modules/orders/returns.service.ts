@@ -203,7 +203,13 @@ export class ReturnsService {
 
   /** Returns for staff, the oldest request first. */
   async list(query: AdminReturnListQuery): Promise<AdminReturnPage> {
-    const where = query.state === undefined ? {} : { state: query.state };
+    const where = {
+      ...(query.state === undefined ? {} : { state: query.state }),
+      ...(query.buyerId === undefined ? {} : { requestedBy: query.buyerId }),
+      ...(query.q === undefined
+        ? {}
+        : { order: { orderNumber: { contains: query.q, mode: 'insensitive' as const } } }),
+    };
     const [rows, total] = await Promise.all([
       this.prisma.return.findMany({
         where,

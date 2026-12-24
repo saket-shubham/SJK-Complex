@@ -1,10 +1,12 @@
 import {
   ORDER_READ_ROLES,
+  SHIPMENT_EXCEPTION_REASON_LABELS,
   SHIPMENT_STATE_LABELS,
   SHIPMENT_STATES,
   type AdminShipment,
 } from '@app/contracts';
 import { data, Link } from 'react-router';
+import { ListSearch } from '~/components/admin/lists';
 import { EmptyList, Reference, ShipmentStatePill } from '~/components/admin/orders';
 import { FilterLinks } from '~/components/admin/stock';
 import { TEXT_LINK } from '~/components/ui/button';
@@ -17,6 +19,7 @@ import { pageCountOf, readShipmentListState, shipmentListHref } from '~/lib/orde
 import { getAdminShipments } from '~/lib/orders-admin.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import { isNarrowed, listCaption, matching } from '~/lib/staff-lists';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-shipments';
@@ -37,11 +40,18 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return data({ shipments, chosen }, { status: shipments.status === 'ok' ? 200 : 503 });
 }
 
-/** A moment in a shipment's life, or that it has not come yet. */
-function moment(at: string | null) {
-  return at === null ? <span className="text-ink-muted">Not yet</span> : formatDateTimeIST(at);
+/** One moment in a shipment's life, or that it has not come yet. */
+function Moment({ label, at }: { label: string; at: string | null }) {
+  return (
+    <span className="block">
+      <span className="text-ink-muted">{label}: </span>
+      {at === null ? 'not yet' : formatDateTimeIST(at)}
+    </span>
+  );
 }
 
+// Five columns, so that the whole table is in sight at desktop width: the recipient stands
+// with the place, and the three moments of a shipment under each other.
 const COLUMNS: readonly Column<AdminShipment>[] = [
   {
     key: 'order',
@@ -53,8 +63,9 @@ const COLUMNS: readonly Column<AdminShipment>[] = [
         <Link to={`/admin/orders/${shipment.orderId}`} className={TEXT_LINK}>
           <Reference>{shipment.orderNumber}</Reference>
         </Link>
-        {shipment.demo ? (
-          <span className="ml-2">
+        {/* A sample product in the order, or a consignment the carrier simulator made up. */}
+        {shipment.demo || shipment.simulated ? (
+          <span className="mt-1 block">
             <Badge tone="demo">Demo</Badge>
           </span>
         ) : null}
@@ -64,65 +75,66 @@ const COLUMNS: readonly Column<AdminShipment>[] = [
   {
     key: 'state',
     header: 'State',
-    nowrap: true,
-    cell: (shipment) => <ShipmentStatePill state={shipment.state} />,
-  },
-  {
-    key: 'recipient',
-    header: 'Recipient',
-    cell: (shipment) => <span className="wrap-anywhere">{shipment.recipient}</span>,
-  },
-  {
-    key: 'place',
-    header: 'City and PIN code',
     cell: (shipment) => (
       <>
-        <span className="wrap-anywhere">{shipment.city}</span>{' '}
-        <span className="font-mono whitespace-nowrap">{shipment.pinCode}</span>
+        <ShipmentStatePill state={shipment.state} />
+        {shipment.problem !== null ? (
+          <span className="mt-1 block">{SHIPMENT_EXCEPTION_REASON_LABELS[shipment.problem]}</span>
+        ) : null}
       </>
     ),
   },
   {
-    key: 'method',
-    header: 'Delivery method',
-    cell: (shipment) => shipment.deliveryMethod,
+    key: 'recipient',
+    header: 'Recipient',
+    cell: (shipment) => (
+      <>
+        <span className="block wrap-break-word">{shipment.recipient}</span>
+        <span className="text-ink-muted">
+          <span className="wrap-break-word">{shipment.city}</span>{' '}
+          <span className="font-mono whitespace-nowrap">{shipment.pinCode}</span>
+        </span>
+      </>
+    ),
   },
   {
     key: 'carrier',
-    header: 'Carrier and its reference',
-    cell: (shipment) =>
-      shipment.carrier === null ? (
-        <span className="text-ink-muted">Not handed over</span>
-      ) : (
-        <>
-          <span className="wrap-anywhere">{shipment.carrier}</span>
-          <span className="block">
+    header: 'Method and carrier',
+    cell: (shipment) => (
+      <>
+        <span className="block">{shipment.deliveryMethod}</span>
+        {shipment.carrier === null ? (
+          <span className="text-ink-muted">Not handed over</span>
+        ) : (
+          <>
+            <span className="block wrap-anywhere">{shipment.carrier}</span>
             {shipment.trackingRef === null ? (
               <span className="text-ink-muted">No reference recorded</span>
             ) : (
               <Reference>{shipment.trackingRef}</Reference>
             )}
-          </span>
-        </>
-      ),
+          </>
+        )}
+      </>
+    ),
   },
   {
-    key: 'began',
-    header: 'Packing began',
+    key: 'when',
+    header: 'What has happened',
     nowrap: true,
-    cell: (shipment) => formatDateTimeIST(shipment.createdAt),
-  },
-  { key: 'sent', header: 'Sent', nowrap: true, cell: (shipment) => moment(shipment.shippedAt) },
-  {
-    key: 'delivered',
-    header: 'Delivered',
-    nowrap: true,
-    cell: (shipment) => moment(shipment.deliveredAt),
+    cell: (shipment) => (
+      <>
+        <Moment label="Packing began" at={shipment.createdAt} />
+        <Moment label="Sent" at={shipment.shippedAt} />
+        <Moment label="Delivered" at={shipment.deliveredAt} />
+      </>
+    ),
   },
 ];
 
 export default function AdminShipments({ loaderData }: Route.ComponentProps) {
   const { shipments, chosen } = loaderData;
+  const { state: open, q } = chosen;
 
   return (
     <>
@@ -130,7 +142,8 @@ export default function AdminShipments({ loaderData }: Route.ComponentProps) {
         <p>
           One shipment for each order that is being packed, has been sent or was delivered, the ones
           that began to be packed first at the top. A shipment is moved on from its order's page:
-          open the order to hand it to the carrier or to mark it as delivered.
+          open the order to hand it to the carrier, to record what the carrier reported or to decide
+          about a delivery problem.
         </p>
       </PageHeader>
 
@@ -138,15 +151,33 @@ export default function AdminShipments({ loaderData }: Route.ComponentProps) {
         <FilterLinks
           label="Filter by state"
           items={[
-            { to: shipmentListHref(null), label: 'All', current: chosen.state === null },
-            ...SHIPMENT_STATES.map((state) => ({
-              to: shipmentListHref(state),
+            { to: shipmentListHref({ q }), label: 'All', current: open === null },
+            // First, because it is the one that waits for a member of staff.
+            {
+              to: shipmentListHref({ state: 'exception', q }),
+              label: 'Needs review',
+              current: open === 'exception',
+            },
+            ...SHIPMENT_STATES.filter((state) => state !== 'exception').map((state) => ({
+              to: shipmentListHref({ state, q }),
               label: SHIPMENT_STATE_LABELS[state],
-              current: chosen.state === state,
+              current: open === state,
             })),
           ]}
         />
       </div>
+
+      <ListSearch
+        label="Find by part of an order reference or of the carrier's reference"
+        q={q}
+        maxLength={80}
+        current={shipmentListHref(chosen)}
+        keep={{ state: open }}
+      />
+      <p className="mt-3 max-w-prose text-sm text-ink-muted">
+        A shipment needs review when the carrier reported a problem with it: it is sent again, or
+        its order is cancelled and refunded, from the order's page.
+      </p>
 
       <div className="mt-6 space-y-6">
         {shipments.status !== 'ok' ? (
@@ -159,10 +190,10 @@ export default function AdminShipments({ loaderData }: Route.ComponentProps) {
         ) : shipments.data.items.length === 0 ? (
           <EmptyList
             total={shipments.data.total}
-            filtered={chosen.state !== null}
-            firstPage={shipmentListHref(chosen.state)}
-            everything={shipmentListHref(null)}
-            noMatch="No shipment is in this state"
+            filtered={isNarrowed({ state: open, q })}
+            firstPage={shipmentListHref({ state: open, q })}
+            everything={shipmentListHref()}
+            noMatch="No shipment matches"
             showAll="Show every shipment"
             nothing="There are no shipments yet"
           >
@@ -171,9 +202,11 @@ export default function AdminShipments({ loaderData }: Route.ComponentProps) {
         ) : (
           <>
             <DataTable
-              caption={`${shipments.data.total} ${shipments.data.total === 1 ? 'shipment' : 'shipments'}${
-                chosen.state === null ? '' : `: ${SHIPMENT_STATE_LABELS[chosen.state]}`
-              }`}
+              caption={listCaption(
+                shipments.data.total,
+                ['shipment', 'shipments'],
+                [open === null ? null : SHIPMENT_STATE_LABELS[open], matching(q)],
+              )}
               columns={COLUMNS}
               rows={shipments.data.items}
               rowKey={(shipment) => shipment.orderId}
@@ -182,7 +215,7 @@ export default function AdminShipments({ loaderData }: Route.ComponentProps) {
               label="Shipments"
               page={shipments.data.page}
               pageCount={pageCountOf(shipments.data)}
-              hrefFor={(page) => shipmentListHref(chosen.state, page)}
+              hrefFor={(page) => shipmentListHref({ ...chosen, page })}
             />
           </>
         )}

@@ -15,7 +15,7 @@ import { codeFormSchema } from '~/lib/form-schemas';
 import { failureFor } from '~/lib/form-state';
 import { checkForm, readForm, refused, rejected } from '~/lib/forms.server';
 import { pageMeta, siteOf } from '~/lib/seo';
-import { carryNext, nextOf, requireSession } from '~/lib/session.server';
+import { carryNext, landingFor, nextOf, requireSession } from '~/lib/session.server';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/login-code';
 
@@ -33,7 +33,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await requireSession(context.get(serverContext));
   const next = nextOf(request);
   if (!session.authenticated) goTo(carryNext('/login', next));
-  if (!session.mfaPending) goTo(next);
+  if (!session.mfaPending) goTo(landingFor(request, session.user));
   return { csrfToken: session.csrfToken };
 }
 
@@ -53,7 +53,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (result.status !== 'ok') return refused(server, form, result);
   // Signing in is complete now: what was in the visitor's cart comes with them.
   await mergeCartAfterSignIn(server);
-  return goTo(nextOf(request));
+  return goTo(landingFor(request, result.data.user));
 }
 
 export default function LoginCode({ loaderData, actionData }: Route.ComponentProps) {

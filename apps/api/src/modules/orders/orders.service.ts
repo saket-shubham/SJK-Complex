@@ -16,8 +16,8 @@ import { CartService } from '../cart/index.js';
 import { StockService } from '../inventory/index.js';
 import { PaymentsService } from '../payments/index.js';
 import { CheckoutService } from './checkout.service.js';
-import { newOrderNumber } from './order-number.js';
-import { OrderTransitions, stockReferenceOf } from './order-transitions.js';
+import { OrderTransitions } from './order-transitions.js';
+import { OrderWriter } from './order-writer.js';
 import { ORDER_VIEW, inr, isDemoOrder, toLine, toOrder, totalsOf } from './order-view.js';
 
 type Db = Prisma.TransactionClient;
@@ -25,12 +25,7 @@ type Db = Prisma.TransactionClient;
 /** What an attempt to place an order is filed under in `idempotency_keys`. */
 const PLACE_ORDER = 'order.create';
 
-/**
- * Stock is held a little longer than the order waits for payment, so that the order
- * lapses and gives its stock back itself, with its history written, before the stock
- * sweep would take the hold away from under it.
- */
-export const HOLD_GRACE_SECONDS = 120;
+export { HOLD_GRACE_SECONDS } from './order-writer.js';
 
 /** The most orders one sweep lapses. */
 export const ORDER_EXPIRY_BATCH_SIZE = 100;
@@ -58,7 +53,8 @@ export interface PlacedOrder {
  * 3. refuses unless that order is the one the buyer was shown (its hash is the one they
  *    sent back), so nobody is charged a price they did not see;
  * 4. writes the order with a copy of everything it was placed with;
- * 5. holds its stock through `StockService`, in the same transaction.
+ * 5. holds its stock through `StockService`, in the same transaction (both in
+ *    `OrderWriter`, which an order made from a quotation is written by as well).
  *
  * Either all of it happens or none of it: there is no order without its stock held and no
  * stock held for an order that does not exist.
@@ -80,6 +76,7 @@ export class OrdersService {
     private readonly stock: StockService,
     private readonly payments: PaymentsService,
     private readonly transitions: OrderTransitions,
+    private readonly writer: OrderWriter,
   ) {}
 
   /** Places the order the buyer was shown. `key` names the attempt. */
@@ -131,76 +128,47 @@ export class OrdersService {
       const { ready } = state;
       if (ready.pricingHash !== body.pricingHash) throw new AppException('CHECKOUT_CHANGED');
 
-      // 4. The order, with a copy of everything it is placed with.
-      const windowSeconds = this.config.orders.paymentWindowSeconds;
-      const order = await transaction.order.create({
-        data: {
-          orderNumber: await this.unusedNumber(transaction),
-          buyerId: userId,
-          cartId: state.cart.cartId,
-          status: 'pending_payment',
-          subtotalMinor: BigInt(ready.amounts.subtotalMinor),
-          deliveryMinor: BigInt(ready.amounts.deliveryMinor),
-          taxMinor: BigInt(ready.amounts.taxMinor),
-          totalMinor: BigInt(ready.amounts.totalMinor),
-          shipTo: ready.shipTo,
-          billTo: ready.billTo,
-          deliveryMethodCode: ready.method.code,
-          deliveryMethodName: ready.method.name,
-          deliveryIsDemo: ready.deliveryIsDemo,
-          pricingHash: ready.pricingHash,
-          termsAcceptedAt: now,
-          placedAt: now,
-          expiresAt: new Date(now.getTime() + windowSeconds * 1000),
-          items: {
-            create: state.cart.lines.map((line, index) => {
-              const { source } = line;
-              // `ready` is only set when every line can be ordered, so each has a price.
-              const unitPriceMinor = line.unitPriceMinor ?? 0;
-              return {
-                lineNo: index + 1,
-                offerId: source.offerId,
-                sellerId: source.sellerId,
-                sku: source.sku,
-                title: source.title,
-                variantName: source.variantName,
-                packUnit: source.packUnit,
-                packQuantity: source.packQuantity,
-                isDemo: source.demo,
-                quantity: source.quantity,
-                unitPriceMinor: BigInt(unitPriceMinor),
-                lineTotalMinor: BigInt(unitPriceMinor * source.quantity),
-                variantSnapshot: {
-                  slug: source.slug,
-                  attributes: source.attributes as Prisma.InputJsonValue,
-                  shippingWeightG: source.weightG,
-                  shippingLengthMm: source.lengthMm,
-                  ordinaryPriceMinor: source.basePriceMinor,
-                  minQuantity: source.minQuantity,
-                  quantityStep: source.quantityStep,
-                },
-              };
-            }),
-          },
-          history: {
-            create: { fromStatus: null, toStatus: 'pending_payment', actorId: userId },
-          },
-        },
-        select: { id: true },
+      // 4. and 5. The order, with a copy of everything it is placed with, and its stock:
+      // written by the same code that writes an order made from a quotation. A refusal of
+      // the stock undoes everything above.
+      const order = await this.writer.write(transaction, {
+        buyerId: userId,
+        cartId: state.cart.cartId,
+        businessId: ready.businessId,
+        amounts: ready.amounts,
+        shipTo: ready.shipTo,
+        billTo: ready.billTo,
+        method: ready.method,
+        deliveryIsDemo: ready.deliveryIsDemo,
+        pricingHash: ready.pricingHash,
+        quote: null,
+        now,
+        lines: state.cart.lines.map((line) => {
+          const { source } = line;
+          return {
+            offerId: source.offerId,
+            sellerId: source.sellerId,
+            sku: source.sku,
+            title: source.title,
+            variantName: source.variantName,
+            packUnit: source.packUnit,
+            packQuantity: source.packQuantity,
+            isDemo: source.demo,
+            quantity: source.quantity,
+            // `ready` is only set when every line can be ordered, so each has a price.
+            unitPriceMinor: line.unitPriceMinor ?? 0,
+            variantSnapshot: {
+              slug: source.slug,
+              attributes: source.attributes as Prisma.InputJsonValue,
+              shippingWeightG: source.weightG,
+              shippingLengthMm: source.lengthMm,
+              ordinaryPriceMinor: source.basePriceMinor,
+              minQuantity: source.minQuantity,
+              quantityStep: source.quantityStep,
+            },
+          };
+        }),
       });
-
-      // 5. Its stock. A refusal here undoes everything above.
-      await this.stock.reserve(
-        {
-          reference: stockReferenceOf(order.id),
-          lines: state.cart.lines.map((line) => ({
-            sku: line.source.sku,
-            quantity: line.source.quantity,
-          })),
-          ttlSeconds: windowSeconds + HOLD_GRACE_SECONDS,
-        },
-        transaction,
-      );
 
       // The buyer has now confirmed these prices: stop telling them that one changed.
       await this.carts.markPricesSeen(transaction, state.cart.lines);
@@ -412,17 +380,5 @@ export class OrdersService {
     });
     for (const { id } of due)
       await this.transitions.closeUnpaid(transaction, id, 'expired', null, now);
-  }
-
-  private async unusedNumber(transaction: Db): Promise<string> {
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const orderNumber = newOrderNumber();
-      const taken = await transaction.order.findUnique({
-        where: { orderNumber },
-        select: { id: true },
-      });
-      if (taken === null) return orderNumber;
-    }
-    throw new Error('No unused order number was found in five tries');
   }
 }

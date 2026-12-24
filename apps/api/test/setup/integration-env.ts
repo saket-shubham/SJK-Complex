@@ -28,4 +28,7 @@ process.env.PUBLIC_ORIGIN = 'http://localhost:5173';
 // Payments go through the simulator, which moves no money.
 process.env.PAYMENT_PROVIDER = 'simulator';
 process.env.RETURN_WINDOW_DAYS = '7';
+// Staff enter the carrier by hand, unless a test asks for the carrier simulator.
+process.env.CARRIER_PROVIDER = 'manual';
+process.env.EXPORT_MAX_ROWS = '5000';
 process.env.CORS_ALLOWED_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173';

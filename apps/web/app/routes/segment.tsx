@@ -82,7 +82,7 @@ export default function SegmentPage({ loaderData }: Route.ComponentProps) {
       {code === 'business' ? (
         <section aria-labelledby="segment-bulk" className="page-width mt-12 md:mt-16">
           <SectionHeading id="segment-bulk" title="Buying in quantity">
-            <p>Both of these are planned for later phases of the build.</p>
+            <p>Ask for one quotation for a whole list, or set up a business account.</p>
           </SectionHeading>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             <li>

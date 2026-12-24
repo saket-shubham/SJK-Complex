@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../platform/database/index.js';
 import {
+  compactCode,
+  toPhraseQuery,
   toSynonymGroup,
   toTsQuery,
+  toUnitQueries,
   type Correctable,
   type SearchPlan,
   type SynonymGroup,
@@ -30,9 +33,19 @@ export abstract class SearchProvider {
   abstract synonyms(): Promise<SynonymGroup[]>;
 
   /**
-   * Ids of products that hold everything the plan asks for, best match first: an exact
-   * product code, then the beginning of a code, then a match in the title, then any other.
-   * Within each, in the order the products were added.
+   * Ids of products that hold everything the plan asks for, best match first:
+   *
+   *   1. a product code, exactly as it is written;
+   *   2. a product code typed without its punctuation;
+   *   3. the beginning of a product code, with or without punctuation;
+   *   4. a title that says what was typed: the same words, next to each other, in order;
+   *   5. a title that holds everything asked for;
+   *   6. a title, brand and category that hold it between them;
+   *   7. any other: a specification value, the name of a size.
+   *
+   * Within each, the title that answers more of what was asked for comes first, and then
+   * the order in which the products were added. The order is fixed by these rules alone:
+   * nothing is weighed by sales, clicks or stock, because the store states none of them.
    */
   abstract candidates(plan: SearchPlan, limit: number): Promise<string[]>;
 
@@ -66,23 +79,35 @@ export class PostgresSearchProvider extends SearchProvider {
     const query = toTsQuery(plan);
     if (query === undefined) return [];
     const code = plan.code;
+    // A code that begins another with its punctuation begins it without, so the compact
+    // form alone decides whether a row is found by its code.
+    const compact = compactCode(plan);
+    const phrase = toPhraseQuery(plan) ?? query;
+    const units = toUnitQueries(plan);
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT s."product_id"::text AS "id"
         FROM "product_search" s
         JOIN "products" p ON p."id" = s."product_id",
-             to_tsquery('simple', ${query}::text) AS q
+             to_tsquery('simple', ${query}::text) AS q,
+             to_tsquery('simple', ${phrase}::text) AS phrase
        WHERE p."publication_state" = 'published'
          AND (s."document" @@ q
-              OR (${code}::text <> ''
-                  AND EXISTS (SELECT 1 FROM unnest(s."codes") AS c WHERE starts_with(c, ${code}::text))))
+              OR (${compact}::text <> ''
+                  AND EXISTS (SELECT 1 FROM unnest(s."codes_compact") AS c WHERE starts_with(c, ${compact}::text))))
        ORDER BY CASE
                   WHEN ${code}::text = ANY (s."codes") THEN 0
-                  WHEN ${code}::text <> ''
-                       AND EXISTS (SELECT 1 FROM unnest(s."codes") AS c WHERE starts_with(c, ${code}::text))
-                    THEN 1
-                  WHEN s."title_document" @@ q THEN 2
-                  ELSE 3
+                  WHEN ${compact}::text = ANY (s."codes_compact") THEN 1
+                  WHEN ${compact}::text <> ''
+                       AND EXISTS (SELECT 1 FROM unnest(s."codes_compact") AS c WHERE starts_with(c, ${compact}::text))
+                    THEN 2
+                  WHEN s."title_document" @@ phrase AND s."title_document" @@ q THEN 3
+                  WHEN s."title_document" @@ q THEN 4
+                  WHEN s."name_document" @@ q THEN 5
+                  ELSE 6
                 END,
+                (SELECT count(*)
+                   FROM unnest(${units}::text[]) AS unit("query")
+                  WHERE s."title_document" @@ to_tsquery('simple', unit."query")) DESC,
                 p."created_at",
                 p."id"
        LIMIT ${limit}::int`;

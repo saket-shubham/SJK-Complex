@@ -8,12 +8,17 @@ import {
 } from '@app/contracts';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
+import { ExampleDashboard, ExampleSupportNotes } from '~/components/admin/backoffice-examples';
 import {
   ExampleOrderHistory,
   ExampleOrderPayments,
   ExampleOrderStates,
 } from '~/components/admin/orders-examples';
+import { ExampleStaffQuote } from '~/components/admin/quotes-examples';
 import { FilterLinks, StockStatePill } from '~/components/admin/stock';
+import { ExampleListSearch, ExampleTracking } from '~/components/admin/tracking-examples';
+import { ExampleKeeping } from '~/components/account/lists-examples';
+import { BrandGrid, CollectionGrid } from '~/components/catalogue/browse-cards';
 import { CategoryCard } from '~/components/catalogue/category-card';
 import {
   CategoryIllustration,
@@ -42,6 +47,11 @@ import {
   EXAMPLE_SHIPMENT,
   EXAMPLE_TIMELINE,
 } from '~/components/checkout/order-progress.examples';
+import {
+  ExampleBusinessPrices,
+  ExampleQuotation,
+  ExampleQuoteSteps,
+} from '~/components/quotes/quotes-examples';
 import { StatusPill } from '~/components/status-pill';
 import { Button, ButtonLink } from '~/components/ui/button';
 import { LinkCard } from '~/components/ui/card';
@@ -57,6 +67,8 @@ import { DataTable, type Column } from '~/components/ui/table';
 import { Tabs } from '~/components/ui/tabs';
 import { useToast } from '~/components/ui/toast';
 import { dataOr } from '~/lib/api-result';
+import { getBrands } from '~/lib/brands.server';
+import { getCollections } from '~/lib/collections.server';
 import { getCategories, getProducts } from '~/lib/catalogue.server';
 import { exampleFormSchema } from '~/lib/form-schemas';
 import { acceptedFor, failureFor, successFor } from '~/lib/form-state';
@@ -85,12 +97,16 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
  */
 export async function loader({ context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
-  const [categories, products, session] = await Promise.all([
+  const [categories, products, session, brands, collections] = await Promise.all([
     getCategories(server),
     getProducts(server, { featured: true, pageSize: 3 }),
     getSession(server),
+    getBrands(server),
+    getCollections(server),
   ]);
   return {
+    brands: dataOr(brands, []).slice(0, 4),
+    collections: dataOr(collections, []).slice(0, 3),
     category: dataOr(categories, [])[0],
     products: products.status === 'ok' ? products.data.items : [],
     // Every form carries the form token, the example included.
@@ -606,7 +622,7 @@ function ExampleChooser({ searchParams }: { searchParams: URLSearchParams }) {
 }
 
 export default function DesignSystem({ loaderData, actionData }: Route.ComponentProps) {
-  const { category, products, csrfToken } = loaderData;
+  const { category, products, csrfToken, brands, collections } = loaderData;
   const [searchParams] = useSearchParams();
   const requested = Number(searchParams.get('page'));
   const page =
@@ -931,6 +947,40 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
           </Example>
         </Section>
 
+        {brands.length > 0 || collections.length > 0 ? (
+          <Section id="browse" title="Brands and collections">
+            {brands.length > 0 ? (
+              <Example title="Brands">
+                <BrandGrid brands={brands} heading="h4" />
+              </Example>
+            ) : null}
+            {collections.length > 0 ? (
+              <Example title="Collections">
+                <CollectionGrid collections={collections} heading="h4" />
+              </Example>
+            ) : null}
+          </Section>
+        ) : null}
+
+        <Section id="keeping" title="Comparing, keeping and ordering again">
+          <ExampleKeeping products={products} />
+        </Section>
+
+        <Section id="quotations" title="Quotations and business prices">
+          <Example title="A request and its quotation, as the buyer sees them">
+            <ExampleQuotation />
+          </Example>
+          <Example title="What accepting leads to, and the steps of a request">
+            <ExampleQuoteSteps />
+          </Example>
+          <Example title="A request and its quotation, as staff see them">
+            <ExampleStaffQuote />
+          </Example>
+          <Example title="Prices kept for a verified business">
+            <ExampleBusinessPrices />
+          </Example>
+        </Section>
+
         <Section id="orders" title="Cart and order">
           <Example title="The lines of an order">
             <div className="max-w-2xl">
@@ -1006,6 +1056,18 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
           </Example>
           <Example title="The history of an order, and a staff list with nothing in it">
             <ExampleOrderHistory />
+          </Example>
+          <Example title="The tracking of a shipment, for staff and for the buyer">
+            <ExampleTracking />
+          </Example>
+          <Example title="The search above a staff list">
+            <ExampleListSearch />
+          </Example>
+          <Example title="The staff dashboard">
+            <ExampleDashboard />
+          </Example>
+          <Example title="How an account stands, and the support notes about it">
+            <ExampleSupportNotes />
           </Example>
         </Section>
 

@@ -193,6 +193,68 @@ What was built, and why, is in [ADR 0021](docs/adr/0021-payments-and-order-lifec
 - Payment tests post provider messages with `postWebhook` of `apps/api/test/setup/payments.ts`; browser tests pay with the simulator's page, or with `simulatePayment` and `payFor` of `e2e/shop.ts`. A browser test cancels an order it paid for, unless it sent it: an order that was sent stays.
 - The browser tests' API reports a "late" payment after 20 seconds (`PAYMENT_SIMULATOR_LATE_SECONDS` in `playwright.config.ts`). A test that closes an order before the report arrives must do so well inside that time.
 
+## Conventions set in Phase 9
+
+What was built, and why, is in [ADR 0022](docs/adr/0022-business-purchasing-and-quotations-as-built.md) and [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 17. Most of these are enforced by a test.
+
+- A quotation request, a draft and an acceptance never name a total. Only a staff draft names the price of one pack; `quote.pricing.ts` (pure) works out the rest.
+- A published revision never changes; a correction is a new revision. A buyer is never sent a draft.
+- Only the revision in force is accepted, by its number and its hash, with an `Idempotency-Key`, after `revisionProblem` has checked the stored figures against today's offers and stock. Something new that a revision states goes into `revisionHashOf` in the same change.
+- An accepted quotation becomes an order, or waits for staff ("assisted review"), and the buyer is told which before agreeing (`expectedOutcome`). An order from a quotation is written by `OrderWriter.write`, the same code `place` uses, and keeps the quotation number, the revision and the buyer's purchase-order reference.
+- Every change to a quotation locks its row first. Orders reach quotations only through `OrderHooks` (an order that closes unpaid reopens its quotation).
+- Who a cart is priced for is read through `BusinessService.buyerStanding` on every read and never stored. A member of a verified business buys for that business.
+- Business prices go only into `businessPricesSchema` and into a business buyer's own cart, checkout and order. They are in no public shape and in no list.
+- The terms on a quotation come only from `quote.terms.ts`. Until the owner approves a text (decision D30) they are shown as a draft that is not yet approved.
+- Who reads and writes quotations is `QUOTE_READ_ROLES` and `QUOTE_WRITE_ROLES` of `packages/contracts/src/quotes-admin.ts`, used by the API and by the pages.
+- No credit, no payment terms, no financing: a quotation ends in an order that is paid for like any other.
+- Quotation tests make their own business, product and business price with the helpers of `apps/api/test/setup/quotes.ts` (API) and `e2e/quotes.ts` (browser). An order made from a quotation is cancelled by the test that made it.
+
+## Conventions set in Phase 10
+
+What was built, and why, is in [ADR 0023](docs/adr/0023-back-office-and-dispatch-as-built.md) and [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 18. Most of these are enforced by a test.
+
+- A new staff route goes into `STAFF_ROUTE_ROLES` (`packages/contracts/src/staff-routes.ts`) in the same change; `apps/api/test/staff-routes.int-spec.ts` fails otherwise and names the route. The staff menu is built from the same lists (`staffNavFor`).
+- A dashboard figure is counted when it is asked for, with the condition of the list it links to, and gets a line in that test's `LIST_OF` and `COUNT_OF`. Nothing on the dashboard is stored, estimated or drawn as a chart. Sample records are counted and labelled as demo.
+- A report is one route with its own roles. A cell is made only by `apps/api/src/modules/backoffice/csv.ts`, which disarms a text that a spreadsheet would run as a formula; every file ends with the `demo` column and writes a `report.exported` audit event. A report longer than `EXPORT_MAX_ROWS` is refused whole, never cut.
+- Support notes are append-only and appear in no shape a buyer receives. A note may hold what a customer told staff: it is personal data and never goes into a log or an audit event.
+- Suspending and reinstating an account take a reason, end the account's sessions and write an audit event. A staff account is not suspended from the customers page.
+- A carrier is a `CarrierProvider` adapter (`apps/api/src/modules/shipping`). `CARRIER_PROVIDER` is `manual` or `simulator`; production refuses the simulator, which sends nothing anywhere. A real carrier is a new adapter and needs the owner's approval first.
+- A tracking event is a row of the append-only `shipment_events`. A shipment with a reported problem is in the state `exception` and is resolved through `ShipmentTracking`; an order is `delivered` only through `OrderTransitions.deliver`, and a sent order is cancelled and refunded only through `cancelUndelivered`, while its shipment is under review.
+- Tracking words come from `TRACKING_EVENT_LABELS`. No page states or implies a time to come: no delivery date, no estimate, no "late".
+- A staff list takes its search, filter and page from the address, on the server, and works without scripts. A page of a list shows at most what its schema allows.
+- The browser tests' API books parcels with the carrier simulator. A test of typing a carrier and recording its reports by hand goes into `e2e/manual-carrier.spec.ts`, which runs against a second API with `CARRIER_PROVIDER=manual` (`playwright.config.ts`). The API's own tests run with `manual`.
+
+## Conventions set in Phase 11
+
+What was built, and why, is in [ADR 0024](docs/adr/0024-saved-lists-brands-collections-and-search-as-built.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md) and [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 19. Most of these are enforced by a test.
+
+- A wish list and a purchase list store a product, a size and a number of packs, never a price. What they show is today's, read through `PUBLIC_PRODUCT`.
+- Reordering and "add the list to the cart" only call `CartService.add`, line by line, and say which lines were refused and why. Nothing is ordered, held or charged by them.
+- Brand pages, collections, the comparison and the wish list read products through `PUBLIC_PRODUCT`. A brand's slug never changes (the database refuses it).
+- A collection is a list a member of staff made. It is shown or hidden only by an administrator, with a reason; a new one starts hidden, and none is deleted. It never says "recommended", "popular" or "best".
+- The comparison shows the specification values the API sent, at most `COMPARE_MAX_PRODUCTS` products, with the choice in the address. It is never indexable.
+- The limits (wish list, lists, lines, collection, comparison) are constants of `packages/contracts/src/saved.ts` and `browse.ts`; a page says the limit in words when it refuses.
+- The order of search results is changed only in `PostgresSearchProvider.candidates` and `product_search_refresh`, with `search_compact` and `compactCode` kept in step, and checked with `apps/api/test/search-relevance.int-spec.ts`. A migration that redefines `product_search_refresh` keeps the columns `codes_compact` and `name_document`.
+- Whether a page is indexed is decided by `isIndexed` in `apps/web/app/lib/seo.ts`, and the sitemap lists exactly those pages (`browsePaths`). Structured data states only what the page shows about a published product.
+- How long a browser may keep a file is decided in `apps/web/server/static-files.ts`: a year for a file with a hash in its name, an hour for the others, nothing for a missing one. Pages are never cached.
+- Measure before changing anything for speed: `scripts/qa/measure-pages.mjs` on the production build, with the figures written into `docs/PERFORMANCE.md`.
+- Image search and any AI feature stay switched off until the owner approves them.
+
+## Conventions set in Phases 12 to 14
+
+What was done, and what stays open, is in [docs/qa/SECURITY_REVIEW.md](docs/qa/SECURITY_REVIEW.md), [docs/ops/README.md](docs/ops/README.md) and [ADR 0025](docs/adr/0025-marketplace-and-mobile-readiness-review.md).
+
+- Before the browser suite is run for a gate, empty the test database: `docker restart hardware-commerce-db-test-1` (it keeps nothing). Some tests do not hold on a database that several full runs have filled (known issue 117 of PROJECT_STATUS.md).
+- Something a browser test makes for itself in the store (a product, a brand, a collection) is named "Zzq …", so that its address begins `zzq-`. The link crawl leaves those addresses alone, because the test that made them may take them away meanwhile.
+- A test that counts sample records finds them by their own addresses or ids, never by counting everything that looks like a sample: the test database is shared.
+- The scripts of `scripts/qa` (probe, inventories, load, page measurements) run against the production build with `scripts/qa/serve.mjs`, on a database of their own whose name ends in `_test`. Figures go into the documents with the build and the day they were measured on.
+- The scripts of `scripts/ops` and the files of `deploy` are for a production-like stack on a development machine. `stack.mjs` refuses `APP_ENV=production`. Nothing here deploys anywhere; a real server needs the owner's approval first.
+- Phase 14 is a review. ADR 0025 is a proposal: nothing of a marketplace or a mobile app is built without a new request.
+
+## Since Phase 11: no planned pages
+
+Every address in the route table is a built page; `PLANNED_ROUTES` is empty. The mechanism stays (`routes/planned.tsx`, `PlannedPage`): an address that is announced before it is built goes into `PLANNED_ROUTES` with its phase and follows the Phase 2 rules.
+
 ## Hard rules for the product
 
 - Stack: React + Vite + React Router, NestJS, PostgreSQL with Prisma. No Next.js, no microservices.

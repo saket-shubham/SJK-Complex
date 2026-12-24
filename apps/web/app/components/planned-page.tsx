@@ -15,9 +15,7 @@ function breadcrumbFor(entry: PlannedRoute): { root?: Crumb; trail: Crumb[] } {
     case 'account':
       return { trail: [ACCOUNT_ROOT, self] };
     case 'admin':
-      return entry.path === 'admin'
-        ? { root: { label: ADMIN_ROOT.label }, trail: [] }
-        : { root: ADMIN_ROOT, trail: [self] };
+      return { root: ADMIN_ROOT, trail: [self] };
   }
 }
 

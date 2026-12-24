@@ -494,6 +494,7 @@ describe('cart', () => {
         canCheckOut: false,
         guestCartWaiting: false,
         openOrder: null,
+        buyingAs: { audience: 'all', business: null },
       });
       expect(cartCountSchema.parse(await ok(await browser.get('/cart/count')))).toEqual({
         lines: 0,

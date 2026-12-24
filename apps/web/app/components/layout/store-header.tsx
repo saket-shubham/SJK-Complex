@@ -14,6 +14,7 @@ import {
   HELP_LINKS,
   POLICY_LINKS,
   REGISTER_LINK,
+  BROWSE_LINKS,
   SEGMENTS,
   SIGN_IN_LINK,
   type NavLink as NavItem,
@@ -265,7 +266,10 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
           <DrawerSection title="Categories" links={categoryLinks} onNavigate={closeMenu} />
           <DrawerSection
             title="Shop by need"
-            links={SEGMENTS.map(({ to, navLabel }) => ({ to, label: navLabel }))}
+            links={[
+              ...SEGMENTS.map(({ to, navLabel }) => ({ to, label: navLabel })),
+              ...BROWSE_LINKS,
+            ]}
             onNavigate={closeMenu}
           />
           <DrawerSection title="Business buyers" links={BUSINESS_LINKS} onNavigate={closeMenu} />

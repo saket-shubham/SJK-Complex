@@ -11,6 +11,7 @@ import { data, Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { AddressBlock } from '~/components/account/address-form';
 import { methodLine, OrderLines, Totals } from '~/components/checkout/order-parts';
+import { BuyingForNote } from '~/components/quotes/business-parts';
 import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { Checkbox, Select } from '~/components/ui/field';
@@ -487,6 +488,10 @@ export default function CheckoutPage({ loaderData, actionData }: Route.Component
               </Link>
             </p>
           </Alert>
+        ) : null}
+
+        {order.lines.length > 0 ? (
+          <BuyingForNote buyingAs={order.buyingAs} place="checkout" />
         ) : null}
 
         {order.lines.length === 0 ? (

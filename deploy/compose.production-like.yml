@@ -1,0 +1,198 @@
+# The store as it would run on one server: database, migrations, API, worker, web server and a
+# reverse proxy that speaks HTTPS. On a developer's machine it proves that the production
+# images start, find each other and pass the smoke check; docs/ops/PRODUCTION_LIKE_RUN.md has
+# the commands and what a run showed. It deploys nothing: it listens on this machine only.
+#
+#   node scripts/ops/make-env.mjs                       # once: writes deploy/production-like.env
+#   node scripts/ops/build-images.mjs --env-file deploy/production-like.env
+#   node scripts/ops/stack.mjs deploy/production-like.env up -d --wait
+#   node scripts/ops/stack.mjs deploy/production-like.env run --rm seed
+#   node scripts/ops/smoke.mjs --base https://localhost:8443 --ca-from-container hardware-prodlike-proxy-1
+#   node scripts/ops/stack.mjs deploy/production-like.env down -v
+#
+# It is a project of its own (`hardware-prodlike`) with volumes of its own, so it can never
+# touch the development or the test database of docker-compose.yml. The only port it opens is
+# HTTPS_BIND (127.0.0.1:8443 unless the settings file says otherwise).
+#
+# Every setting comes from one settings file, which is never committed (deploy/.gitignore).
+# Compose reads it twice: for the ${...} below (`--env-file`), and, through `env_file`, as the
+# environment of the API, the worker and the web server. scripts/ops/stack.mjs passes the
+# same file to both; started any other way, SETTINGS_FILE must be the absolute path of the
+# file given to --env-file. A setting a later phase adds needs a line in that file and no
+# change here.
+name: hardware-prodlike
+
+# What the API, the worker and the one-off commands have in common.
+x-app: &app
+  image: ${APP_IMAGE:?Set APP_IMAGE in the settings file (scripts/ops/build-images.mjs --env-file writes it)}
+  env_file:
+    - path: ${SETTINGS_FILE:?Start the stack with scripts/ops/stack.mjs, which names the settings file}
+      required: true
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+# Settings that follow from this file's own layout, not from the environment being deployed
+# to. They win over the settings file.
+x-api-environment: &api-environment
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in the settings file}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the settings file}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in the settings file}
+  API_HOST: 0.0.0.0
+  API_PORT: '3000'
+  # One proxy stands in front of the API: the web server.
+  TRUST_PROXY_HOPS: '1'
+  MEDIA_DIR: /data/media
+
+services:
+  db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Applies the migrations that are not applied yet, then exits. The API and the worker start
+  # only after it has succeeded; if it fails, nothing new starts and the log says why.
+  migrate:
+    image: ${MIGRATE_IMAGE:?Set MIGRATE_IMAGE in the settings file (scripts/ops/build-images.mjs --env-file writes it)}
+    restart: 'no'
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    command: ['node', '--enable-source-maps', 'apps/api/dist/main.js']
+    environment: *api-environment
+    volumes:
+      - media:/data/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # Ready means: the database answers and every migration of this build is applied.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 20s
+
+  # Sends mail, gives back stock whose hold ran out, lapses unpaid orders. It has no port; its
+  # health is read from its log and from the outbox (docs/ops/MONITORING.md).
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: ['node', '--enable-source-maps', 'apps/api/dist/worker.js']
+    environment: *api-environment
+    volumes:
+      - media:/data/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    command: ['node', 'apps/web/server.ts']
+    environment:
+      NODE_ENV: production
+      WEB_HOST: 0.0.0.0
+      WEB_PORT: '8080'
+      API_ORIGIN: http://api:3000
+      # One proxy stands in front of the web server: the one below.
+      WEB_TRUST_PROXY_HOPS: '1'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # Answered by the page renderer itself, without the API.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 20s
+
+  # Terminates HTTPS and passes everything to the web server. For `localhost` it makes its own
+  # certificate; with a real name and TLS_ISSUER set to an email address it asks a public
+  # certificate authority for one (docs/ops/STAGING_RUNBOOK.md).
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in the settings file}
+      TLS_ISSUER: ${TLS_ISSUER:-internal}
+    ports:
+      - '${HTTPS_BIND:-127.0.0.1:8443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # One-off: the reference data every environment needs (the launch categories and the search
+  # synonyms). It adds what is missing and overwrites nothing. Demo data is seeded only where
+  # APP_ENV is local or test, so on a staging or production settings file this adds none.
+  #
+  #   node scripts/ops/stack.mjs <settings file> run --rm seed
+  seed:
+    <<: *app
+    profiles: ['setup']
+    restart: 'no'
+    command: ['node', '--enable-source-maps', 'apps/api/dist/seed.js']
+    environment: *api-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Stands in for the mail provider that has not been chosen (decision D10): it catches every
+  # message and sends none on. Started only when the settings file has
+  # COMPOSE_PROFILES=mailcatcher and SMTP_HOST=mail. It opens no port on this machine.
+  mail:
+    image: axllent/mailpit:v1.35.1
+    profiles: ['mailcatcher']
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 500
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  # Uploaded product pictures (MEDIA_DIR). Backed up with the database: scripts/ops/backup.mjs.
+  media:
+  # The proxy's certificates and keys.
+  proxy-data:
+  proxy-config:

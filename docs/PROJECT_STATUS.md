@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 20 December 2026, end of Phase 8.
+Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan has been worked and has its gate result below. The work of Phases 9 to 14 is not committed; nothing is pushed and nothing is deployed.
 
 ## Phase summary
 
@@ -15,12 +15,559 @@ Last updated: 20 December 2026, end of Phase 8.
 | 6 | Supplier, stock and delivery | Complete. Gate passed, with the same condition as Phases 4 and 5: the browser tests ran with two browsers at a time |
 | 7 | Cart and checkout | Complete. Gate passed, with the same condition as Phases 4 to 6: the browser tests ran with two browsers at a time. Built at the defaults of two open decisions (D24, D6). Nothing can be paid for until Phase 8 |
 | 8 | Sandbox payments, orders and invoices | Complete. Gate passed, with the same condition as Phases 4 to 7: the browser tests ran with two browsers at a time. Every payment is simulated: the only provider is a simulator that moves no money, and a real one waits for the owner (D5). Built at the defaults of four open decisions (D5, D6, D8, D9); three new ones came out of it (D27 to D29) |
-| 9 | B2B purchasing and quotations | Not started. Waiting for the owner's request |
-| 10 | Admin, support and fulfilment | Not started |
-| 11 | P1 enhancements, SEO and performance | Not started |
-| 12 | System QA, security and reliability | Not started |
-| 13 | Staging, deployment readiness and handover | Not started |
-| 14 | Marketplace and mobile readiness review | Not started |
+| 9 | B2B purchasing and quotations | Complete. Gate passed, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time. Built at the defaults of three open decisions (D30, D31, D6): the terms on a quotation are a draft that nobody has approved. No credit and no payment terms; payment stays simulated |
+| 10 | Admin, support and fulfilment | Complete. Gate passed, with the same condition. Two things the prompt names are not built: a stock import from a file and a configuration screen (known issue 104). A carrier is typed by hand or simulated; no real carrier is connected |
+| 11 | P1 enhancements, SEO and performance | Complete. Gate passed, with the same condition. Pictures are not resized (that needs a package the owner must approve), and one measured figure is above its mark: the layout shift of a product page at phone width on a slow connection (known issue 93). Image search and AI features are not built |
+| 12 | System QA, security and reliability | Complete, as the builder's own review. Gate passed, with what is listed: three non-functional requirements are met only in part (NFR-04 retention and deletion, NFR-05 scheduled backups, NFR-06 metrics and alerts), and the response-time target held with the sample catalogue but not with 10,000 generated products. **Not an independent security audit, and no compliance is claimed** |
+| 13 | Staging, deployment readiness and handover | Complete, for the local path the prompt allows: **no server exists and nothing is deployed.** Gate passed with one condition: a fresh copy with `npm ci` on Windows could not be made in the last session, and the image build from a clean context stands in for it. User acceptance and production approval are the owner's and are open |
+| 14 | Marketplace and mobile readiness review | Complete. A review only: nothing of a marketplace or an app was built. ADR 0025 is proposed and waits for the owner |
+
+## Phase 14
+
+A review only. Nothing of a marketplace or of a mobile app was built or switched on.
+
+### Goal and scope
+
+The goal in the prompt: "Review, not enable, the multi-vendor and mobile extension plan. Confirm seller_id and variant/offer separation, seller-aware inventory, order snapshots, shipment grouping, versioned API and compatible authentication. Propose migration plan for future seller onboarding/moderation, seller-scoped portal/permissions, multiple offers per product, commissions, seller order groups, settlement ledger and refunds/disputes; define tenant isolation, reconciliation and test requirements. Create mobile API route/feature inventory for Flutter or React Native."
+
+No requirement id of the SRS belongs to this phase. The decision is [ADR 0025](adr/0025-marketplace-and-mobile-readiness-review.md), status **"Proposed; owner review pending"**: the launch stays single-merchant, and a marketplace or an app is a separate project.
+
+### Checklist
+
+| Asked for | Where it is | Note |
+|---|---|---|
+| Confirm `seller_id`, variant and offer separation, seller-aware stock, order snapshots, shipment grouping, versioned API, sign-in | [FUTURE_MARKETPLACE_AND_MOBILE.md](FUTURE_MARKETPLACE_AND_MOBILE.md) section 1 | By reading the code. Parts of Phases 9 to 11 were read from their contracts, as they were still being built |
+| Plan for seller onboarding, portal, offers, order groups, commission, settlement, disputes | The same, section 2 | A plan. Nothing built |
+| Tenant isolation, reconciliation and tests | The same, sections 2 and 3 | A plan |
+| Mobile route and feature inventory | [MOBILE_API_INVENTORY.md](MOBILE_API_INVENTORY.md), and section 4 of the review | The routes of Phase 10 are marked "from its contract" in the inventory |
+
+### What exists now
+
+Two documents and one ADR. No code, no migration, no route and no setting was changed by this phase.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| The review read against the code | Section 1 of the review was written by reading the schema, the migrations and the modules. Parts of Phases 9 to 11 were read from their contracts while they were still being built |
+| The route inventory, made again from the finished code | On 23 December 2026 `docs/MOBILE_API_INVENTORY.md` was generated again from the routes of the final build: 200 routes, 87 for buyers and the system, 113 for staff, none planned |
+| The single-merchant rules | The tests that keep them ran in the final `npm run check` and browser run and passed: the database refuses the role `seller` and a second seller (`test/staff.int-spec.ts`), no seller address is in the route table (`site/route-table.spec.ts`), and the store shows none (`e2e/foundation.spec.ts`) |
+| Links and file paths of the three documents | Run on 24 December 2026, after these documents were written. Links: 499 links and 811 written file paths in the Markdown files lead to something that exists, with the exceptions known before (the media folder of the development server, which Git ignores, and a helper file that ADR 0024 names as not written). Credentials: 818 committable text files were searched; the hits are in the same 19 files that the security review read one by one (the placeholders of the example settings files, the throwaway password of the CI file, and made-up values in tests), and the browser bundle of the final build (185 files, 1,591 kB) holds no setting of the server. Line endings: none of the 820 committable files has Windows line endings |
+
+### Checks that did not run
+
+No test can be run for a plan, and none was written. After Phases 9 to 11 were finished, only the route inventory was made again; the review's remarks on those three phases were not read again line by line against the finished code.
+
+Also: no test was run for the review. Its points on law, tax and app stores come from general knowledge, and the document says so; no adviser has seen them.
+
+### Gate result
+
+| Clause of the gate | What is meant to prove it | Result |
+|---|---|---|
+| Documented migration impact | [FUTURE_MARKETPLACE_AND_MOBILE.md](FUTURE_MARKETPLACE_AND_MOBILE.md) sections 1 and 2 | Pass: written, for each of the seven areas the prompt names |
+| Backward compatibility | The same, section 4.4, and ADR 0025 | Pass: written. It is an assessment by reading, not a test |
+| Approval dependencies | The same, section 3 | Pass: listed, each with who must decide |
+| Launch remains single-merchant | The database constraints on `seller` and the second seller (`test/staff.int-spec.ts`), `site/route-table.spec.ts`, `e2e/foundation.spec.ts` | Pass: the named tests passed in the final runs |
+| No speculative or fake marketplace functionality | No file of `apps` or `packages` was changed by this phase | Pass: the phase added documents only; `seller` stays a reserved role that the database refuses |
+
+Phase 14 gate: **passed**, as a review. ADR 0025 stays "Proposed" until the owner has read it. Nothing in the two documents is to be built without a new request, and the high finding of the review (payments are never compared with a provider's report, known issue 107) matters for the single-merchant launch as well.
+
+### Mocked, sandbox-only or provisional
+
+Everything in the two documents is a proposal for a later project that has not been asked for.
+
+### Differences from the plan
+
+The review found that ADR 0010's promise that later marketplace work is "additive" holds only partly: stock is held by product code and not by offer, and an order has one shipment, one delivery choice and one state ([ADR 0025](adr/0025-marketplace-and-mobile-readiness-review.md)). Its eighteen findings are listed in known issues by one row that points to the review.
+
+### Files
+
+New: `docs/FUTURE_MARKETPLACE_AND_MOBILE.md`, `docs/MOBILE_API_INVENTORY.md`, `docs/adr/0025-marketplace-and-mobile-readiness-review.md`, and one row in `docs/adr/README.md`.
+
+### Changes outside the repository
+
+None.
+
+## Phase 13
+
+Preparation only. **No server exists and nothing is deployed.**
+
+### Goal and scope
+
+The goal in the prompt: "Prepare staging deployment with environment-separated config, HTTPS, approved test domain, reviewed migrations, reproducible builds, object storage, provider sandbox, CI deployment checks, monitoring, alerting, backup/restore, rollback plan and operational runbook", and write the handover documents. "If staging credentials are unavailable, give verified local build plus staging runbook; do not claim deployment."
+
+No staging credentials, server or domain exist, so the local path was taken. Requirements touched: NFR-03 (images and HTTPS in front of the local stack), NFR-05 (backup and restore), NFR-06 (health check).
+
+### Checklist
+
+| Asked for | Where it is | Note |
+|---|---|---|
+| Separated settings | `deploy/production-like.env.example`, `scripts/ops/make-env.mjs` | `stack.mjs` refuses `APP_ENV=production` |
+| HTTPS | `deploy/Caddyfile`, `deploy/compose.production-like.yml` | Caddy's own certificate on `127.0.0.1:8443` |
+| Approved test domain | Not built | The owner has not named one |
+| Migrations | The `migrate` image and job | See [ops/DEPLOY_AND_ROLLBACK.md](ops/DEPLOY_AND_ROLLBACK.md) |
+| Reproducible builds | `deploy/Dockerfile`, `scripts/ops/build-images.mjs`, `.dockerignore` | The base image is pinned by tag, not by digest |
+| Object storage | Not built | Pictures stay on the API's disk (decision D11, known issue 26) |
+| Provider sandbox | Not built | No payment provider is chosen (D5) |
+| CI deployment checks | Job `images` in `.github/workflows/ci.yml` | Written, never run: nothing is pushed |
+| Monitoring and alerting | `scripts/ops/healthcheck.mjs`, [ops/MONITORING.md](ops/MONITORING.md) | A check that nothing runs yet. No alert, no metrics |
+| Backup and restore | `scripts/ops/backup.mjs`, `restore.mjs`, `verify-restore.mjs` | [ops/BACKUP_AND_RESTORE.md](ops/BACKUP_AND_RESTORE.md) |
+| Rollback | `scripts/ops/rollback-drill.mjs` | [ops/DEPLOY_AND_ROLLBACK.md](ops/DEPLOY_AND_ROLLBACK.md) |
+| Runbooks | [ops/RUNBOOK.md](ops/RUNBOOK.md), [ops/STAGING_RUNBOOK.md](ops/STAGING_RUNBOOK.md) | Some SQL statements in the runbook are marked "not tried" |
+| Handover documents | [USER_GUIDE.md](USER_GUIDE.md), [ADMIN_GUIDE.md](ADMIN_GUIDE.md), [ERD.md](ERD.md), [RELEASE_NOTES.md](RELEASE_NOTES.md), [ACCEPTANCE_CHECKLIST.md](ACCEPTANCE_CHECKLIST.md), [PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md) | Checked against the code, not watched running |
+| User acceptance | Not performed | It is the owner's, with the acceptance checklist |
+
+### What exists now
+
+Two container images built from one Dockerfile, a production-like stack that runs on the development machine, scripts for backup, restore, health check, smoke test and rollback, a staging runbook, an operations runbook and six handover documents. [ops/README.md](ops/README.md) has a table of what was tried on this machine and what is only written down.
+
+### Checks that ran
+
+All on 23 December 2026 between 00:42 and 00:50, on this development machine, on the code of Phases 9 to 11 as it stood after the code review. The figures are in [ops/PRODUCTION_LIKE_RUN.md](ops/PRODUCTION_LIKE_RUN.md) section 4.3. The small fixes made after 00:42 (the import's exception from the check for the NUL character, a column width of the comparison page, the last page corrections that the Phase 10 browser tests led to, and test files) were not in those images; the final `npm run check` built that code in production mode, and the browser tests ran against that build.
+
+| Check | Result |
+|---|---|
+| `make-env.mjs`, `build-images.mjs` | A settings file with fresh secrets; both images built in 185 seconds from the build context that `.dockerignore` leaves, with `npm ci` and the production build inside the image. Application image 944 MB, migration image 1.52 GB |
+| The stack from empty volumes (`stack.mjs up`) | Up in 50 seconds behind HTTPS on `127.0.0.1:8443`; the migration job applied all 12 migrations to an empty database; the seed ran |
+| `smoke.mjs` against the stack | 12 passed, 1 skipped, none failed |
+| `rollback-drill.mjs` | Passed: 13 checks, the site down for 48.7 seconds, the whole drill 100.4 seconds |
+| `healthcheck.mjs` | Answered healthy |
+| `backup.mjs`, `restore.mjs`, `verify-restore.mjs` | A backup of the development database (58 tables, 760 rows, 12 migrations, 3 test pictures) in 4.9 seconds; restored into a database of its own in 8.6 seconds; every check of the comparison held (17.6 seconds) |
+| Clean-up | The stack was taken down with its volumes; the settings file, both images and the restore database were removed |
+| The documented commands on the working copy | Passed on the final code on 24 December 2026, in 538 seconds, on a test database emptied just before: formatting, generated assets, lint, typecheck, 2,842 unit and integration tests and the production build. It passed three times as a whole on 23 and 24 December (559, 533 and 538 seconds); the first attempt of 23 December failed in one test (see "Browser runs that failed") |
+
+### Checks that did not run
+
+| Check | Why | What it means |
+|---|---|---|
+| A fresh copy on Windows: the committable files in an empty folder, `npm ci`, then both commands | Tried on 23 December and refused at `npm ci`: the session's sandbox does not allow the folder links that npm makes for the workspaces (`EPERM`, `apps/web` to `node_modules/@app/web`), in any folder. The sandbox was left on | "Fresh setup" is shown for the container path only: the image build runs `npm ci` and the build from a clean context on Linux. The Windows path was last walked at the end of Phase 3. A file that the working folder has and Git would not get would show only there, or in CI |
+| A staging server | No server, domain or credentials exist | [ops/STAGING_RUNBOOK.md](ops/STAGING_RUNBOOK.md) is written and was never followed |
+| The CI workflow, with its job `images` | Nothing of Phases 9 to 14 is committed, and nothing is pushed | Linux-only problems would show on the first run |
+
+Also not done: nothing was run on a server; the CI job `images` has not run, because nothing is pushed; `compose.staging.yml` was only checked for its syntax; no public certificate, registry or vulnerability scan; no real mail provider; the backup tools outside Docker (`pg_dump` on the `PATH`) were not tried; the refusal of `CARRIER_PROVIDER=simulator` in production was not tried on the stack; user acceptance has not been performed.
+
+The drills were first run on the Phase 8 build and on an unfinished snapshot of Phases 9 to 11 (22 December). They were repeated on the built store of Phases 9 to 11 on 23 December 2026; that repeat is what "Checks that ran" above records.
+
+### Gate result
+
+| Clause of the gate | What is meant to prove it | Result |
+|---|---|---|
+| Fresh setup works from documented commands | [DEVELOPMENT.md](DEVELOPMENT.md), [ops/PRODUCTION_LIKE_RUN.md](ops/PRODUCTION_LIKE_RUN.md): images built, stack up from empty volumes, seed, `smoke.mjs` | Pass for the container path (images from a clean context, stack from empty volumes, seed, smoke test). **Not shown for a fresh Windows checkout** in the last session: see "Checks that did not run" |
+| Staging or local production-mode test evidence | `smoke.mjs` and `healthcheck.mjs` against the local stack | Pass, local only: smoke test 12 passed and 1 skipped; health check healthy; the browser suite ran against the production build. No staging exists |
+| Backup restore and rollback checks completed | `verify-restore.mjs`, `rollback-drill.mjs` | Pass, on one development machine with sample data: restore verified in 17.6 seconds, rollback drill passed with 13 checks |
+| User acceptance and production approval remain separate gates | [ACCEPTANCE_CHECKLIST.md](ACCEPTANCE_CHECKLIST.md), [PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md): neither is filled in | Pass: both documents are unfilled and wait for the owner; nothing was deployed and no real payment was switched on |
+
+Phase 13 gate: **passed for the local path**, which the prompt allows where no staging credentials exist, with the condition on the fresh Windows checkout. **Nothing is deployed, and no claim of a deployment is made.** User acceptance ([ACCEPTANCE_CHECKLIST.md](ACCEPTANCE_CHECKLIST.md)) and production approval ([PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md)) are separate gates that only the owner, with the advisers the prompt names, can pass.
+
+### Mocked, sandbox-only or provisional
+
+- Every operations result is from one development machine (Windows 11, Docker Desktop).
+- RPO 24 hours and RTO 8 hours are proposed targets and unproven: there is no schedule, no second place for backups and no server.
+- The stack's HTTPS certificate is its own. Mail goes to a catcher inside the stack.
+
+### Differences from the plan
+
+No staging deployment: the groundwork and a runbook stand in its place, as the prompt allows. No object storage, provider sandbox, alerting or approved test domain. `stack.mjs` refuses production and has no flag to override it ([ops/README.md](ops/README.md)).
+
+### Files
+
+| Area | What Phase 13 added |
+|---|---|
+| Root and CI | `.dockerignore`; job `images` in `.github/workflows/ci.yml` |
+| `deploy` | `Dockerfile`, `compose.production-like.yml`, `compose.staging.yml`, `Caddyfile`, `production-like.env.example`, `.gitignore` |
+| `scripts/ops` | `backup.mjs`, `restore.mjs`, `verify-restore.mjs`, `smoke.mjs`, `healthcheck.mjs`, `build-images.mjs`, `make-env.mjs`, `stack.mjs`, `rollback-drill.mjs`, `lib/` |
+| `docs` | `ops/` (seven documents), the six handover documents, section 13 of `DEVELOPMENT.md` |
+
+No file under `apps` or `packages` was changed by this phase.
+
+### Changes outside the repository
+
+From the operations report: Docker images were built and removed again, the production-like stack was taken down with its volumes, the database `hardware_ops_restore_test` was created for the restore drill and dropped, and the file `deploy/production-like.env` was removed. The development database was read for a backup. The final runs of 23 December did the same again and left nothing behind. The private test databases that the agents and the measurements used (`hardware_p9_test`, `hardware_p10_test`, `hardware_p11_test`, `hardware_qa_test`, `hardware_perf_test`) went when the test container restarted with the computer on 23 December: it keeps nothing over a restart.
+
+## Phase 12
+
+Quality and security work. The review and its measurements were made on the Phase 8 build (21 and 22 December); the probe, the inventories and the load run on the sample catalogue were repeated on the build of Phases 9 to 11 on 23 December 2026, and both commands of the repository were run on the final code on 24 December. "Checks that ran" below records the repeats.
+
+### Goal and scope
+
+The goal in the prompt: "Conduct full cross-module validation, not just smoke tests. Run lint, typecheck, unit/integration/E2E suite, production build and security dependency review", test the happy and failure paths of every journey, check sessions, forged requests, origins, uploads, rate limits, data minimisation, secrets, logs and audit, test backup restore, monitoring and recovery, and measure the proposed pilot targets (p95 of catalogue reads under 500 ms under an agreed load, daily backups, RPO 24 h, RTO 8 h). "Report unresolved risks; do not claim compliance or independent security audit."
+
+Requirements: NFR-01 to NFR-06. The security review is the builder's own tooling. **It is not an independent audit or a penetration test, and claims no compliance** ([qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md)).
+
+### Checklist
+
+| Asked for | Where it is | Note |
+|---|---|---|
+| Lint, typecheck, unit, integration, browser suite, build | The repository's own commands | Run on the final code on 24 December 2026 |
+| Dependency review | [qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md) section 14 | One advisory (F5) |
+| Journeys, failure paths, roles, stock at the same moment, payment retries | The API and browser tests of each phase | |
+| Sessions, forged requests, origins, uploads, injection, rate limits, secrets, logs, data | `scripts/qa/security-probe.mjs`, `route-inventory.mjs`, `raw-sql-inventory.mjs`, `bundle-scan.mjs` | Findings F1 to F19 |
+| Load | `scripts/qa/load-catalogue.mjs`, [qa/PERFORMANCE_BASELINE.md](qa/PERFORMANCE_BASELINE.md) | Findings P1 to P4 |
+| Accessibility and layout | `e2e/layout.spec.ts`, `navigation.spec.ts`, `no-script.spec.ts` | No screen-reader pass, no 200% zoom |
+| Backup restore, monitoring, failure recovery | [ops/](ops/README.md) | See Phase 13 |
+
+### What exists now
+
+The scripts of `scripts/qa`, the security review, the performance baseline, and the page measurements of [PERFORMANCE.md](PERFORMANCE.md). The one finding fixed in code is F1.
+
+### Checks that ran
+
+All between 22 and 24 December 2026, on Windows 11 with Node 26.14.0 and Docker Desktop. A row is about the final state of the code unless it says otherwise.
+
+| Check | Result |
+|---|---|
+| `npm run check` (format, generated assets, lint, typecheck, tests, build) | Passed on the final code on 24 December 2026, in 538 seconds, on a test database emptied just before: formatting, generated assets, lint, typecheck, 2,842 unit and integration tests and the production build. It passed three times as a whole on 23 and 24 December (559, 533 and 538 seconds); the first attempt of 23 December failed in one test (see "Browser runs that failed") |
+| Unit and integration tests | 2,842 passed, none failed: contracts 407 in 18 files; API 1,234 in 59 files, against the test database; web 1,201 in 74 files. At the end of Phase 8 there were 2,071 |
+| Browser tests against the production build (`npm run test:e2e`) | Passed on the final code **with two browsers at a time** (`npm run test:e2e -- --workers=2`), on 24 December 2026, on a test database emptied just before: 1,465 tests, 1,415 passed, 50 skipped by design (tests written for one width only), none failed, 45.4 minutes. Nine set-ups: desktop and phone width, the two middle widths for the layout pass, the API switched off at two widths, indexing switched on, and a second API where staff type the carrier by hand, at two widths. At the end of Phase 8 there were 1,014 tests. |
+| Browser runs that failed, and what was done | Four attempts at the gate before the one that is counted, from 23 December 01:49 on. Between these attempts no page and no file of the application was changed; every correction was to a test. **Attempt 1** (23 December, 01:49): `npm run check` failed in one API test. `test/catalogue.int-spec.ts` counted the sample products by their `DEMO-` codes and found 41 for 40: a part-run of the Phase 10 browser tests that failed in its preparation had left its own sample product in the store of the shared test database (known issue 116). The product was taken out of the test store, and the test now finds the samples by their addresses. The browser run that followed was cut off after 85 tests when the computer went down at about 02:05. **Attempt 2** (23 December, 23:26, the test database emptied by the restart): `npm run check` passed in 559 seconds. Browser suite: 1,406 passed, 4 failed, 50 skipped, 5 did not run because they follow a failed test, 46.4 minutes. All four were in what the tests expected. The staff footer had been corrected in the code review to say "payments are simulated" and no longer "payments and carriers", and `e2e/navigation.spec.ts` still looked for the old sentence, at both widths; the same file's list of the phone menu did not hold "Collections" and "Brands", which Phase 11 added; and the link crawl followed a link from a category to the product of another test's shop, which that test had closed by the time the crawl arrived (404). The crawl now passes over what other browser tests make for themselves (addresses that begin `zzq-`). The corrected files were run alone: 60 passed, 22 skipped by design. **Attempt 3** (24 December, 00:25, the same test database, by then filled by two full runs): `npm run check` passed in 533 seconds. Browser suite: 1,409 passed, 7 failed, 44 skipped, 5 did not run, 46.9 minutes. The four failures of attempt 2 were gone. The seven new ones came from the full database and not from a page: lists that had grown beyond their first page, a page too tall for a screenshot, the crawl over its limit of addresses (known issue 117). **Attempt 4** (24 December, 01:23, the test database emptied, unchanged code): stopped after 602 tests had passed and 1 had failed. The check for unfounded claims had read a tax-number claim in a randomly made order number, "SO-J3AYW-GST3T". The pattern in `e2e/support.ts` no longer matches inside a reference, and matches "GST no. 29", "GSTIN: 27" and "GST 18%" as before. The test database was emptied once more and both commands were run again from the start: that run is the one counted above |
+| Layout at four widths | 166 kinds of page (98 at the end of Phase 8), each at 360, 768, 1024 and 1440 pixels: loads without unexpected console errors or failed requests, nothing sticks out sideways, no text is cut off, one main heading, the three landmarks, and no axe violation (WCAG 2.0, 2.1 and 2.2, levels A and AA). 664 tests, all passed |
+| The servers' own logs during the browser run | Read after the final run by a script, at the level the test servers log (warnings and errors). No error-level line, no answer of 500 or above, and no request that the web server could not forward to the API (known issue 115 did not show again). The 5,337 warning-level lines are answers the tests ask for; counted at the API: 401 (356), 403 (1,558), 404 (292), 409 (152), 410 (6), 422 (48). No line holds an email address, `password=`, `token=` or a cookie. Node warnings: the compression warning of known issue 114, and the database driver's deprecation of known issue 31 |
+| Code review of Phases 9 to 11 | Three reviewers that only read, one for each phase, on 22 December. Nothing critical or high. One medium finding: a quotation could be accepted after the size it quotes had been changed to another pack; acceptance now refuses it, with a unit test and an API test. Twelve low findings: nine fixed, each with a test; three are known issues 97, 108 and 109. The table is in [qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md) section 17 |
+| `security-probe.mjs` on the build of Phases 9 to 11 | 41 checks passed, none failed, 1 could not be made (it needs the HTTPS profile). The first run failed one check through a mistake of the probe itself (it sent an id where a revision number belongs); the probe was corrected and run again. With the HTTPS profile: 16 passed, none failed, 2 could not be made (the demo staff have no two-step sign-in). The check that found F1 on the Phase 8 build now passes: 8 rows with formula text, every such cell disarmed |
+| `route-inventory.mjs`, `raw-sql-inventory.mjs`, `bundle-scan.mjs` | 200 routes, none without an access rule or a schema, one exempt from the form token (the provider's webhook, which checks a signature). 72 raw SQL statements in 22 files, none built from a string. 177 files of the browser bundle, nothing of the server in them |
+| Load on the catalogue API (`load-catalogue.mjs`) | 25 visitors at once for 120 seconds, three runs with different seeds, on the sample catalogue: p95 of 29.7, 29.3 and 28.9 ms, about 48 requests a second. The proposed 500 ms held |
+| `npm audit`, `npm ls --all` | Two advisories rated high, both in `mysql2`, which comes with `prisma` and is not used by this store (security finding F5, unchanged). No missing or conflicting packages |
+| Page measurements | "Before" and "after" in [PERFORMANCE.md](PERFORMANCE.md), sections 3 and 8 |
+| Backup, restore, rollback, health check | See Phase 13 |
+| Credentials, line endings, links in the documentation | Run on 24 December 2026, after these documents were written. Links: 499 links and 811 written file paths in the Markdown files lead to something that exists, with the exceptions known before (the media folder of the development server, which Git ignores, and a helper file that ADR 0024 names as not written). Credentials: 818 committable text files were searched; the hits are in the same 19 files that the security review read one by one (the placeholders of the example settings files, the throwaway password of the CI file, and made-up values in tests), and the browser bundle of the final build (185 files, 1,591 kB) holds no setting of the server. Line endings: none of the 820 committable files has Windows line endings |
+
+### Checks that did not run
+
+| Check | Why | What it means |
+|---|---|---|
+| The load run with 10,000 generated products, on the final build | Not repeated: it takes the private database for most of an hour | Finding P1 stands as measured on the Phase 8 build: the target is not held at that size |
+| The probe's ownership checks for quotations, the wish list and purchase lists | The probe was not extended | Another account's record is checked by the API tests (`test/quotes.int-spec.ts`, `test/saved.int-spec.ts`) and the browser tests (`e2e/quotes.spec.ts`, `e2e/saved.spec.ts`), written by the same hand as the code |
+| Rules switched off one at a time, to see the tests fail ("tests that really test") | Done in Phases 3 to 8; not done as a round of its own for Phases 9 to 11 | The code review stands in its place, and it found two cases without a test (known issue 109) |
+| `npm run test:e2e` with its usual four browsers | The antivirus that made it fail in Phase 4 is still installed | The run with two is the same build and the same tests |
+| Screenshots looked at by a person's eye | A handful only, of several hundred: a quotation to accept and the comparison at 360 px, a collection at 1440 px, and four staff pages at 360 px | One fault was found that way and fixed (a word broken in the middle in the comparison). The others were checked by the automated layout rules only |
+
+Also not done: no independent security audit or penetration test; no deployed site, so no TLS, proxy, host or database access rules were reviewed; no real payment provider or carrier; the load test covers the catalogue API only, not pages, carts, orders or sign-in; only Chromium; no screen-reader pass; user acceptance has not been performed.
+
+### Gate result
+
+| Clause of the gate | What is meant to prove it | Result |
+|---|---|---|
+| Traceability covers every P0 FR and NFR | [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) | Pass: every one of the 21 P0 functional and 6 non-functional requirements has its routes, tests and a status. **Not every one is met in full:** FR-13 has no tax invoice (D6), and NFR-04, NFR-05 and NFR-06 are "In progress" |
+| Automated and manual test evidence retained | The check and browser runs, `docs/qa`, `docs/perf` | Pass: the results are in this file; the reports, figures and scripts in `docs/qa`, `docs/perf`, `docs/ops` and `scripts`. Playwright's own report and screenshots are in folders Git ignores and last until the next run |
+| No known critical defects | Known issues below; the security review rates nothing critical, high or medium for security | Pass: nothing known is rated critical or high for the pilot build. The open findings are low or are missing parts, and are listed |
+| Unintended overlaps, clipping and broken interactions fixed | `e2e/layout.spec.ts`, `e2e/links.spec.ts`, `e2e/backoffice.spec.ts` ("no unused controls") | Pass by the automated rules: 664 layout tests passed (166 kinds of page at four widths) and the link crawl found no broken link. Three cosmetic points are listed and left (known issues 69 and 111) |
+| Blocking issues listed rather than hidden | Known issues and decisions below | Pass: known issues 1 to 117 and decisions D1 to D42. What blocks a real launch is in [PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md) |
+
+Phase 12 gate: **passed**, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time, and with what the first row says. Both commands of the repository rules passed on the final code (see Phase 12, "Checks that ran"). This is the builder's own testing and review: **it is not an independent security audit or a penetration test, and it claims no compliance.** What stays open is listed in known issues and in [qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md).
+
+### Mocked, sandbox-only or provisional
+
+- The load is a proposal that the owner has not accepted: 25 visitors at once for two minutes.
+- The measurements were made on a shared, busy development machine.
+- The 10,000-product figures come from generated sample products in one category, removed again afterwards.
+
+### Differences from the plan
+
+The proposed target "p95 under 500 ms" is reported as measured: held with the sample catalogue on the Phase 8 build, not held with 10,000 generated products (finding P1). Nothing was changed for speed of the API. F1 was fixed (`apps/api/src/modules/catalogue/csv.ts`); the other findings are in known issues.
+
+### Files
+
+New: `docs/qa/SECURITY_REVIEW.md`, `docs/qa/PERFORMANCE_BASELINE.md`, `scripts/qa/` (`serve.mjs`, `security-probe.mjs`, `route-inventory.mjs`, `raw-sql-inventory.mjs`, `bundle-scan.mjs`, `load-catalogue.mjs`, `make-large-catalogue.mjs`, `explain-search.mjs`, `lib/client.mjs`).
+
+### Changes outside the repository
+
+The private test database `hardware_qa_test` was used, and left the 40 sample products after the large catalogue was removed. No package was installed.
+
+## Phase 11
+
+### Goal and scope
+
+The goal in the prompt: "After all P0 flows pass, implement wishlist, product comparison, business purchase lists, reorder with current prices/stock, approved brand pages, shop-by-requirement collections, improved search relevance, accessible responsive polish and robust public SEO", check the rendered HTML, and measure before optimising. "Optional AI/image search stays disabled unless separately approved and validated."
+
+Requirements touched: FR-08, FR-20, FR-01 (brand pages), NFR-01, NFR-02. Server rendering was already in place ([ADR 0002](adr/0002-react-vite-rendering.md)), so no separate prerender step was needed. The decisions are in [ADR 0024](adr/0024-saved-lists-brands-collections-and-search-as-built.md) and [PERFORMANCE.md](PERFORMANCE.md); the screens are in [UI_UX_SPEC.md](UI_UX_SPEC.md) section 19.
+
+Working values taken: purchase lists for every signed-in account; a wish list of 100 products, 20 lists, 50 lines a list, 60 products a collection, 4 in a comparison; three sample collections seeded as shown.
+
+### Checklist
+
+| Asked for | Where it is built | Note |
+|---|---|---|
+| Wish list | `modules/saved`, `/account/wishlist`, "Keep for later" on the product page | No price stored |
+| Comparison | `GET /compare`, `/compare` | At most four; never indexed |
+| Business purchase lists | `/account/purchase-lists` | Open to every account; not shared within a business |
+| Reorder at today's prices and stock | `POST /me/orders/:id/reorder`, "Put these in my cart" | Only fills the cart |
+| Brand pages | `/brands`, `/brands/:slug` | |
+| Collections | `/collections`, `/collections/:slug`, `/admin/collections` | Shown and hidden by an administrator only |
+| Search relevance | Migration `search_ranking`, `search.provider.ts` | A fixed set of searches written by the builder |
+| Public SEO | `lib/seo.ts`, structured data, `/sitemap.xml` | Real products are not listed in the sitemap |
+| Images, lazy loading, caching, pagination, bundles | `server/static-files.ts`, `routes/product.tsx` | Pictures are not resized; bundles looked at and left |
+| Measured performance | [PERFORMANCE.md](PERFORMANCE.md), `scripts/qa/measure-pages.mjs` | "After" figures: measured on 23 December 2026 and written into section 8 |
+| AI or image search | Not built | Not approved |
+
+### What exists now
+
+| Area | What it does |
+|---|---|
+| Saved lists (`apps/api/src/modules/saved`) | Wish list, purchase lists, and putting an earlier order or a list back into the cart through `CartService.add` |
+| Browsing (`modules/catalogue`) | `browse.service.ts` (brands, collections, comparison), `collections-admin.service.ts`, `demo-collections.ts` |
+| Database | Migrations `20261221181830_saved_lists_and_collections` (`wishlist_items`, `purchase_lists`, `purchase_list_items`, `collections`, `collection_items`; a brand's and a collection's slug never change) and `20261222160520_search_ranking` |
+| Pages (`apps/web/app/routes`) | `compare.tsx`, `brands.tsx`, `brand.tsx`, `collections.tsx`, `collection.tsx`, `account-wishlist.tsx`, `account-purchase-lists.tsx`, `account-purchase-list.tsx`, `admin-collections.tsx`, `admin-collection.tsx`; "Shop by job" on the home page |
+| Web server | `apps/web/server/static-files.ts` holds the caching rule |
+
+After this phase no address of the route table is planned: `PLANNED_ROUTES` is empty.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| `npm run check` | Passed on the final code on 24 December 2026, in 538 seconds, on a test database emptied just before: formatting, generated assets, lint, typecheck, 2,842 unit and integration tests and the production build. It passed three times as a whole on 23 and 24 December (559, 533 and 538 seconds); the first attempt of 23 December failed in one test (see "Browser runs that failed") |
+| Browser tests | Passed on the final code **with two browsers at a time** (`npm run test:e2e -- --workers=2`), on 24 December 2026, on a test database emptied just before: 1,465 tests, 1,415 passed, 50 skipped by design (tests written for one width only), none failed, 45.4 minutes. Nine set-ups: desktop and phone width, the two middle widths for the layout pass, the API switched off at two widths, indexing switched on, and a second API where staff type the carrier by hand, at two widths. At the end of Phase 8 there were 1,014 tests. The phase's own files in that run: `e2e/saved.spec.ts`, `browse.spec.ts` and `rendered-seo.spec.ts` at desktop and phone width, and three tests added to `e2e/indexing-on.spec.ts`. Before it, the last part-run of these files after their last change gave 117 passed and 20 skipped by design, and the phase's pages at four widths 92 passed |
+| Order of search results | `test/search-relevance.int-spec.ts` in the check: the expected product comes first in 14 of the builder's 14 searches (8 of 14 before the second migration) |
+| Page measurements | "Before" on the Phase 8 build, "after" on 23 December on the final build, with `scripts/qa/measure-pages.mjs` on the production build. A second visit fetches the page only. The first load grew with the new parts: the home page from 302.7 to 360.5 kB, a product page from 390.7 to 413.5 kB. On the slow connection the largest paint of a text page came after 1.3 to 1.4 seconds and of a product with three pictures after about 4 seconds. Layout shift was 0.000 except on the product page at phone width on the slow connection: 0.119, above the mark of 0.1 |
+| Code review | Two low findings, both fixed: the comparison could keep a stale row after "Remove" when two rows share a specification code, and a NUL character in a text (the name of a purchase list, for one) was answered with 500, which is now a 422 that names the field; the public search page takes a control character for a space |
+| Looked at by eye | The comparison with four products at 360 px and a collection at 1440 px. "Connection" was broken in the middle of the word in the comparison's first column; the column was widened |
+| Faults the browser tests found in the pages, fixed | The wish list showed a pack twice; an address with `?kept=saved` said that something was saved when nothing was |
+
+### Checks that did not run
+
+Not done: resizing of pictures (known issue 94); a remedy for the layout shift above (known issue 93); any measurement on a real phone, a real network or a real catalogue; image search and AI features, which stay unbuilt.
+
+Also: the search figures (expected product first in 14 of 14 searches, 8 of 14 before, measured by the builder's own test set) say what changed, not how good search is on real data; `npm run db:seed` with the sample collections was not run by the phase (the seeder ran inside a test); the agents that wrote the pages never opened them in a browser (the browser tests, written afterwards, did); no real catalogue or real buyers' words.
+
+### Gate result
+
+| Clause of the gate | Tests meant to prove it | Result |
+|---|---|---|
+| Saved state correct | `test/saved.int-spec.ts` ("wish list", "purchase lists"), `e2e/saved.spec.ts` | Pass |
+| Comparison attributes correct | `test/browse.int-spec.ts` ("comparison"), `e2e/browse.spec.ts` ("comparison") | Pass |
+| Reorder never auto-charges | `test/saved.int-spec.ts` ("putting lines back into the cart"), `e2e/saved.spec.ts` ("order again") | Pass: ordering again and "add the list to the cart" only fill the cart, and the tests look for an order, a hold and a payment and find none |
+| Indexing strategy verified on real rendered HTML | `e2e/rendered-seo.spec.ts`, `e2e/indexing-on.spec.ts` | Pass: the tests read the HTML the server sends, with indexing off and on |
+| No P0 regressions | `npm run check`, `npm run test:e2e` | Pass: both commands passed on the final code, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time |
+| Measured performance documented | [PERFORMANCE.md](PERFORMANCE.md) | Pass: [PERFORMANCE.md](PERFORMANCE.md) sections 3 and 8. One figure is above its mark and is reported, not fixed |
+
+Phase 11 gate: **passed**, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time. Both commands of the repository rules passed on the final code (see Phase 12, "Checks that ran"). Open: the layout shift of the product page on a slow connection, pictures that are not resized, and the owner's word on the working limits of the lists.
+
+### Mocked, sandbox-only or provisional
+
+- The three collections and the brands of the sample catalogue are sample data, labelled "Demo".
+- The limits of the lists are working values, not business rules.
+- Structured data is written only when `SEARCH_INDEXING` is on, which it is not.
+
+### Differences from the plan
+
+| Plan | What happened | Recorded in |
+|---|---|---|
+| Purchase lists for business buyers | For every signed-in account; a list records the business of a member | ADR 0024 |
+| Properly sized images | Not built: it needs a new package with an install script, which needs the owner's approval | PERFORMANCE.md section 5 |
+| `wishlists` table | Only `wishlist_items` | ADR 0024, DATA_MODEL |
+| One migration | Two; the second corrects the search ranking after the first had been handed over | ADR 0024 |
+| A helper file for the API tests | Not written; the test files keep their own helpers | ADR 0024 |
+
+### Files
+
+| Area | What Phase 11 added or changed |
+|---|---|
+| `apps/api` | New: module `saved`; `browse.service.ts`, `browse.controller.ts`, `collections-admin.service.ts`, `admin-collections.controller.ts`, `demo-collections.ts`; two migrations; `saved.int-spec.ts`, `browse.int-spec.ts`, `search-relevance.int-spec.ts`. Changed: the catalogue service, `search.provider.ts`, `search-terms.ts`, the seed, the audit service |
+| `apps/web` | New: the ten route files above, `lib/compare.ts`, `saved-forms.ts`, `saved.server.ts`, `brands.server.ts`, `collections.server.ts`, `collection-forms.ts`, `structured-data.ts`, their components and tests, `server/static-files.ts`. Changed: home, category, search, product, account and order pages, the sitemap, navigation |
+| `packages/contracts` | New: `saved.ts`, `browse.ts` and tests. Changed: `catalogue.ts` (`brandPage`) |
+| `e2e` | New: `saved.spec.ts`, `saved.ts`, `browse.spec.ts`, `rendered-seo.spec.ts` |
+| `docs` and scripts | ADR 0024, `PERFORMANCE.md`, `perf/`, `scripts/qa/measure-pages.mjs` |
+
+### Changes outside the repository
+
+The private test databases `hardware_p11_test` and `hardware_perf_test` were used. No package was installed.
+
+## Phase 10
+
+### Goal and scope
+
+The goal in the prompt: "Finish the role-restricted back office: dashboard summary based on real/demo-labelled data", catalogue to configuration with search, filters, pagination, validation, clear errors, safe export scoped to role, audit logs and permitted status transitions, "Add dispatch/tracking adapter with demo or sandbox status and review handling. All admin features must call real backend services."
+
+Requirements touched: FR-21, FR-22, FR-23, NFR-03, NFR-04, NFR-06. The decisions are in [ADR 0023](adr/0023-back-office-and-dispatch-as-built.md); the screens in [UI_UX_SPEC.md](UI_UX_SPEC.md) section 18.
+
+Working values taken: customers are looked up by support, order and sales staff and administrators; support staff take no report; only an administrator suspends an account; a report holds at most 5,000 rows (`EXPORT_MAX_ROWS`); a delivery problem is decided by a person.
+
+### Checklist
+
+| Asked for | Where it is built | Note |
+|---|---|---|
+| Dashboard on real and labelled data | `GET /admin/dashboard`, `/admin` | Counts only; no money, chart or trend |
+| Catalogue, categories, attributes, brands, products, offers, pricing | Phase 4 pages, with search and filters added | |
+| Suppliers, stock | Phase 6 pages | **A stock import from a file is not built** |
+| Orders, shipments, returns and refunds | Phase 8 pages, with tracking and review | No part-dispatch or part-cancellation |
+| Customers and businesses | `/admin/customers`, `/admin/businesses` | |
+| Quote requests | `/admin/quotes` (Phase 9) | |
+| Actions, support | `support_notes`, suspend and reinstate | Notes are never changed |
+| Configuration | **Not built as a screen** | Settings are read from the environment; `/admin/settings` is staff roles |
+| Search, filters, pagination | The staff lists | Warehouses and delivery methods have no search |
+| Exports scoped to role | `GET /admin/exports/*`, `/admin/reports` | |
+| Audit of privileged changes | `audit_events`, six new actions | |
+| Permitted transitions | `OrderTransitions`, database triggers, `STAFF_ROUTE_ROLES` | |
+| Dispatch and tracking adapter, review | `modules/shipping`, `shipment_events` | Manual, or a simulator that contacts nobody |
+
+### What exists now
+
+| Area | What it does |
+|---|---|
+| Back office (`apps/api/src/modules/backoffice`) | Dashboard, customers, support notes, order notes, reports and their `csv.ts` |
+| Carriers (`modules/shipping`) | `CarrierProvider` with a manual and a simulator adapter |
+| Orders (`modules/orders`) | `tracking-events.ts`, `shipment-tracking.ts`; new step `cancelUndelivered` |
+| Database | Migration `20261221181310_back_office_and_dispatch`: shipment states `exception` and `undelivered`, `shipments.is_demo` and `provider`, append-only `shipment_events` and `support_notes`, the trigger `shipments_move_forwards` |
+| Shared shapes | `backoffice.ts`, `tracking.ts`, `staff-routes.ts`, `dates.ts` |
+| Settings | `CARRIER_PROVIDER` (`manual`, the default, or `simulator`, refused in production), `EXPORT_MAX_ROWS` |
+| Pages | `admin-dashboard.tsx`, `admin-customers.tsx`, `admin-customer.tsx`, `admin-reports.tsx`, `admin-report-file.ts`; tracking on `admin-order.tsx` and `account-order.tsx`; the staff menu built from the role lists |
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| `npm run check` | Passed on the final code on 24 December 2026, in 538 seconds, on a test database emptied just before: formatting, generated assets, lint, typecheck, 2,842 unit and integration tests and the production build. It passed three times as a whole on 23 and 24 December (559, 533 and 538 seconds); the first attempt of 23 December failed in one test (see "Browser runs that failed") |
+| Browser tests | Passed on the final code **with two browsers at a time** (`npm run test:e2e -- --workers=2`), on 24 December 2026, on a test database emptied just before: 1,465 tests, 1,415 passed, 50 skipped by design (tests written for one width only), none failed, 45.4 minutes. Nine set-ups: desktop and phone width, the two middle widths for the layout pass, the API switched off at two widths, indexing switched on, and a second API where staff type the carrier by hand, at two widths. At the end of Phase 8 there were 1,014 tests. The phase's own files in that run: `e2e/backoffice.spec.ts` and `dispatch.spec.ts` at desktop and phone width, and `e2e/manual-carrier.spec.ts` against a second API with no carrier connected |
+| Part-runs of the phase's browser tests before the full run | Four, and **none of them passed whole**. The third: 257 passed, 5 failed (four in the tests of the carrier typed by hand, one layout test that met an answer of 502, known issue 115). The fourth: 260 passed, 2 failed, both because the tests' own shop drew a PIN code that an earlier run had left switched off in the test database. The helper now draws again until the code is new (`e2e/shop.ts`). The full runs of the gate are the first in which these files passed together |
+| Code review | Seven low findings, all fixed with tests: among them, sending a parcel again with another carrier kept the old carrier's reference; a cell of a report with a semicolon or a tab inside was written without quotes; the dashboard did not mark a real product in a sample warehouse as sample data; a link on another site could make the browser of an administrator take a report file, which wrote an audit entry in their name |
+| Faults the browser tests found in the pages, fixed | The staff menu offered every role links to pages that answered 403, and now takes its links from the same role lists as the API; the customer page left out the customer's quotations, which the API sent; two file answers carried one header twice; a sentence of the order page read as a statement about stock |
+| Looked at by eye | The dashboard, a customer, a counted report and an order under review at 360 px: nothing cut off, and wide tables scroll inside their own frame |
+
+### Checks that did not run
+
+Not shown in a browser: a report above the 5,000-row limit (the API test covers the refusal), and giving a shipment up where the carrier is typed by hand (shown with the simulator).
+
+Also: no real carrier; the agents that wrote the pages never opened them in a browser (the browser tests, written afterwards, did); page loaders and the report file route have no unit test of their own; no report near the 5,000-row limit was made with real data.
+
+### Gate result
+
+| Clause of the gate | Tests meant to prove it | Result |
+|---|---|---|
+| Staff role matrix enforced server-side | `test/staff-routes.int-spec.ts`, `test/access.int-spec.ts`, `e2e/backoffice.spec.ts` | Pass: every staff route is asked for by every role, by a customer and by a visitor |
+| Order transitions valid | `test/dispatch.int-spec.ts`, `test/staff-routes.int-spec.ts` ("rules no role goes around"), `e2e/dispatch.spec.ts` | Pass |
+| Inventory and refund actions audited | `test/staff-routes.int-spec.ts`, `e2e/dispatch.spec.ts` ("refund actions are audited") | Pass |
+| Exports authorised | `test/exports.int-spec.ts`, `e2e/backoffice.spec.ts` ("exports are authorised") | Pass |
+| Dashboard reconciles with the database | `test/backoffice.int-spec.ts` ("the dashboard"), `e2e/backoffice.spec.ts` | Pass: every figure equals the total of the list it leads to, and moves by one with an order |
+| No unused controls | `e2e/backoffice.spec.ts` ("gate: no unused controls") | Pass on the staff pages the test walks. Two areas the prompt names have no screen at all (known issue 104) |
+| Cross-role and direct endpoint requests tested | `test/staff-routes.int-spec.ts`, `e2e/backoffice.spec.ts` | Pass |
+
+Phase 10 gate: **passed**, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time. Both commands of the repository rules passed on the final code (see Phase 12, "Checks that ran"). Not built, and listed: a stock import from a file and a configuration screen. No real carrier is connected.
+
+### Mocked, sandbox-only or provisional
+
+- The carrier simulator makes up a reference that begins `DEMO-` and contacts nobody; production refuses it. By hand, staff type what a carrier said.
+- Payments and refunds are still simulated.
+- How long support notes are kept is not decided.
+
+### Differences from the plan
+
+| Plan | What happened | Recorded in |
+|---|---|---|
+| An order state `exception` | The review is a state of the shipment; the order stays sent until a person decides | ADR 0023 |
+| Cancel a sent order | A step of its own, `cancelUndelivered`, only while the shipment is under review | ADR 0023 |
+| `text/csv` answers | A report answers JSON with the file in it, so that "too many rows" can be said | ADR 0023 |
+| Customers as buyers | Every account is listed, staff marked | ADR 0023 |
+| Stock import, configuration screen | Not built | Known issues |
+
+### Files
+
+| Area | What Phase 10 added or changed |
+|---|---|
+| `apps/api` | New: modules `backoffice` and `shipping`, `tracking-events.ts`, `shipment-tracking.ts`, the migration, `backoffice`, `exports`, `dispatch`, `staff-routes` and `staff-lists` int-specs. Changed: the orders module, payments service, staff, business, audit and taxonomy services |
+| `apps/web` | New: the five route files above, `lib/reports*.ts`, `shipping*.ts`, `staff-lists.ts`, `backoffice*.ts`, components and tests. Changed: the staff list pages, the order pages, sign-in landing, the staff menu |
+| `packages/contracts` | New: `backoffice.ts`, `tracking.ts`, `staff-routes.ts`, `dates.ts` and tests. Changed: `fulfilment.ts`, `orders-admin.ts`, `identity.ts`, `business.ts`, `catalogue-admin.ts` |
+| `e2e` | New: `backoffice.spec.ts`, `backoffice.ts`, `dispatch.spec.ts` |
+
+### Changes outside the repository
+
+The private test database `hardware_p10_test` was used. No package was installed.
+
+## Phase 9
+
+### Goal and scope
+
+The goal in the prompt: "Build B2B landing page, business profile/verification, request quote from catalogue or structured item list, item quantities/pack notes/delivery PIN, staff quote queue, draft/revision/publish PDF or summary with approved terms, quote history/status, expiry and accept/decline. Allow verified business buyers to use eligible direct checkout and approved tier pricing. Accept only current approved non-expired revisions after server-side price/stock revalidation; convert to traceable order or assisted review. Preserve quote revision snapshot and PO reference." Credit, financing, seller contracts and live commercial terms are excluded.
+
+Requirements touched: FR-16, FR-17, FR-18, FR-19, FR-15 (quotation messages), FR-22 (the quotation half). The decisions are in [ADR 0022](adr/0022-business-purchasing-and-quotations-as-built.md); the screens in [UI_UX_SPEC.md](UI_UX_SPEC.md) section 17.
+
+Defaults taken: **D30**, no approved terms, so each quotation carries a draft marked as not approved; **D31**, sales staff and administrators write quotations; any signed-in customer may ask; a quotation may run at most 30 days and hold at most 50 lines; **D6**, no tax.
+
+### Checklist
+
+| Asked for | Where it is built | Note |
+|---|---|---|
+| Business landing page | `/business` | |
+| Business profile and verification | Built in Phase 3 | No document upload |
+| Request from a code or a description, packs, notes, PIN | `POST /quotes`, `/bulk-quote` | |
+| Staff queue | `/admin/quotes` | No filter by who asked |
+| Draft, revision, publish | `/admin/quotes/:id` | A published revision never changes |
+| PDF or summary with approved terms | A printable page for each revision | **No PDF. The terms are not approved** |
+| History, status, expiry, accept, decline | `/account/quotes`, the worker's sweep | |
+| Verified business prices in cart and checkout | `modules/cart`, `business-prices` route | |
+| Revalidated acceptance, order or assisted review | `quotes.service.ts`, `OrderWriter` | No further step after an assisted review |
+| Revision snapshot, PO reference | `quote_revision_items`, `orders.po_reference` | |
+| Credit, financing, commercial terms | Not built, as asked | |
+
+### What exists now
+
+| Area | What it does |
+|---|---|
+| Quotations (`apps/api/src/modules/quotes`) | Requests, drafts, publishing, acceptance, expiry, four emails; `quote.pricing.ts` is pure |
+| Orders (`modules/orders`) | `order-writer.ts` writes an order for both the checkout and an acceptance; `order-hooks.ts` reopens a quotation whose order closed unpaid; the pricing hash covers who is buying |
+| Cart | Priced for a verified business or for everybody, worked out on every read |
+| Database | Migration `20261221181943_business_quotations`: `quotes`, `quote_items`, `quote_revisions`, `quote_revision_items`, `quote_events`; `orders.quote_id`, `quote_revision_no`, `po_reference` |
+| Shared shapes | `quotes.ts`, `quotes-admin.ts`; business, cart, checkout and order shapes gained fields; seven `QUOTE_*` problem codes; four audit actions |
+| Settings | `QUOTE_MAX_VALIDITY_DAYS`, `QUOTE_MAX_LINES` |
+| Pages | `business.tsx`, `bulk-quote.tsx`, `account-quotes.tsx`, `account-quote.tsx`, `account-quote-revision.tsx`, `admin-quotes.tsx`, `admin-quote.tsx`; business prices on the product, cart and checkout pages |
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| `npm run check` | Passed on the final code on 24 December 2026, in 538 seconds, on a test database emptied just before: formatting, generated assets, lint, typecheck, 2,842 unit and integration tests and the production build. It passed three times as a whole on 23 and 24 December (559, 533 and 538 seconds); the first attempt of 23 December failed in one test (see "Browser runs that failed") |
+| Browser tests | Passed on the final code **with two browsers at a time** (`npm run test:e2e -- --workers=2`), on 24 December 2026, on a test database emptied just before: 1,465 tests, 1,415 passed, 50 skipped by design (tests written for one width only), none failed, 45.4 minutes. Nine set-ups: desktop and phone width, the two middle widths for the layout pass, the API switched off at two widths, indexing switched on, and a second API where staff type the carrier by hand, at two widths. At the end of Phase 8 there were 1,014 tests. The phase's own files in that run: `e2e/quotes.spec.ts` (13 tests) and `e2e/business-buying.spec.ts` (4) at desktop and phone width. Before it, the last part-run of these files with the phase's pages at four widths, the private addresses and the link crawl gave 162 passed and 6 skipped by design |
+| Code review | One medium finding, fixed: a quotation could be accepted after the size it quotes had been changed to another pack. Acceptance now compares the pack and refuses with "is now sold in another pack than the one quoted" (`quote.pricing.spec.ts`, and "a size that was changed since it was quoted" in `test/quotes.int-spec.ts`). One low finding fixed: an address ending in `?notice=accepted` made the page say that the quotation was accepted when it was open. Two low findings are open as known issues 97 and 108 |
+| Looked at by eye | A quotation waiting to be accepted, at 360 px |
+
+### Checks that did not run
+
+Not shown in a browser: a quotation whose date has passed (the API tests move the stored date). Not tested at all: the two cases of known issue 109. No PDF is made; the summary of a revision is a page to print.
+
+Also: the agents that wrote the phase never started the worker as a process of its own or opened the pages in a browser (the browser tests, written afterwards, run against the built store with its worker); the terms were reviewed by nobody; no real email.
+
+### Gate result
+
+| Clause of the gate | Tests meant to prove it | Result |
+|---|---|---|
+| Profile, review, request, revised offer, valid acceptance, order or assisted review | `test/quotes.int-spec.ts` ("from a verified business to a paid order", "an acceptance that staff arrange"), `e2e/quotes.spec.ts` | Pass, through the pages and through the API |
+| Expired acceptance blocked | `test/quotes.int-spec.ts` ("what cannot be accepted"), `e2e/quotes.spec.ts` | Pass, by the API tests only: no browser test shows a quotation whose date has passed |
+| Stale and duplicate acceptance blocked | The same, `e2e/quotes.spec.ts` ("blocked acceptance") | Pass |
+| Unauthorised company access blocked | The same ("refuses a member of a business that has since been suspended", "answers 404 to another account") | Pass for a suspended business and for another account. Not tested: a member removed from a business (known issue 109) |
+| Invalid prices blocked | `test/quotes.int-spec.ts` ("refuses a draft with a price of nothing…", "refuses a revision whose stored figures were changed"), `quote.pricing.spec.ts` | Pass |
+| Unavailable stock blocked | `test/quotes.int-spec.ts` ("cannot supply a line in full", "taken off sale"), `e2e/quotes.spec.ts` | Pass |
+| B2B and B2C independently work | `test/business-pricing.int-spec.ts`, `e2e/business-buying.spec.ts`, `e2e/cart.spec.ts`, `e2e/payments.spec.ts` | Pass: the cart, checkout and payment tests of Phases 7 and 8 passed unchanged beside the business ones |
+
+Phase 9 gate: **passed**, with the same condition as Phases 4 to 8: the browser tests ran with two browsers at a time. Both commands of the repository rules passed on the final code (see Phase 12, "Checks that ran"). Open, and the owner's: the terms of a quotation (D30), who may write quotations (D31), and tax (D6).
+
+### Mocked, sandbox-only or provisional
+
+- The terms of a quotation are a draft (version `draft-1`) that the owner has not approved.
+- The business prices of the sample catalogue are demo prices. No demo quotation is seeded.
+- Payment of an order from a quotation is simulated, as every payment is. Emails go to the local mail catcher.
+
+### Differences from the plan
+
+| Plan | What happened | Recorded in |
+|---|---|---|
+| `quotes.current_revision_id` and one item table | `current_revision_no`, and separate tables for what was asked and what was quoted | ADR 0022 |
+| `POST /quotes/:id/accept` for "Business" only | Under `/me/quotes`, for the account that asked; it names the revision's number and hash | ADR 0022 |
+| A unique quotation on an order | One standing order for each quotation, by a partial index, so that a lapsed one can be accepted again | ADR 0022 |
+| Buying privately as a member of a business | Not possible: a member always buys for the business | ADR 0022 |
+| A PDF | A printable page | Checklist above |
+
+### Files
+
+| Area | What Phase 9 added or changed |
+|---|---|
+| `apps/api` | New: module `quotes`, `order-writer.ts`, `order-hooks.ts`, the migration, `quotes.int-spec.ts`, `business-pricing.int-spec.ts`, `test/setup/quotes.ts`. Changed: cart, checkout, orders, business and audit services, the worker, settings |
+| `apps/web` | New: the seven route files above, `lib/quotes*.ts`, `quote-forms.ts`, `quote-admin*.ts`, `components/quotes`, `components/admin/quotes*.tsx`, `quote-draft.tsx`, `ui/print-button.tsx`, tests. Changed: product, cart, checkout, order and account pages, help, sitemap |
+| `packages/contracts` | New: `quotes.ts`, `quotes-admin.ts`, a test. Changed: `business.ts`, `cart.ts`, `checkout.ts`, `orders-admin.ts`, `problem.ts`, `audit.ts` |
+| `e2e` | New: `quotes.spec.ts`, `quotes.ts`, `business-buying.spec.ts` |
+| `docs` | ADR 0022, API contract, data model |
+
+### Changes outside the repository
+
+The private test database `hardware_p9_test` was used. No package was installed.
 
 ## Phase 8
 
@@ -1036,7 +1583,7 @@ Made on this machine during Phase 3:
 | 2 | Rate-limit counters live in the API process's memory, the stricter sign-in limit included | Correct for one API instance only. The lockout after five wrong passwords is in the database and is not affected | Shared store when a second instance is planned (Phase 13 at the latest) |
 | 3 | No Content Security Policy in development mode | A violation shows only in the production build | The browser tests run against the production build, so they catch it |
 | 4 | Finished outbox rows are never removed, and a given-up event only writes an error log line | The table grows; nobody is alerted. Since Phase 3 this includes mail: a message that cannot be sent is retried and then given up with an error in the log | Clean-up job and alert with the other alerts (Phase 12). Phase 8 added the order emails and the `notifications` table, which grows the same way, and did not add the clean-up |
-| 6 | The home page loads 21 script files, 423 kB in all (138 kB compressed); React and React Router are 339 kB of it. The validation library (95 kB) now loads only on the status page | None at this size; watch as pages are added | Phase 11 |
+| 6 | The home page loads 21 script files, 423 kB in all (138 kB compressed); React and React Router are 339 kB of it. The validation library (95 kB) now loads only on the status page | None at this size; watch as pages are added | Measured in Phase 11 (docs: [PERFORMANCE.md](PERFORMANCE.md)); issues 93 to 95 say what was found and left |
 | 7 | If the page renderer itself fails, the web server's last-resort answer is plain text with the reference | Rare, and functional but unstyled. A failure inside a page now gets the designed "Something went wrong" page | Leave as the safety net; review in Phase 12 |
 | 8 | Client addresses are not logged | Less to go on when investigating abuse. Since Phase 3 a session keeps a keyed hash of the address it began from, which can show that two sessions came from one place without storing the address | Review in Phase 12 |
 | 9 | Accessibility is not linted in the editor | The usual lint plugin did not support ESLint 10 when Phase 1 checked | axe runs in the browser tests; add the plugin when it supports ESLint 10 |
@@ -1050,7 +1597,7 @@ Made on this machine during Phase 3:
 | 20 | The test database is shared by the API tests and the browser tests, and is emptied only when its container stops | It grows with every run until then. In Phase 3 this failed a full browser run: the staff list had no pages, held 243 accounts, and made its page and the tests running beside it too slow. The list now comes 25 to a page, and two tests that assumed a short list were fixed; tests must not assume the database is empty. In Phase 4 the same growth showed in the staff list of categories, which has no pages: with 174 test-made categories the page was 340 kB, and the accessibility scan of it ran out of time once | `npm run db:down` and `npm run db:up` give an empty one. Noted in the development guide. Do so before a gate run if the database has been up for many runs. Pages for the category list if a real catalogue comes near a hundred categories |
 | 21 | Two-step sign-in has no QR code | The key is typed into the authenticator app, or opened as a link on the same phone. Slower to set up | Add a reviewed QR library, or draw the code in the repository, before staff are made to use it (Phase 10 or 13) |
 | 22 | A locked account is not told that it is locked, and there are no recovery codes for two-step sign-in | Someone who knows an address can keep its sign-in locked, fifteen minutes at a time; the owner of the account sees "wrong password". A password-reset link lifts the lock. Someone who loses their authenticator needs an administrator to reset it | Review both with the owner in Phase 12 ([ADR 0016](adr/0016-authentication-as-built.md)) |
-| 23 | An account's email address cannot be changed, an account cannot be closed by its owner, and staff have no screen to suspend one | A customer who changes address must register again. Suspension exists in the database and is honoured everywhere, but is set by hand | Customer screen in Phase 10; account closure with the privacy policy in Phase 12 |
+| 23 | An account's email address cannot be changed, and an account cannot be closed by its owner | A customer who changes address must register again. An administrator can suspend and reinstate an account since Phase 10 | Account closure with the privacy policy and the retention periods |
 | 24 | Ended sessions and used links are never removed from the database | The two tables grow. Nothing can be done with the rows: an ended session and a used link are refused | Clean-up job with the outbox clean-up (issue 4) |
 | 25 | When a long page is sent compressed, Node prints "MaxListenersExceededWarning ... drain listeners added to [BrotliCompress]" | No effect on the page. React Router waits for the response with a one-off listener each time the connection is busy; the compression middleware passes that listener to its own stream and never takes it off, so a long page collects more than ten. They go when the response ends. Seen 26 times in each full browser run while the staff list had no pages and held 243 rows, and not once in the two runs since it was paged. The cause is still there for any page that long | Give the web server its own handling of these listeners, with a test; or leave compression to the proxy in front of the site (Phase 13). Phase 5's lists come 24 to a page, so they are not long pages |
 | 26 | Product pictures are files on the API's own disk (`MEDIA_DIR`) | Right for one server. A second API server would not see the first one's pictures, and a backup of the database alone loses them | Object storage behind the same interface, with decision D11 (Phase 13) |
@@ -1062,8 +1609,8 @@ Made on this machine during Phase 3:
 | 34 | In the staff forms, a specification that is required for publication is marked "(optional)" where it may be given either for the whole product or for each size, with the hint "Required: give it here, or on every size" | Correct, but it reads as a contradiction at first sight | Reword with the owner's review of the screens |
 | 35 | On a phone, the "Address" column of the staff list of categories is so narrow that a slug breaks every few letters | Readable, but ugly. The table already scrolls sideways, so the column could simply keep its width | Fix with the owner's review of the screens |
 | 36 | With a real-time antivirus running, `npm run test:e2e` with its usual four browsers ran out of time in a few tests on this machine | Seen in Phase 4 after an antivirus was installed during the phase: it used one to one and a half processor cores during a run, and five to seven tests out of 690 hit their 30-second limit, different ones each time. The site's own servers answered in under 80 ms on the same data | `npm run test:e2e -- --workers=2` on such a machine; or exclude the repository and the browsers' folder from real-time scanning |
-| 37 | A category's or a search's list is filtered, counted and ordered in the API process, over one small row for each of its public products, and is limited to 5,000 products | Right for a pilot catalogue. Each filtered request reads the whole list; past a few thousand products in one category it would be slow, and past 5,000 the rest would be missing from a filtered list | Move the counts into SQL or a search engine behind `SearchProvider` when the real catalogue's size is known (Phase 11 measures it) |
-| 38 | Synonyms have no staff screen | They are changed in the database, or in the seed file, by a developer | With the remaining back-office screens in Phase 10 |
+| 37 | A category's or a search's list is filtered, counted and ordered in the API process, over one small row for each of its public products, and is limited to 5,000 products | Right for a pilot catalogue. Each filtered request reads the whole list; past a few thousand products in one category it would be slow, and past 5,000 the rest would be missing from a filtered list | Measured in Phase 12: see issues 83 and 84, and decide how large the catalogue will become (D38) |
+| 38 | Synonyms have no staff screen | They are changed in the database, or in the seed file, by a developer | Not built in Phase 10 or Phase 11. A staff screen when the owner asks |
 | 39 | Spelling tolerance draws on the words of products only, and corrects only words of four letters or more | A misspelt category name that no product also contains ("orginisers") finds nothing; neither does a misspelt short word or a misspelt code | Review on the real catalogue with decision D21 |
 | 40 | Suggestions share the general rate limit of 300 requests a minute for each client address | A fast typist sends at most four a second, so one visitor stays under it; an office behind one address, all searching at once, could reach it and would then get no suggestions for a minute. Search itself would be refused as well | A limit of its own for suggestions, and counters shared between API processes (issue 2), before launch (Phase 12) |
 | 41 | A list is filtered and ordered by the price of each product's first size | A product whose first size costs ₹240 and whose larger pack costs ₹880 is found in a range around 240 only. The card shows the same price and says "One of N options" | Decide with the real catalogue whether lists should use the lowest price of any size |
@@ -1079,10 +1626,10 @@ Made on this machine during Phase 3:
 | 54 | Each addition by a browser that sends no cart cookie makes a new visitor's cart | A script could fill the cart table at the general rate limit of 300 requests a minute for each address. The rows hold a hash and a line each, and the worker removes them after 30 days | A limit of its own for making a cart, with the shared counters of issue 2 (Phase 12) |
 | 55 | A visitor's cart lives in one browser | Someone who fills a cart on a phone and opens the site on a laptop finds an empty cart until they sign in on both. Stated on no page | Say so on the cart page if the owner wants it; signing in is the answer either way |
 | 56 | One order may wait for payment at a time for each buyer | A buyer who wants a second, different order must pay for, cancel or wait out the first. Simple and safe for a pilot; a business buyer with several site orders may find it narrow | Decision D25. Unchanged in Phase 8: a paid order no longer counts, so a buyer can order again as soon as the first order is paid for |
-| 57 | The checkout offers only the buyer's personal addresses | A business has no addresses of its own yet, so a company's delivery site is entered in a member's address book | Company addresses with business purchasing (Phase 9) |
+| 57 | The checkout offers only the buyer's personal addresses | A business has no addresses of its own yet, so a company's delivery site is entered in a member's address book | Not built in Phase 9. A quotation is accepted with one of the account’s own addresses |
 | 58 | The time left to pay is shown as a date and time, not as a running clock | The buyer must compare it with their own clock. A page left open does not change when the order lapses; the next action says so | Not built in Phase 8. The page a buyer returns to after paying asks the server every three seconds while it waits; the order's own page still shows a time. A countdown with the performance and polish work (Phase 11), which must still take the server's word for whether the order is open |
 | 59 | The only payment provider is the simulator | Nothing can be paid for with money, in test mode or live. The adapter, the signed message and the once-only processing have never met a real provider's messages | Decision D5: the owner chooses a provider and supplies test keys of an approved merchant account; then one new adapter, tested against that provider's sandbox |
-| 60 | Nobody is told that a payment waits for staff | A payment that could not be used (another amount, or received after its order was closed) is counted under "Needs attention" on the order desk and shown on its order, and is written to the audit log. If nobody opens the desk, the buyer's money (simulated, for now) stays unrefunded | An alert or a daily list with the other alerts (Phase 12); decision D28 says whether some of these should be refunded without a person |
+| 60 | Nobody is told that a payment waits for staff | A payment that could not be used (another amount, or received after its order was closed) is counted under "Needs attention" on the order desk, on the staff dashboard since Phase 10, and is written to the audit log. Nobody is sent anything: if nobody opens the back office, the money (simulated, for now) stays unrefunded | An alert or a daily list; decision D28 says whether some of these should be refunded without a person |
 | 61 | The page a buyer returns to after paying stops asking the server once the order is closed | If an order is cancelled while a late payment is on its way, the page says that the order was cancelled and that a payment which still arrives is refunded; it shows the payment as received only when it is opened again | Leave: the wording covers it, and the order's own page and the email say the rest |
 | 62 | When no payment provider is set up, "Pay now" is not shown; a request sent anyway is answered 503, and the page then shows its general message, not the provider's absence | Reached only by a hand-made request where `PAYMENT_PROVIDER=none` | Let the pages read problem documents of a 503 as they do of a 4xx (Phase 12) |
 | 63 | An order with a payment under review cannot be paid for again | After a payment of another amount the order waits out its time and lapses, and the buyer must order again once staff have refunded. Safe, and clumsy for an honest mistake of the provider | Decide with D28, with a real provider's behaviour in hand |
@@ -1091,7 +1638,60 @@ Made on this machine during Phase 3:
 | 66 | A refund the provider refuses is tried again only by a person | The amount counts as not refunded again. For a cancelled order or a payment under review, staff can ask once more on the order's page; for a return there is no button to ask again, so a developer would have to. The simulator never refuses a refund, so the path is tested only with a message made by the test | A "refund again" step for a return, with the first real provider (D5) |
 | 67 | The order summary has a "Print" button and no print layout or PDF | It prints as the page looks, with the site's header and footer | A print style sheet, or a PDF, with the tax invoice (D6) |
 | 68 | The reference that opens the simulator's page is part of the page's address, and so of the request line in the logs | Somebody who can read the logs could open the simulator's page of a payment that is still open and choose its outcome. The simulator moves no money and production refuses it; a real provider's page is not on this site | Leave for the simulator. Never give a real provider's page or return address a secret in its path |
-| 69 | At desktop width the order desk's table of orders is wider than its frame | The last column (the mark for an order that needs attention, and the "Demo" label) is reached by scrolling sideways inside the table's frame, as on a phone. Nothing is hidden, and the count above the table says how many orders need attention | Narrow the columns or move the marks under the reference, with the owner's review of the screens |
+| 70 | Security F2: a password can be guessed through `POST /me/password` and `POST /me/mfa/disable` at the general request limit, and a wrong password there is not counted towards the lock | Needs a session of the account first | Apply the sign-in limit and the failure count to both routes ([qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md)) |
+| 71 | Security F3: "Forgot password" answers a few milliseconds faster for an address with no account | Low: it takes patience to learn anything from it | Do the same work in both cases, or wait a fixed time |
+| 72 | Security F4 (read in the code, not reproduced): a refused mail may put the recipient’s address into the worker’s log and `outbox_events.last_error` | Personal data where the rules allow none | Log and store the error’s class and SMTP status only, with a test |
+| 73 | Security F5: `npm audit` reports a high-severity advisory in `mysql2`, which the Prisma command-line tool brings in (2 high at the time of the review) | The store never loads it; `npm audit` fails | The owner accepts it until a Prisma 7 release depends on a fixed version. Do not take npm’s offer of Prisma 6 |
+| 74 | Security F7: the name typed at registration is mailed, as typed, to an address nobody has confirmed | A short misleading line could be sent in the store’s name | Do not greet by name before confirmation, or refuse link-like names |
+| 75 | Security F9: the request limits hold only if the API cannot be reached except through the web server | A caller who reaches the API writes its own forwarded address | The API listens on a private address only; check it on staging |
+| 76 | Security F11: signing in again in one browser does not end the earlier session | Tidiness; the earlier session times out | End the session of the incoming cookie when a new one is made |
+| 77 | Security F12: a picture is stored as sent, hidden data such as place and device included | Staff choose what they upload | Strip metadata on upload when an image library is approved |
+| 78 | Security F13: a public picture may be kept by caches for a day after it is removed | A removed picture can still be shown | A shorter time, or rely on the changing address |
+| 79 | Security F14: files of the build are sent without a Content-Security-Policy of their own | Nothing follows today: no SVG is accepted from anybody | Apply the headers before the static files |
+| 80 | Security F16: the health answer states the version and how long the process has run | Small disclosure | Keep the route inside the deployment, or drop the two fields |
+| 81 | Security F18: `GET /auth/session` says `authenticated: true` while the two-step code is still owed | The API opens nothing in that state; a client reading only that field would be misled | Answer false until the code is given, or document the field |
+| 82 | Security F19: readiness and seeding compare the database with the migrations folder on disk | A build beside a newer folder says "not ready" | Know it when a rollback is rehearsed |
+| 83 | Performance P1 (high at size): lists with a filter or an order, the filters, related products and search read up to 5,000 products into the API on every request. With 10,000 generated products the agreed target was missed (overall p95 3.0 s on the Phase 8 build) | Met with the sample catalogue; decides how far the catalogue can grow | Decide the catalogue’s size (D38), then filter, order and count in the database ([qa/PERFORMANCE_BASELINE.md](qa/PERFORMANCE_BASELINE.md)) |
+| 84 | Performance P2 (medium): the cap of 5,000 cuts a sorted or filtered list short without saying so; its total and filter counts are wrong | Only for a category of more than 5,000 public products | With P1; until then a test or a notice |
+| 85 | Performance P3 (medium): a misspelt search rebuilds the vocabulary of the whole catalogue (403 ms at 10,040 products on the Phase 8 build) | A visitor or a script can slow the store | Keep the vocabulary in a table of its own |
+| 86 | Performance P4 (note): the API is one process, so one slow request delays every other | Goes away with P1 at this load | How many processes a deployment runs, with issue 2 |
+| 87 | Replacing `APP_SECRET` locks every member of staff out of two-step sign-in: the authenticator keys are sealed with it, there are no recovery codes and `create-admin` refuses while an administrator exists (security F8) | No way back without the database | A written rotation procedure, or a break-glass command, before a real site |
+| 88 | There is no command that ends all sessions, and no way to retry a given-up outbox event without a statement in the database. The SQL in `ops/RUNBOOK.md` is marked "not tried" | Slow and risky in an incident | Build both, or try the statements on a test copy |
+| 89 | No metrics, no health address for the worker, and nothing runs the health check or tells anybody | A stopped worker or a failed job is noticed by chance | Schedule `healthcheck.mjs` and name who is told, with the server |
+| 90 | The container images are large (about 0.9 GB for the application, 1.4 GB for migrations), the base image is pinned by tag and not by digest, and no vulnerability scan is run. The migration job warns that it cannot detect OpenSSL | Slower deployment; unknown vulnerabilities | Pin, scan and slim before staging |
+| 91 | RPO 24 hours and RTO 8 hours are proposed targets and are unproven: there is no schedule, no second place for backups and no server | A loss of the machine could lose data | A schedule and a second place before real data (D39) |
+| 92 | The production refusal of `CARRIER_PROVIDER=simulator` was not tried on the stack, and the CI job `images` has never run | Covered by settings tests only; the job may fail on first run | With the first staging run and the first push |
+| 93 | The rupee sign pulls in the latin-ext fonts (up to 87 kB) and causes the only layout shift measured | A small shift on first load | A decision within ADR 0013 |
+| 94 | Product pictures are not resized: a product with three pictures was 1,063 kB, 707 kB of it pictures (Phase 8 build) | Slow on a phone | Needs `sharp`, which has an install script and needs the owner’s approval (ADR 0012) |
+| 95 | `form-schemas.ts` draws eight contract modules onto product and cart pages, and React Hook Form loads on every page through the root layout; the search page asks for suggestions twice on arrival | Extra requests and bytes (about 16 kB and 14 kB compressed) | Split when pages are next worked on |
+| 96 | Some lists have no bound: `GET /admin/brands` without a page, a supplier’s items, the attention list of `GET /admin/orders`, an import, a product’s sizes, and no schema bounds `page` | None at this size | Bound them before real data |
+| 97 | A quotation draft has no concurrency token: the staff page compares the draft’s time before saving, and a small race remains | Two people saving at once can overwrite one another | An optional `draftUpdatedAt` in the draft request |
+| 98 | Staff cannot preview what accepting a draft would lead to; the preview covers the revision in force only. The order desk’s list shows no quotation, business or purchase-order reference, and the desk of quotations has no filter by who asked | Staff open each record to see it | With the owner’s review of the screens |
+| 99 | The order summary’s shared shape has no purchase-order reference, quotation or business; the summary page reads the order as well | A second request, and a warning and 503 if it fails | Add the fields when the shape is next changed |
+| 100 | An accepted quotation that goes to "assisted review" has no further step in the system | Staff record that they followed up; only a new quotation can become an order | Decision D34 |
+| 101 | No demo quotation is seeded | The quotation desk is empty on a fresh machine | Follow "Seeing quotations and business prices work" |
+| 102 | With two-step sign-in, a `next=/account` address is dropped at the code step, so those staff land on `/admin` | Small: one extra click | Keep `next` through the code step |
+| 103 | The role-matrix test of order steps does not cover an expired order, and nothing links from an order to its audit entries (`/admin/audit?targetType=order`) | A gap in one test; a convenience missing | When the order desk is next worked on |
+| 104 | No stock import from a file, and no screen for configuration (Phase 10 asked for both areas) | Stock is entered record by record; settings are changed in the environment | Ask the owner whether either is needed |
+| 105 | Real products are not listed in the sitemap, as before Phase 11; only categories, brand and collection pages and fixed pages are | Search engines find real products by links only | Before search engines are allowed (D14) |
+| 106 | Purchase lists cannot be shared within a business, keep no price of when they were saved, and collections have no pictures of their own | Not asked for in words; noted by ADR 0024 | Owner’s decision |
+| 107 | The Phase 14 review lists 18 findings of its own, F1 to F18 (not the security F numbers). The one rated high is its F14: **payments are never compared with a provider’s report** | None with the simulator; a lost message would go unnoticed with real money | Before any live payment: [FUTURE_MARKETPLACE_AND_MOBILE.md](FUTURE_MARKETPLACE_AND_MOBILE.md) section 5 |
+| 108 | A return holds at most 50 lines and 9,999 packs a line (`packages/contracts/src/fulfilment.ts`); an order made from a quotation can have more of both | A very large business order could not be returned in one request, or one line not in full | Raise the limits, or split a return, when business orders of that size are expected |
+| 109 | Not tested: a late payment for the first order after a quotation was accepted a second time, and accepting after being removed from a business (suspension is tested). A former member, and a member of a suspended business, can still read, decline and withdraw their own request and see its quoted prices (ADR 0022) | A rule that is believed to hold and is not shown | Two integration tests; the reading of old quotations is the owner’s decision |
+| 110 | The "price has changed" notice of the cart compares with the price the buyer last acknowledged, not the one last shown: ₹210, then ₹175 as a verified business, then ₹210 after a suspension gives no notice. The total is right and a refused order says that something changed | A buyer is not told of one kind of change | Decide when a price counts as seen (Phase 7 behaviour; ADR 0022 section 9 describes it more simply than it is) |
+| 111 | Cosmetic, seen in the browser tests: a row of the staff quotation queue is about 320 px tall at 360 px wide, and at 768 px the price of a quoted line wraps under the item | Awkward to read, nothing is cut off | A layout pass of the two tables |
+| 112 | `static-files.ts` takes any name with a long enough run of letters and digits before the extension for a hashed file, kept for a year (`banner-20261223.png` would be). Only Vite’s files are in `/assets` today | None now | Do not add a `public/assets` folder, or tighten the test |
+| 113 | "Order again" for an order of up to 200 lines adds line by line, while the web server waits 10 s for the API; without scripts, reloading the answer of "Order again" or "Add the whole list" adds the packs again. Both only fill the cart | A slow or repeated fill of the cart; nothing is ordered or charged | Measure a 200-line reorder; answer these forms with a redirect |
+| 114 | The web server’s log repeats Node’s `MaxListenersExceededWarning` for the compression of a streamed page ("11 drain listeners added to [BrotliCompress]"), seen in the browser test runs | No test fails from it and no page was seen to suffer; it may be a slow leak of listeners under streaming | Find where the page stream waits for `drain` (`apps/web/server/create-app.ts`, `compression`), before a server runs for days |
+| 115 | Once in the browser test runs of 22 December, the web server answered a request it forwards to the API with 502 (`read ECONNRESET` in its log, for `GET /api/v1/auth/csrf`). The likely cause, not proven: the web server keeps idle connections to the API open for reuse, the API closes an idle connection after about 5 seconds, and a request can be sent on a connection that is just being closed | Rare: once in several thousand forwarded requests. A visitor would see one failed request, which a reload puts right; a form sent at that moment would have to be sent again | Give the API a longer `keepAliveTimeout` than the web server keeps idle connections for, or give the proxy in `apps/web/server/api-proxy.ts` an agent of its own; then count the forwarding warnings in a long run |
+| 116 | Many browser tests prepare something between opening their own shop and the `try` whose `finally` closes it (an order, a second browser). When that preparation fails, the shop stays open, and its sample product stays in the store of the shared test database until the container restarts. It happened once, on 23 December: the product left behind made an API test fail that counted the sample products by their codes | A failed browser run can make a later `npm run check` fail for a reason that is not in the code. The API test now finds the samples by their addresses; the browser tests are as they were | Open the shop inside the `try`, or close shops in an `afterEach`, in `e2e/backoffice.spec.ts`, `dispatch.spec.ts`, `manual-carrier.spec.ts`, `payments.spec.ts`, `cart.spec.ts` and `layout.spec.ts` |
+| 117 | The browser suite passes on a test database that was emptied before it, and fails once the same database has been through about two full runs. On 24 December seven tests failed in the third run on one database, none of them for a fault of a page: a brand just added and an account just given a role were no longer on the first page of their staff lists (`e2e/catalogue.spec.ts`, `e2e/staff.spec.ts`, each at two widths); the warehouses page, which has no paging and where the warehouses of the tests are switched off and never deleted, had grown too tall at 360 px for a full-page screenshot (`e2e/inventory.spec.ts`, `e2e/layout.spec.ts`); and the link crawl met more than its limit of 600 addresses (`e2e/links.spec.ts`) | Someone who runs the suite several times without emptying the test database sees failures that are not in the code. CI starts with an empty database every time | Before a full run, restart the test database container (`docker restart hardware-commerce-db-test-1`): it keeps nothing. Better: let those tests search for their own record, let the screenshot helper fall back to the visible part of a very tall page, and keep later pages of a list out of the crawl |
+
+Security findings that are known issues already, and have no row of their own: F6 is issue 22, F10 is issue 2, F15 is issue 68, F17 is issue 31, F8 is the row on `APP_SECRET`. Actions above that name Phase 10, 11 or 12 and are not listed as closed were not carried out in that phase, and stay open.
+
+Closed in Phase 12: the report of rejected import rows disarms every cell that begins with a minus sign unless the whole cell is a plain number (security finding F1; `apps/api/src/modules/catalogue/csv.ts`). [qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md) describes it as it was on the Phase 8 build.
+
+Closed in Phase 10: the order desk's table of orders has six columns instead of eight, the marks under the reference and the status, so that it fits at desktop width (was issue 69); an administrator can suspend and reinstate an account from the back office (part of issue 23).
 
 Closed in Phase 8: the account lists a buyer's orders and the back office has an order desk (was issue 51); what was ordered leaves the cart when the order is paid for (was 52).
 
@@ -1111,12 +1711,30 @@ Closed since Phase 0: Docker Desktop not running (started); server rendering unv
 
 ## Decisions needed from the owner
 
-None is needed to begin Phase 9. The first three below are the ones Phase 8 raised.
+None of these is needed for more building. Each is needed before the store is shown to real buyers, or changes what was built.
+
+**Raised by Phases 9 to 14.**
+
+- **D30, the wording of the terms of a quotation.** None is approved. Every quotation carries a draft marked "Draft terms, not yet approved by the business owner". Supply the wording.
+- **D31, who writes quotations.** Default: sales staff and administrators write; order and support staff read.
+- **D32, who may ask for a quotation.** Default: any signed-in customer. The other choice is verified businesses only.
+- **D33, buying privately as a member of a verified business.** Default: not possible; a member always buys for the business.
+- **D34, what follows an "assisted review" acceptance.** Today staff record that they followed up. Say how such an order is then to be placed and paid for.
+- **D35, purchase lists for every account.** Default: every signed-in account. The other choice is approved businesses only.
+- **D36, how long support notes are kept.** They may hold what a customer told staff. No period is set.
+- **D37, the agreed test load.** Proposed: 25 visitors at once for two minutes, about 56,000 page views an hour ([qa/PERFORMANCE_BASELINE.md](qa/PERFORMANCE_BASELINE.md)).
+- **D38, how large the catalogue will become.** It decides whether performance findings P1 to P3 must be dealt with before launch.
+- **D39, the pilot targets RPO 24 hours and RTO 8 hours.** They are proposals and unproven: there is no schedule, no second place for backups and no server.
+- **D40, review ADRs 0022 to 0025** (quotations, back office and dispatch, saved lists and search, marketplace and mobile readiness).
+- **D41, the production approval gate.** [PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md) lists what must be decided and signed before any public launch or real payment. Nothing in it is approved.
+- **D42, user acceptance.** Walk through [ACCEPTANCE_CHECKLIST.md](ACCEPTANCE_CHECKLIST.md). It has not been performed.
+
+**Raised earlier and still open.** The first three below are the ones Phase 8 raised.
 
 1. **D5, the payment provider.** Phase 8 is built against a simulator of its own, which moves no money. Say whether a real provider's test mode (Razorpay's, or another's) should follow. That needs test keys from a merchant account that the business owner, or a responsible adult, has opened and approved; no live key, no real money and no public address is involved. Until then nothing can be paid for outside the simulator.
 2. **Five decisions were taken at their defaults in Phase 8. Confirm or change each.** **D8**: goods can be sent back within 7 days of delivery; staff decide each request; the refund is the value of the goods at the order's prices, without the delivery charge. **D9**: one member of order staff (or an administrator) refunds, with a reason and an audit entry; there is no second approver. **D27**: the buyer may cancel a paid order until packing begins, staff until it is handed to the carrier, and the whole amount is refunded; there is no part-cancellation. **D28**: a payment that could not be used (another amount, or received after the order was closed) never confirms an order and waits for staff to refund it; nothing refunds it automatically. **D29**: stock leaves the count when an order is handed to the carrier, not when it is paid for; returned goods are put back by a person.
 3. **Review ADR 0021 and look at the new pages.** Follow "Seeing payments, the order desk and a return work" below, on a phone-sized window as well. Say what should change, in particular the wording of the emails, of the order summary (which is not a tax invoice until D6 is decided) and of what a buyer is told while a payment is being checked.
-4. **Commit and push.** Nothing is committed yet: Phases 0 to 8 are all in the working folder only. Say so when you want them committed. The first push also gives CI its first real run; CI runs on every push and uses GitHub Actions minutes.
+4. **The push to GitHub.** Phases 0 to 8 are committed on the branch `phases-0-8`; the later work is not committed. A push was refused for lack of access and waits for the owner. The first push also gives CI its first real run; CI runs on every push and uses GitHub Actions minutes.
 5. **Two decisions were taken at their defaults in Phase 7, because the phase could not be built without them. Confirm or change each.** **D24**: a size the store keeps no stock record of cannot be ordered; its page says so. The other choice is to sell such sizes without a hold, as made to order. **D6**: no tax is charged or shown; every total says "Tax: Not shown" and that it is not a tax invoice. Real orders need the GST treatment, the HSN codes and the invoice fields from the owner's adviser.
 6. **Review ADR 0020**, which records how the cart, the checkout and orders were built. Two new decisions come out of it. **D25**: an order waits 15 minutes for payment, a visitor's cart is kept 30 days, and a buyer may have one order waiting at a time (default: as built; the first two are settings). **D26**: the terms of sale and the returns policy a buyer accepts when placing an order are the draft pages (default: drafts, marked as drafts, until the owner supplies the real ones; D8 and D12 belong with it).
 7. **Look at the pages of Phase 7.** Follow "Seeing the cart, the checkout and an order work" below, on a phone-sized window as well. Say what should change, in particular the wording when a price or the stock changes under the buyer, and what the order page says while nothing can be paid for.
@@ -1133,7 +1751,15 @@ None is needed to begin Phase 9. The first three below are the ones Phase 8 rais
 
 ## Next steps
 
-Phase 9, on request: business purchasing and quotations. It builds on what is there in five places. Prices for verified businesses have been stored since Phase 4 and sent to nobody: the cart and the checkout read only prices for every buyer, and Phase 9 decides who is shown the others, on the server. An order placed for a business, or from an accepted quotation, goes through the same `POST /orders` transaction, the same hash of everything the order copies (anything new that an order records goes into `pricingHash`), the same hold on stock and the same payment path, so that no second way to make or to pay for an order appears; `orders.business_id` exists and is empty, and the quotation columns of an order were left for this phase. A business has no addresses of its own yet (known issue 57). Messages about a quotation are sent as the order emails are: by an outbox handler, recorded once under the event's id. And `/admin/quotes` is still a planned page of the order desk, whose roles (`ORDER_READ_ROLES`, `ORDER_WRITE_ROLES`) are the place to start from for who may answer a quotation.
+The gates of Phases 9 to 14 passed on 24 December 2026 with the conditions given in each phase above: the browser tests ran with two browsers at a time, as in Phases 4 to 8; Phase 13 is a local run and not a deployment; Phase 12 is the builder's own review.
+
+Every phase of the plan has been worked. No phase is left to start. What remains is the owner's:
+
+1. Review the new pages and ADRs 0022 to 0025, on a phone-sized window as well. The run commands below say how to see them.
+2. Take the decisions above.
+3. User acceptance, with [ACCEPTANCE_CHECKLIST.md](ACCEPTANCE_CHECKLIST.md).
+4. The push to GitHub, which was refused for lack of access.
+5. Production approval, as a separate gate ([PRODUCTION_APPROVAL.md](PRODUCTION_APPROVAL.md)). Nothing is deployed, no real payment is taken and nothing is launched.
 
 ## Run commands
 
@@ -1144,15 +1770,74 @@ cp .env.example .env      # first time only; after a new phase, add the new sett
 npm ci                    # first time, and after the lockfile changes
 npm run db:up             # Docker Desktop must be running: two databases and the mail catcher
 npm run db:deploy         # first time, and after new migrations
-npm run db:seed           # the categories, and the demo accounts (nine since Phase 8), businesses, products, stock, delivery methods and suppliers; safe to run again
+npm run db:seed           # the categories, and the demo accounts (nine since Phase 8), businesses, products, stock, delivery methods and suppliers, and since Phase 11 the sample collections; safe to run again
 npm run dev               # web on 5173, API on 3000, worker
 
 npm run check             # format, assets, lint, typecheck, tests, build
-npm run test:e2e          # browser tests against the production build, about 40 minutes on this machine with two browsers at a time
+npm run test:e2e          # browser tests against the production build, about 47 minutes on this machine with two browsers at a time (-- --workers=2)
 npm run db:down           # stop the databases and the mail catcher
 ```
 
 Stop `npm run dev` before `npm run check` or `npm run test:e2e` (known issue 32).
+
+### Seeing saved lists, comparison, brands and collections work (Phase 11)
+
+1. `npm run db:up`, `npm run db:deploy`, `npm run db:seed`, then `npm run dev`. Open http://127.0.0.1:5173. On an older database, `db:deploy` adds the new tables and `db:seed` adds the three sample collections. Sign in as `demo.customer@shop.example` with the password in `DEMO_USER_PASSWORD` of `.env`.
+2. **Wish list.** Open `/p/hex-bolt-m8-40mm-zinc`. Under "Keep for later" press "Save to wish list". Open http://127.0.0.1:5173/account/wishlist and press "Move to cart".
+3. **Purchase list.** Open http://127.0.0.1:5173/account/purchase-lists, name a list and press "Create the list". Add a product code with "Add to the list", then press "Add the whole list to the cart". The page says what happened to each line. Nothing is ordered and nothing is charged.
+4. **Order again.** On the page of an earlier order under "Orders", press "Put these in my cart".
+5. **Compare.** On a category page follow "Compare" on two to four cards, or open the comparison from the notice, at http://127.0.0.1:5173/compare. A fifth is refused.
+6. **Brands and collections.** Open http://127.0.0.1:5173/brands and http://127.0.0.1:5173/collections; the home page has "Shop by job". As `demo.catalogue@shop.example` open `/admin/collections`, "Add a collection", tick that it is sample data and add products by code. It starts hidden. As `demo.admin@shop.example` open it and press "Show this collection" with a reason; press "Hide this collection" afterwards. A collection cannot be deleted.
+7. **Search.** Search for `demoff5001` (a code without its hyphens): the hex bolt should come first.
+
+### Seeing the back office and dispatch work (Phase 10)
+
+1. Start as above. Sign in as `demo.admin@shop.example`: you land on the dashboard at http://127.0.0.1:5173/admin. Each figure is a link to the list it counted.
+2. **Customers.** Open `/admin/customers`, type part of a name under "Find a customer" and press "Find". Open an account you registered yourself, write a support note with "Add the note", then "Suspend the account" with a reason and "Reinstate the account".
+3. **Reports.** Open `/admin/reports`, choose days, press "Count the rows", then "Download the file". The audit log records it.
+4. **Dispatch by hand.** With `CARRIER_PROVIDER` unset or `manual`, pay an order (see Phase 8 below). As `demo.orders@shop.example` open it on `/admin/orders`, "Start packing", "Hand to the carrier" with a carrier's name. Under "Tracking", record what the carrier reported and press "Record it". Choose "The carrier reported a problem": the order waits for a decision, "Send it again" or "Cancel the order and refund it".
+5. **The simulator.** Set `CARRIER_PROVIDER=simulator` in `.env` and restart. The order page then has "Hand to the carrier simulator", "Advance the simulated consignment" and "Simulate a delivery problem". Nothing is sent anywhere.
+6. **Who may not.** As `demo.catalogue@shop.example` open `/admin/customers`: refused. As `demo.support@shop.example`, `/admin/reports` offers no report.
+
+### Seeing quotations and business prices work (Phase 9)
+
+1. Start as above. Sign in as `demo.business@shop.example` (a member of a verified business).
+2. **Business price.** Open `/p/soft-close-concealed-hinge-full-overlay`: the business price of the pack of 20 is shown (from 5 packs). In the cart the line says "Business price", and the page says which business you are buying for.
+3. **Ask.** Under "Addresses" save one with the PIN code 560001. Open http://127.0.0.1:5173/bulk-quote, enter the product code `DEMO-FF-5001`, a number of packs and the delivery PIN code, and press "Send the request". The request is listed under "Quotes" at `/account/quotes`.
+4. **Answer.** As `demo.sales@shop.example` open `/admin/quotes`, open the request, enter the price of one pack, a delivery method with its charge and a date, press "Save draft", then "Publish revision 1". The mail catcher at http://127.0.0.1:8025 has the message.
+5. **Accept.** Back as the buyer, open the request. The page says what accepting leads to. Choose the address, tick "I have read this quotation and its terms, and I accept them" and press "Accept and place the order". Pay it as in Phase 8 below, or cancel it: cancelled unpaid, the quotation can be accepted again.
+6. **Assisted review.** Ask again with a line under "Or a description". The button then reads "Accept the quotation": no order is placed, and staff record the follow-up with "Mark as followed up".
+7. **Refused.** Keep the buyer's page open, publish a new revision as sales staff, then accept on the old page: it is refused and nothing is ordered.
+
+### Operations drills (Phases 12 and 13)
+
+Commands to run, not results. Stop `npm run dev` first. The full steps are in [ops/PRODUCTION_LIKE_RUN.md](ops/PRODUCTION_LIKE_RUN.md), [ops/BACKUP_AND_RESTORE.md](ops/BACKUP_AND_RESTORE.md) and [qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md).
+
+```bash
+# The production-like stack, its smoke test, the rollback drill and the health check
+node scripts/ops/make-env.mjs
+node scripts/ops/build-images.mjs --env-file deploy/production-like.env
+node scripts/ops/stack.mjs deploy/production-like.env up -d --wait
+node scripts/ops/stack.mjs deploy/production-like.env run --rm seed
+node scripts/ops/smoke.mjs --base https://localhost:8443 --ca-from-container hardware-prodlike-proxy-1
+node scripts/ops/rollback-drill.mjs --settings deploy/production-like.env --out <folder outside the repository>
+node scripts/ops/healthcheck.mjs --base https://localhost:8443 --ca-from-container hardware-prodlike-proxy-1 --container hardware-prodlike-db-1 --database hardware_prodlike --skip certificate
+node scripts/ops/stack.mjs deploy/production-like.env down -v     # then delete deploy/production-like.env
+
+# Backup, restore into a new database, and proof that the restore is complete
+node scripts/ops/backup.mjs --container hardware-commerce-db-1 --database hardware_dev --out <folder>/backups --media-dir apps/api/var/media --digests
+node scripts/ops/restore.mjs --from <folder>/backups/<backup> --container hardware-commerce-db-test-1 --database hardware_ops_restore_test --media-dir <folder>/media-restored
+node scripts/ops/verify-restore.mjs --from <folder>/backups/<backup> --container hardware-commerce-db-test-1 --database hardware_ops_restore_test --media-dir <folder>/media-restored --source-container hardware-commerce-db-1 --source-database hardware_dev
+
+# Security probe and load, against a private test database ending in _test
+node scripts/qa/serve.mjs seed --database hardware_qa_test
+node scripts/qa/serve.mjs start --database hardware_qa_test --state <folder>
+node scripts/qa/security-probe.mjs http://127.0.0.1:4273 http://127.0.0.1:3200 --logs <folder>
+node scripts/qa/load-catalogue.mjs http://127.0.0.1:3200 --seed 1 --pincodes 560001,560002,560003,560004,560008,560011,560025,560034,560038,560076,560100
+node scripts/qa/serve.mjs stop --state <folder>
+```
+
+The `serve.mjs` scripts apply no migration: bring the private database up to date first. The restore drill database is dropped afterwards.
 
 ### Seeing payments, the order desk and a return work (Phase 8)
 

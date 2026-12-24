@@ -1,6 +1,7 @@
 import { ORDER_STATUS_LABELS, RETURN_STATE_LABELS, orderSchema } from '@app/contracts';
 import { data, Link } from 'react-router';
 import { AddressBlock } from '~/components/account/address-form';
+import { CartAdditionsAnswer, OrderAgain } from '~/components/account/lists';
 import { OrderLines, Totals } from '~/components/checkout/order-parts';
 import {
   OrderTimeline,
@@ -8,6 +9,8 @@ import {
   RefundList,
   ShipmentFacts,
 } from '~/components/checkout/order-progress';
+import { TrackingEvents } from '~/components/checkout/tracking-events';
+import { orderBusinessFacts } from '~/components/quotes/business-parts';
 import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { ActionButton } from '~/components/ui/form';
@@ -20,6 +23,8 @@ import { formatDateTimeIST } from '~/lib/format';
 import { failure, readForm, refused, rejected } from '~/lib/forms.server';
 import { notFound } from '~/lib/not-found';
 import { hasReturnableLine } from '~/lib/orders';
+import { additionsOf, ORDER_AGAIN_INTENT } from '~/lib/saved-forms';
+import { putLinesInCart } from '~/lib/saved.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireUser } from '~/lib/session.server';
 import { serverContext } from '~/server-context';
@@ -61,8 +66,9 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
 }
 
 /**
- * The one change this page makes: the buyer cancels the order. Whether it can still be
- * cancelled, and whether anything is refunded, is the server's to decide.
+ * The one change this page makes to the order: the buyer cancels it. Whether it can still be
+ * cancelled, and whether anything is refunded, is the server's to decide. "Order again"
+ * changes the cart and nothing else.
  */
 export async function action({ request, params, context }: Route.ActionArgs) {
   const server = context.get(serverContext);
@@ -79,6 +85,9 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       }),
       { status: 503 },
     );
+  }
+  if (form.intent === ORDER_AGAIN_INTENT) {
+    return putLinesInCart(server, form, `/me/orders/${order.data.id}/reorder`);
   }
   if (form.intent !== 'cancel') {
     return rejected(
@@ -137,6 +146,7 @@ export default function AccountOrder({ loaderData, actionData }: Route.Component
   const sameAddress = JSON.stringify(placed.shipTo) === JSON.stringify(placed.billTo);
   const returnable = hasReturnableLine(placed);
   const paidFor = payment.paid !== null;
+  const additions = additionsOf(actionData);
 
   return (
     <>
@@ -157,9 +167,11 @@ export default function AccountOrder({ loaderData, actionData }: Route.Component
               </p>
             ) : null}
           </Alert>
-        ) : notice !== null ? (
+        ) : notice !== null && actionData === undefined ? (
           <Alert tone="success" role="status" title={notice} />
         ) : null}
+
+        {additions !== undefined ? <CartAdditionsAnswer additions={additions} /> : null}
 
         <Section
           title="Where it stands"
@@ -173,6 +185,7 @@ export default function AccountOrder({ loaderData, actionData }: Route.Component
             items={[
               ['Order reference', <span className="font-mono">{placed.orderNumber}</span>],
               ['Placed', formatDateTimeIST(placed.placedAt)],
+              ...orderBusinessFacts(placed),
               ...(placed.status === 'pending_payment'
                 ? ([['Waits for payment until', formatDateTimeIST(placed.expiresAt)]] as const)
                 : []),
@@ -222,6 +235,7 @@ export default function AccountOrder({ loaderData, actionData }: Route.Component
             {placed.shipment !== null ? (
               <Section title="Shipment">
                 <ShipmentFacts shipment={placed.shipment} />
+                <TrackingEvents events={placed.shipment.events} />
               </Section>
             ) : null}
 
@@ -303,6 +317,8 @@ export default function AccountOrder({ loaderData, actionData }: Route.Component
                 method={placed.delivery.name}
               />
             </Section>
+
+            <OrderAgain csrfToken={csrfToken} />
 
             {placed.canCancel ? (
               <Section

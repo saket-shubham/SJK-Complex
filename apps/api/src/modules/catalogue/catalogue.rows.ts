@@ -70,6 +70,15 @@ const ON_SALE_VARIANTS = {
 } satisfies Prisma.Product$variantsArgs;
 
 /**
+ * A size a product's own page lists: on sale, or marked as unavailable by staff. With
+ * `PUBLIC_PRODUCT` for its product, it is a size the public may see; a quotation may be
+ * asked for such a size (Phase 9).
+ */
+export const LISTED_VARIANT = {
+  OR: [ON_SALE_VARIANT, { status: 'unavailable' }],
+} satisfies Prisma.VariantWhereInput;
+
+/**
  * The sizes a product's own page lists: those on sale, and those staff have marked as
  * unavailable, which are shown without a price. A hidden size is in neither.
  *
@@ -77,7 +86,7 @@ const ON_SALE_VARIANTS = {
  * public: that is `PUBLIC_PRODUCT`, which still asks for a size that is on sale.
  */
 const LISTED_VARIANTS = {
-  where: { OR: [ON_SALE_VARIANT, { status: 'unavailable' }] },
+  where: LISTED_VARIANT,
   orderBy: VARIANT_ORDER,
   include: WITH_SELLING_OFFER,
 } satisfies Prisma.Product$variantsArgs;
@@ -95,7 +104,7 @@ export const DETAIL_INCLUDE = {
   category: {
     include: { attributes: true, parent: { include: { attributes: true } } },
   },
-  brand: { select: { slug: true, name: true } },
+  brand: { select: { slug: true, name: true, status: true } },
   variants: LISTED_VARIANTS,
   media: {
     where: { approvedAt: { not: null } },
@@ -312,7 +321,7 @@ export function toDetail(row: DetailRow): ProductDetail | undefined {
     title: row.title,
     sku: first.sku,
     category: { slug: row.category.slug, name: row.category.name },
-    brand: row.brand,
+    brand: row.brand === null ? null : { slug: row.brand.slug, name: row.brand.name },
     variantCount: variants.length,
     pack: first.pack,
     price: first.price,
@@ -331,5 +340,8 @@ export function toDetail(row: DetailRow): ProductDetail | undefined {
       width: media.width,
       height: media.height,
     })),
+    // A brand has a page of its own while the store uses it: this product is public, so the
+    // page has something to show (Phase 11).
+    brandPage: row.brand?.status === 'active',
   };
 }

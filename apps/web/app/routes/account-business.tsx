@@ -6,6 +6,7 @@ import {
   businessValues,
 } from '~/components/account/business-form';
 import { BUSINESS_STATUS_MEANING, BusinessStatusPill } from '~/components/account/business-status';
+import { BusinessQuoteLinks } from '~/components/quotes/business-parts';
 import { ButtonLink } from '~/components/ui/button';
 import { Alert, EmptyState, ErrorState } from '~/components/ui/feedback';
 import { FormActions, SubmitButton, useFormKit, ValidatedForm } from '~/components/ui/form';
@@ -156,6 +157,15 @@ export default function AccountBusiness({ loaderData, actionData }: Route.Compon
             />
           </div>
         </Section>
+
+        {business.status === 'approved' ? (
+          <Section
+            title="Quotations"
+            description="For larger orders: send one list of what you need, and the store answers with a quotation made for this business."
+          >
+            <BusinessQuoteLinks />
+          </Section>
+        ) : null}
 
         {editable ? (
           <Section

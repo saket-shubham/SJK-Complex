@@ -167,8 +167,20 @@ describe('order states', () => {
       refunds: [],
       returns: [],
       returnWindowEndsAt: null,
+      poReference: null,
+      quote: null,
+      business: null,
     };
     expect(orderSchema.safeParse(order).success).toBe(true);
+    // An order made from a quotation says which, and for whom.
+    expect(
+      orderSchema.safeParse({
+        ...order,
+        poReference: 'PO-2026-0412',
+        quote: { id: order.id, quoteNumber: 'QR-AB12C-DE34F', revisionNo: 2 },
+        business: { id: order.id, name: 'Rao Interiors LLP' },
+      }).success,
+    ).toBe(true);
     expect(orderSchema.safeParse({ ...order, status: 'paid' }).success).toBe(false);
     expect(orderSchema.safeParse({ ...order, lines: [] }).success).toBe(false);
     // An order always has a history and always says where paying for it stands.

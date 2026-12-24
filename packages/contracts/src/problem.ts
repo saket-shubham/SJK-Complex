@@ -185,6 +185,67 @@ export const PROBLEM_DEFINITIONS = {
     title: 'Paying is not available',
     detail: 'The store cannot take payments at present. Your order is kept; try again later.',
   },
+
+  // --- Quotations (Phase 9) --------------------------------------------------------------
+  /**
+   * The revision named is not the one in force, or its hash is not that of the revision in
+   * force: the store sent a newer one, or the buyer was shown something else. Nothing was
+   * accepted or declined.
+   */
+  QUOTE_REVISION_STALE: {
+    status: 409,
+    title: 'The quotation has changed',
+    detail:
+      'This is not the latest revision of the quotation. Nothing was done. Look at the quotation as it is now.',
+  },
+  /** The date until which the quotation could be accepted has passed. */
+  QUOTE_EXPIRED: {
+    status: 409,
+    title: 'The quotation has expired',
+    detail:
+      'The date until which this quotation could be accepted has passed. Ask for a new quotation.',
+  },
+  /** The quotation is not in a state that allows the step: already accepted, declined, withdrawn or closed. */
+  QUOTE_NOT_OPEN: {
+    status: 409,
+    title: 'The quotation is not open for this',
+    detail:
+      'This cannot be done with the quotation as it stands. It may already have been accepted, declined, withdrawn or closed.',
+  },
+  /** The stored figures of the revision do not add up to what was published. Staff must send a new one. */
+  QUOTE_INVALID: {
+    status: 409,
+    title: 'The quotation cannot be accepted',
+    detail:
+      'The figures of this quotation do not add up, so it cannot be accepted. Nothing was accepted. The store has to send a new revision.',
+  },
+  /**
+   * Accepting would no longer lead to what the buyer was shown: an order where the buyer
+   * was told staff would arrange it, or the other way round. Nothing was accepted.
+   */
+  QUOTE_CHANGED: {
+    status: 409,
+    title: 'What accepting leads to has changed',
+    detail:
+      'Accepting this quotation would no longer lead to what you were shown. Nothing was accepted. Read the quotation again and confirm.',
+  },
+  /** A size on the quotation can no longer be ordered; `errors` names the line. */
+  QUOTE_LINE_UNAVAILABLE: {
+    status: 409,
+    title: 'An item is no longer available',
+    detail:
+      'An item of this quotation can no longer be ordered. Nothing was accepted. Ask for a change to the quotation.',
+  },
+  /**
+   * The quotation was made for a business, and the buyer is no longer an active member of
+   * it, or the business is no longer verified.
+   */
+  QUOTE_COMPANY_ACCESS: {
+    status: 403,
+    title: 'Not permitted for this business',
+    detail:
+      'This quotation was made for a business that you can no longer act for, or that is no longer verified. Nothing was accepted.',
+  },
 } as const satisfies Record<string, { status: number; title: string; detail: string }>;
 
 export type ErrorCode = keyof typeof PROBLEM_DEFINITIONS;

@@ -1,29 +1,41 @@
 import {
-  adminProductListQuerySchema,
+  adminCategoryListSchema,
   adminProductPageSchema,
   PUBLICATION_STATE_LABELS,
   PUBLICATION_STATES,
   type AdminProductSummary,
-  type PublicationState,
 } from '@app/contracts';
-import { data, Form, Link } from 'react-router';
+import { data, Link } from 'react-router';
 import { PublicationPill } from '~/components/admin/catalogue';
-import { Button, ButtonLink, TEXT_LINK } from '~/components/ui/button';
+import { ListSearch } from '~/components/admin/lists';
+import { EmptyList } from '~/components/admin/orders';
+import { FilterLinks } from '~/components/admin/stock';
+import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
-import { TextInput } from '~/components/ui/field';
+import { Select } from '~/components/ui/field';
 import { PageHeader } from '~/components/ui/page-header';
 import { Pagination } from '~/components/ui/pagination';
 import { DataTable, type Column } from '~/components/ui/table';
 import { apiGet } from '~/lib/api.server';
+import { categoryLabel } from '~/lib/catalogue-admin.server';
 import { formatDateIST, keepUnitsTogether } from '~/lib/format';
+import { pageCountOf } from '~/lib/order-lists';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import {
+  isNarrowed,
+  listAddress,
+  listApiQuery,
+  listCaption,
+  matching,
+  readProductListState,
+  type ProductListState,
+} from '~/lib/staff-lists';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-catalogue';
 
 const TITLE = 'Products';
-const PAGE_SIZE = 25;
 
 export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
   return pageMeta(siteOf(matches), { title: `${TITLE} | Back office`, indexable: false });
@@ -33,28 +45,32 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   await requireStaff(server, request, 'staff_catalogue');
 
-  // A filter, search or page number that makes no sense is ignored, not an error: the list
-  // is shown from its start.
+  // A filter, a search or a page number that makes no sense is ignored, not an error.
   const params = new URL(request.url).searchParams;
-  const asked = adminProductListQuerySchema.safeParse({
-    state: params.get('state') ?? undefined,
-    q: params.get('q') === null || params.get('q')?.trim() === '' ? undefined : params.get('q'),
-    page: params.get('page') ?? undefined,
-  });
-  const state = asked.success ? asked.data.state : undefined;
-  const q = asked.success ? asked.data.q : undefined;
-  const page = asked.success ? asked.data.page : 1;
-
-  const query = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-  if (state !== undefined) query.set('state', state);
-  if (q !== undefined) query.set('q', q);
-  const products = await apiGet(
-    server,
-    `/admin/catalogue/products?${query}`,
-    adminProductPageSchema,
-  );
+  const chosen = readProductListState(params);
+  const { page, ...choices } = chosen;
+  const [products, categories] = await Promise.all([
+    apiGet(
+      server,
+      `/admin/catalogue/products?${listApiQuery(choices, page)}`,
+      adminProductPageSchema,
+    ),
+    apiGet(server, '/admin/categories', adminCategoryListSchema),
+  ]);
   return data(
-    { products, state: state ?? null, q: q ?? '', deleted: params.get('notice') === 'deleted' },
+    {
+      products,
+      // Without the categories the list is still of use: only that filter is missing.
+      categories:
+        categories.status === 'ok'
+          ? categories.data.items.map((category) => ({
+              id: category.id,
+              label: categoryLabel(category),
+            }))
+          : null,
+      chosen,
+      deleted: params.get('notice') === 'deleted',
+    },
     { status: products.status === 'ok' ? 200 : 503 },
   );
 }
@@ -104,21 +120,14 @@ const COLUMNS: readonly Column<AdminProductSummary>[] = [
   },
 ];
 
-function hrefFor(state: PublicationState | null, q: string, page: number): string {
-  const query = new URLSearchParams();
-  if (state !== null) query.set('state', state);
-  if (q !== '') query.set('q', q);
-  if (page > 1) query.set('page', String(page));
-  const text = query.toString();
-  return text === '' ? '/admin/catalogue' : `/admin/catalogue?${text}`;
+function hrefFor({ page, ...choices }: Partial<ProductListState> = {}): string {
+  return listAddress('/admin/catalogue', choices, page);
 }
 
 export default function AdminCatalogue({ loaderData }: Route.ComponentProps) {
-  const { products, state, q, deleted } = loaderData;
-  const filters: { value: PublicationState | null; label: string }[] = [
-    { value: null, label: 'All' },
-    ...PUBLICATION_STATES.map((value) => ({ value, label: PUBLICATION_STATE_LABELS[value] })),
-  ];
+  const { products, categories, chosen, deleted } = loaderData;
+  const { state, categoryId, q } = chosen;
+  const category = categories?.find((choice) => choice.id === categoryId);
 
   return (
     <>
@@ -142,44 +151,50 @@ export default function AdminCatalogue({ loaderData }: Route.ComponentProps) {
         </ButtonLink>
       </div>
 
-      <Form method="get" role="search" className="mt-6 flex max-w-xl flex-wrap items-end gap-3">
-        {state !== null ? <input type="hidden" name="state" value={state} readOnly /> : null}
-        <div className="min-w-0 flex-1">
-          <TextInput
-            label="Find by title or product code"
-            name="q"
-            type="search"
-            defaultValue={q}
-            maxLength={100}
-            optional
-            autoComplete="off"
-          />
-        </div>
-        <Button type="submit" variant="secondary">
-          Find
-        </Button>
-      </Form>
+      <ListSearch
+        label="Find by title or product code"
+        q={q}
+        maxLength={100}
+        current={hrefFor(chosen)}
+        keep={{ state, categoryId: categories === null ? categoryId : null }}
+      >
+        {categories !== null ? (
+          <div className="min-w-0 basis-64">
+            <Select
+              label="In the category"
+              name="categoryId"
+              defaultValue={category?.id ?? ''}
+              optional
+            >
+              <option value="">All</option>
+              {categories.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        ) : null}
+      </ListSearch>
+      {categories === null ? (
+        <p className="mt-3 text-sm text-ink-muted">
+          The categories could not be loaded, so the list cannot be narrowed to one just now.
+        </p>
+      ) : null}
 
-      <nav aria-label="Filter by state" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {filters.map((filter) => {
-            const current = filter.value === state;
-            return (
-              <li key={filter.label}>
-                <Link
-                  to={hrefFor(filter.value, q, 1)}
-                  aria-current={current ? 'page' : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-sm border px-3 font-semibold hover:bg-sunken ${
-                    current ? 'border-ink bg-sunken' : 'border-border-strong bg-surface'
-                  }`}
-                >
-                  {filter.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <div className="mt-6">
+        <FilterLinks
+          label="Filter by state"
+          items={[
+            { to: hrefFor({ categoryId, q }), label: 'All', current: state === null },
+            ...PUBLICATION_STATES.map((value) => ({
+              to: hrefFor({ state: value, categoryId, q }),
+              label: PUBLICATION_STATE_LABELS[value],
+              current: state === value,
+            })),
+          ]}
+        />
+      </div>
 
       <div className="mt-6 space-y-6">
         {products.status !== 'ok' ? (
@@ -189,26 +204,39 @@ export default function AdminCatalogue({ loaderData }: Route.ComponentProps) {
           >
             <p>Try loading the page again in a moment.</p>
           </ErrorState>
+        ) : products.data.items.length === 0 ? (
+          <EmptyList
+            total={products.data.total}
+            filtered={isNarrowed({ state, categoryId, q })}
+            firstPage={hrefFor({ state, categoryId, q })}
+            everything={hrefFor()}
+            noMatch="No product matches"
+            showAll="Show every product"
+            nothing="There are no products yet"
+          >
+            <p>Add one by hand with “New product”, or several at once from a file.</p>
+          </EmptyList>
         ) : (
           <>
             <DataTable
-              caption={`${products.data.total} ${products.data.total === 1 ? 'product' : 'products'}${
-                state === null ? '' : `: ${PUBLICATION_STATE_LABELS[state]}`
-              }${q === '' ? '' : `, matching "${q}"`}`}
+              caption={listCaption(
+                products.data.total,
+                ['product', 'products'],
+                [
+                  state === null ? null : PUBLICATION_STATE_LABELS[state],
+                  categoryId === null ? null : `in ${category?.label ?? 'one category'}`,
+                  matching(q),
+                ],
+              )}
               columns={COLUMNS}
               rows={products.data.items}
               rowKey={(product) => product.id}
-              empty={
-                q === '' && state === null
-                  ? 'There are no products yet.'
-                  : 'No product matches. Change the filter or what you searched for.'
-              }
             />
             <Pagination
               label="Products"
               page={products.data.page}
-              pageCount={Math.max(1, Math.ceil(products.data.total / products.data.pageSize))}
-              hrefFor={(page) => hrefFor(state, q, page)}
+              pageCount={pageCountOf(products.data)}
+              hrefFor={(page) => hrefFor({ ...chosen, page })}
             />
           </>
         )}

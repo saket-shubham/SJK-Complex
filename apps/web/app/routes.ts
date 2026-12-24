@@ -28,7 +28,12 @@ export default [
   route('c/:category', 'routes/category.tsx'),
   route('search', 'routes/search.tsx'),
   route('p/:slug', 'routes/product.tsx'),
+  route('compare', 'routes/compare.tsx'),
   route('solutions/:segment', 'routes/segment.tsx'),
+  route('brands', 'routes/brands.tsx'),
+  route('brands/:slug', 'routes/brand.tsx'),
+  route('collections', 'routes/collections.tsx'),
+  route('collections/:slug', 'routes/collection.tsx'),
   route('help', 'routes/help.tsx'),
   route('contact', 'routes/contact.tsx'),
   route('policy/:slug', 'routes/policy.tsx'),
@@ -57,6 +62,11 @@ export default [
   route('reset-password', 'routes/reset-password.tsx'),
   route('business/apply', 'routes/business-apply.tsx'),
 
+  // Buying as a business, and asking for a quotation (Phase 9). The request page is open to
+  // everybody and asks who is signed in itself.
+  route('business', 'routes/business.tsx'),
+  route('bulk-quote', 'routes/bulk-quote.tsx'),
+
   // Planned pages of the public store, inside the store's header and footer.
   ...planned('store'),
 
@@ -74,15 +84,26 @@ export default [
     route('account/orders/:id/summary', 'routes/account-order-summary.tsx'),
     route('account/returns', 'routes/account-returns.tsx'),
     route('account/returns/new', 'routes/account-return-new.tsx'),
+    route('account/quotes', 'routes/account-quotes.tsx'),
+    route('account/quotes/:id', 'routes/account-quote.tsx'),
+    route('account/quotes/:id/revisions/:revisionNo', 'routes/account-quote-revision.tsx'),
+    route('account/wishlist', 'routes/account-wishlist.tsx'),
+    route('account/purchase-lists', 'routes/account-purchase-lists.tsx'),
+    route('account/purchase-lists/:id', 'routes/account-purchase-list.tsx'),
     ...planned('account'),
   ]),
 
   // The staff back office, which has a frame of its own. The layout lets in staff only.
   layout('routes/admin-layout.tsx', [
+    route('admin', 'routes/admin-dashboard.tsx'),
+    route('admin/customers', 'routes/admin-customers.tsx'),
+    route('admin/customers/:id', 'routes/admin-customer.tsx'),
     route('admin/businesses', 'routes/admin-businesses.tsx'),
     route('admin/businesses/:id', 'routes/admin-business.tsx'),
     route('admin/settings', 'routes/admin-settings.tsx'),
     route('admin/audit', 'routes/admin-audit.tsx'),
+    route('admin/reports', 'routes/admin-reports.tsx'),
+    route('admin/reports/:report/file.csv', 'routes/admin-report-file.ts'),
     route('admin/catalogue', 'routes/admin-catalogue.tsx'),
     route('admin/catalogue/new', 'routes/admin-catalogue-new.tsx'),
     route('admin/catalogue/import', 'routes/admin-import.tsx'),
@@ -94,6 +115,8 @@ export default [
     route('admin/categories', 'routes/admin-categories.tsx'),
     route('admin/categories/:id', 'routes/admin-category.tsx'),
     route('admin/brands', 'routes/admin-brands.tsx'),
+    route('admin/collections', 'routes/admin-collections.tsx'),
+    route('admin/collections/:id', 'routes/admin-collection.tsx'),
     route('admin/inventory', 'routes/admin-inventory.tsx'),
     route('admin/inventory/untracked', 'routes/admin-inventory-untracked.tsx'),
     route('admin/inventory/warehouses', 'routes/admin-warehouses.tsx'),
@@ -108,6 +131,8 @@ export default [
     route('admin/shipments', 'routes/admin-shipments.tsx'),
     route('admin/returns', 'routes/admin-returns.tsx'),
     route('admin/returns/:id', 'routes/admin-return.tsx'),
+    route('admin/quotes', 'routes/admin-quotes.tsx'),
+    route('admin/quotes/:id', 'routes/admin-quote.tsx'),
     ...planned('admin'),
   ]),
 

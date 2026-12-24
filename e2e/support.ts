@@ -139,7 +139,9 @@ export const UNFOUNDED_CLAIMS: readonly RegExp[] = [
   /\bmoney[- ]back\b/i,
   /\b(ISI|BIS|ISO ?\d+)[- ]?(marked|certified|approved)?\b/,
   /\bcertified\b/i,
-  /\bGST(IN)? ?(no\.?|number)?:? ?\d/i,
+  // Not inside a reference: an order number is made of random letters and digits, and one
+  // came out as "SO-J3AYW-GST3T".
+  /(?<![\w-])GST(IN)? ?(no\.?|number)?:? ?\d/i,
   /\b(100% )?secure (payment|checkout)\b/i,
 ];
 

@@ -5,10 +5,46 @@ import {
   type OrderActor,
   type OrderLine,
   type OrderPayment,
+  type OrderQuoteRef,
+  type BusinessRef,
   type Refund,
   type Shipment,
 } from '@app/contracts';
 import type { Prisma } from '../../platform/database/index.js';
+import { SHIPMENT_VIEW, toTrackingEvent } from './tracking-events.js';
+
+/**
+ * Where an order came from (Phase 9): the quotation it was made from, and the verified
+ * business it was placed for. Only their references and names are read; everything the
+ * order charges is its own copy.
+ */
+export const ORDER_ORIGIN = {
+  quote: { select: { id: true, quoteNumber: true } },
+  business: { select: { id: true, legalName: true } },
+} satisfies Prisma.OrderInclude;
+
+interface OrderOriginRow {
+  poReference: string | null;
+  quoteRevisionNo: number | null;
+  quote: { id: string; quoteNumber: string } | null;
+  business: { id: string; legalName: string } | null;
+}
+
+/** The purchase-order reference, the quotation and the business of an order, as shown. */
+export function originOf(row: OrderOriginRow): {
+  poReference: string | null;
+  quote: OrderQuoteRef | null;
+  business: BusinessRef | null;
+} {
+  return {
+    poReference: row.poReference,
+    quote:
+      row.quote === null || row.quoteRevisionNo === null
+        ? null
+        : { id: row.quote.id, quoteNumber: row.quote.quoteNumber, revisionNo: row.quoteRevisionNo },
+    business: row.business === null ? null : { id: row.business.id, name: row.business.legalName },
+  };
+}
 
 /** Everything of an order that its buyer's view is made from. */
 export const ORDER_VIEW = {
@@ -19,12 +55,13 @@ export const ORDER_VIEW = {
     },
   },
   history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-  shipment: true,
+  shipment: { include: SHIPMENT_VIEW },
   document: { select: { number: true } },
   returns: {
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { id: true, state: true, createdAt: true },
   },
+  ...ORDER_ORIGIN,
 } satisfies Prisma.OrderInclude;
 export type OrderViewRow = Prisma.OrderGetPayload<{ include: typeof ORDER_VIEW }>;
 type ItemRow = OrderViewRow['items'][number];
@@ -79,6 +116,8 @@ export function toShipment(row: ShipmentRow): Shipment {
     createdAt: row.createdAt.toISOString(),
     shippedAt: row.shippedAt?.toISOString() ?? null,
     deliveredAt: row.deliveredAt?.toISOString() ?? null,
+    simulated: row.isDemo,
+    events: row.events.map(toTrackingEvent),
   };
 }
 
@@ -152,5 +191,6 @@ export function toOrder(
       createdAt: one.createdAt.toISOString(),
     })),
     returnWindowEndsAt: windowEnd?.toISOString() ?? null,
+    ...originOf(row),
   };
 }

@@ -10,6 +10,10 @@
 //   4. A word or phrase that has synonyms looks for each of them.
 //   5. Every word must be found; a word may be the beginning of a longer one, a number must
 //      be the whole number.
+//
+// The order of what is found is the search engine's (search.provider.ts). It ranks with
+// three more forms of the same plan, made here: the product code without its punctuation,
+// the words as a phrase, and one query for each thing asked for.
 
 /** Lower-case words of a text. "Hex bolt M8 × 40 mm" becomes hex, bolt, m8, 40, mm. */
 export function searchWords(text: string): string[] {
@@ -126,7 +130,30 @@ export function planSearch(text: string, synonyms: readonly SynonymGroup[]): Sea
   return { words, units, code: /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(joined) ? joined : '' };
 }
 
+/**
+ * The plan's product code as it is compared when typed without punctuation: "demoff5001",
+ * "demo ff 5001" and "DEMO-FF-5001" all give `DEMOFF5001`. The database stores every code
+ * the same way (`search_compact` in the `search_ranking` migration, built on
+ * `search_normalise`). Empty when the text cannot be a code.
+ */
+export function compactCode(plan: SearchPlan): string {
+  return plan.code.replaceAll('-', '');
+}
+
 const isNumber = (word: string): boolean => /^\p{N}+$/u.test(word);
+
+// A number must be the whole number: 45 is not 450. A word may be the start of one.
+const lastWord = (word: string): string => (isNumber(word) ? word : `${word}:*`);
+
+const termQuery = (words: Term): string =>
+  words.map((word, index) => (index === words.length - 1 ? lastWord(word) : word)).join(' <-> ');
+
+function unitQuery(unit: SearchUnit): string {
+  const alternatives = unit.alternatives.map((words) =>
+    words.length > 1 ? `(${termQuery(words)})` : termQuery(words),
+  );
+  return alternatives.length > 1 ? `(${alternatives.join(' | ')})` : (alternatives[0] ?? '');
+}
 
 /**
  * The plan as a PostgreSQL text search query for `to_tsquery('simple', …)`.
@@ -137,22 +164,33 @@ const isNumber = (word: string): boolean => /^\p{N}+$/u.test(word);
  */
 export function toTsQuery(plan: SearchPlan): string | undefined {
   if (plan.units.length === 0) return undefined;
-  const term = (words: Term): string =>
-    words
-      .map((word, index) => {
-        const last = index === words.length - 1;
-        // A number must be the whole number: 45 is not 450. A word may be the start of one.
-        return last && !isNumber(word) ? `${word}:*` : word;
-      })
-      .join(' <-> ');
-  return plan.units
-    .map((unit) => {
-      const alternatives = unit.alternatives.map((words) =>
-        words.length > 1 ? `(${term(words)})` : term(words),
-      );
-      return alternatives.length > 1 ? `(${alternatives.join(' | ')})` : (alternatives[0] ?? '');
+  return plan.units.map(unitQuery).join(' & ');
+}
+
+/**
+ * One query for each thing the plan asks for, in the form of `toTsQuery`. The ranking
+ * counts how many of them a title answers.
+ */
+export function toUnitQueries(plan: SearchPlan): string[] {
+  return plan.units.map(unitQuery);
+}
+
+/**
+ * The words as they were typed, next to each other and in that order, small words
+ * included: "hinge for doors" as a phrase. A plural also stands for its singular, and the
+ * last word may be the beginning of a longer one. The ranking uses it to put a title that
+ * says what was typed above a title that merely holds the same words. Safe to pass for
+ * the same reason as `toTsQuery`; `undefined` when there are no words.
+ */
+export function toPhraseQuery(plan: SearchPlan): string | undefined {
+  if (plan.words.length === 0) return undefined;
+  return plan.words
+    .map((word, index) => {
+      const form = index === plan.words.length - 1 ? lastWord : (same: string): string => same;
+      const singular = singularOf(word);
+      return singular === undefined ? form(word) : `(${form(word)} | ${form(singular)})`;
     })
-    .join(' & ');
+    .join(' <-> ');
 }
 
 function wordMatches(searched: string, word: string): boolean {

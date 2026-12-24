@@ -18,7 +18,7 @@ For what is built, the reference generated from the code is the source of truth:
 | Authentication | Built: an opaque session token in a cookie (HttpOnly, SameSite=Lax, Secure over https), named `session` over http and `__Host-session` over https. The token means nothing by itself; the server looks it up. Not built: sending the same token as a bearer header, which is how a future mobile client would sign in ([ADR 0016](adr/0016-authentication-as-built.md)). |
 | Access | Every route declares who may call it: Public, User (signed in) or a staff role. A route that declares nothing is refused, and a test fails. |
 | CSRF | Built: every `POST`, `PUT`, `PATCH` and `DELETE` needs the `X-CSRF-Token` header with the token from `GET /auth/csrf` (or from the session answer), the `csrf` cookie that token was made for, and an `Origin` on the allow-list. A request marked `Sec-Fetch-Site: cross-site` is refused. This applies to public routes too, sign-in included. Failure is 403 `CSRF_FAILED`. |
-| Idempotency | Built for `POST /orders`: the `Idempotency-Key` header is required (16 to 64 letters, digits, `_` or `-`). The same key with the same request answers with the order already placed and the header `Idempotent-Replayed: true`; the same key with another request is 409. A key belongs to one buyer. Planned on `/payments/session`, `/quotes/:id/accept`, `/admin/refunds`. |
+| Idempotency | Built for `POST /orders`: the `Idempotency-Key` header is required (16 to 64 letters, digits, `_` or `-`). The same key with the same request answers with the order already placed and the header `Idempotent-Replayed: true`; the same key with another request is 409. A key belongs to one buyer. Built the same way, in Phase 9, for `POST /me/quotes/:id/accept`. No other route takes the header: paying and refunding are kept to once by the rules of [ADR 0021](adr/0021-payments-and-order-lifecycle-as-built.md), not by a key. |
 | Pagination | `?page=1&pageSize=24`; response `{ items, page, pageSize, total }`. Maximum page size 100. Built for `/products` and `/search`; a page past the end is an empty list, not an error. |
 | Rate limits | Built: 300 requests a minute per client address on every route except the health checks (configurable). Built in Phase 3: a second, stricter limit of 10 requests a minute per client address on registering, signing in, the sign-in code, both emailed-link requests and both password-recovery requests (configurable). Planned: stricter limits on `/search/suggest`, `/quotes`, `/delivery/check`. Returns 429 with `Retry-After`. The counters are kept in each API process. |
 | Request reference | Every response has `X-Request-Id`; errors repeat it in the body. A caller may send its own (8 to 64 letters, digits, dots, underscores or hyphens) and it is kept; anything else is replaced. |
@@ -226,7 +226,7 @@ What later phases add to the public catalogue above. The built endpoints keep th
 | Method and path | Purpose | Access |
 |---|---|---|
 | `GET /products` | Adds availability to a card and a filter on it. Not done in Phase 7: the cart did not need it (known issue 45) | Public |
-| `GET /brands`, `/brands/:slug` | Brands (pages are P1) | Public |
+| `GET /brands`, `/brands/:slug` | Brands. Built in Phase 11, see "Saved lists, brands, collections and comparison" below | Public |
 
 Business tier prices will be returned only to approved business members (Phase 9).
 
@@ -312,14 +312,84 @@ The client never reports that a payment succeeded. The page a buyer comes back t
 
 The plan's `POST /payments/session`, `POST /webhooks/payment`, `GET /me/orders/:id/payment-status`, `GET /me/orders/:id/invoice` and `POST /me/returns` became the routes above: the payment and the return belong to an order and are addressed through it, the payment state is part of the order's own answer, and the document is a summary until an invoice is approved.
 
-### Quotes (Phase 9; FR-17 to FR-19)
+### Quotations and business prices (Phase 9; FR-16 to FR-19). Built
 
-| Method and path | Purpose | Access |
+What was built, and why, is in [ADR 0022](adr/0022-business-purchasing-and-quotations-as-built.md). The shapes are in `packages/contracts/src/quotes.ts`, `quotes-admin.ts`, `business.ts`, `cart.ts` and `checkout.ts`.
+
+**For the buyer.** A quotation belongs to the account that asked. Every route reads and changes only the caller's own; another account's is 404. No request names a price, a total or a status.
+
+| Method and path | What it does | Access | Answers |
+|---|---|---|---|
+| `GET /quotes/rules` | How many lines and packs a request may have, and the terms a quotation would carry (a draft, marked `approved: false`) | Public | 200 |
+| `POST /quotes` | `{ deliveryPincode, note?, items: [{ sku or description, quantity, note? }] }`. A line has a product code of a size the public may see, or a description in words, never both. Made for the buyer's verified business when they have one. Rate limited as sign-in is | User | 201 with the quotation; 422 with the line named (`items.<n>.sku` `UNKNOWN` or `DUPLICATE`, `items` `TOO_MANY`); 429 |
+| `GET /me/quotes` | The caller's quotations, newest first. `status`, `page`, `pageSize` (at most 50) | User | 200 `{ items, total, page, pageSize }` |
+| `GET /me/quotes/:id` | One quotation: what was asked, the revision in force with its lines, totals, delivery, terms and hash, every published revision, the history, `acceptance` (whether it can be accepted now, what accepting leads to and why, what stands in the way) and `actions`. **A draft is never part of it** | User | 200; 404 |
+| `GET /me/quotes/:id/revisions/:revisionNo` | One published revision in full, the current or an earlier one | User | 200; 404, also for a draft |
+| `POST /me/quotes/:id/accept` | Header `Idempotency-Key`. `{ revisionNo, contentHash, expectedOutcome, shipToAddressId, billToAddressId?, poReference?, acceptTerms: true }`. Accepts the revision in force after checking its date, its stored figures, the buyer's standing with the business, and the stock. Leads to an order at the quoted prices that waits for payment (`order`), or to staff (`assisted_review`: no order, no stock held, nothing charged) | User | 200 with the quotation, also for the same key again (then with `Idempotent-Replayed: true`); 403 `QUOTE_COMPANY_ACCESS`; 404; 409 `QUOTE_REVISION_STALE`, `QUOTE_EXPIRED`, `QUOTE_NOT_OPEN`, `QUOTE_INVALID`, `QUOTE_CHANGED`, `QUOTE_LINE_UNAVAILABLE`, `INSUFFICIENT_STOCK`, `CONFLICT` (the key was used for something else); 422 (`shipToAddressId` `PIN_MISMATCH`, the tick, the key) |
+| `POST /me/quotes/:id/decline` | `{ revisionNo, reason? }`. `quoted` to `declined` | User | 200; 404; 409 |
+| `POST /me/quotes/:id/request-changes` | `{ revisionNo, note }`. `quoted` to `changes_requested`; staff answer with a new revision | User | 200; 404; 409; 422 |
+| `POST /me/quotes/:id/withdraw` | Takes the request back while it is `submitted`, `quoted` or `changes_requested` | User | 200; 404; 409 |
+| `GET /catalogue/products/:slug/business-prices` | The prices kept for verified businesses for the sizes of one product. Only an active member of an approved business is sent any; everybody else gets `{ audience: 'all', business: null, sizes: [] }`. `Cache-Control: no-store` | Public; reads the session if there is one | 200; 404 for a product the public may not see |
+
+**For staff.** Reading needs `staff_sales`, `staff_orders`, `staff_support` or `admin`; changing needs `staff_sales` or `admin`.
+
+| Method and path | What it does | Answers |
 |---|---|---|
-| `POST /quotes` | Bulk request with items, quantities, PIN and notes | User |
-| `GET /me/quotes`, `/me/quotes/:id` | Own and company quotes with current revision | User |
-| `POST /quotes/:id/accept` | Accept the current valid revision; revalidates price and stock; needs `Idempotency-Key` and `revisionId` | Business |
-| `POST /quotes/:id/decline` | Decline | User (owner) |
+| `GET /admin/quotes` | The queue. `status`, or `accepted` (`to_follow_up`: accepted without an order and not yet taken up; `with_order`), `q` (part of a reference), `page`, `pageSize`. Also how many wait for staff. Lists of waiting quotations come oldest first | 200 |
+| `GET /admin/quotes/:id` | One quotation with the requester, the business and whether the requester may still act for it, whether the PIN code is served, what each size costs now for everybody and for businesses, every revision including the draft, the history with who, what an acceptance would lead to, whether the revision in force is still intact (`needsNewRevision`), and what the form needs (methods, limits, terms, `actions`) | 200; 404 |
+| `PUT /admin/quotes/:id/draft` | `{ validUntil (a day, India), noteToBuyer?, delivery: { methodCode, chargeMinor } or null, items: [{ requestLineNo?, sku or description, quantity, unitPriceMinor, note? }] }`. Writes the draft of the next revision, replacing the one there. **Names the price of one pack; the server works out every total.** Nothing reaches the buyer | 200; 404; 409 `QUOTE_NOT_OPEN`; 422 (a price that is zero, negative or a fraction of a paisa; `validUntil` `TOO_EARLY` or `TOO_LATE`; `delivery.methodCode` `UNKNOWN`; a line named) |
+| `POST /admin/quotes/:id/publish` | `{ revisionNo, draftUpdatedAt }`. Publishes the draft as it was shown: the earlier revision is superseded, the quotation is `quoted`, the buyer is emailed. A published revision never changes | 200; 409 `CONFLICT` when the draft was changed or is gone, `QUOTE_NOT_OPEN`; 422 for a draft with no line or a date that has passed |
+| `POST /admin/quotes/:id/close` | `{ reason }`, which the buyer is sent. Closes a request that is still open | 200; 409; 422 |
+| `POST /admin/quotes/:id/review-handled` | `{ note }`, for staff only. Records that an acceptance with the outcome `assisted_review` was taken up | 200; 409; 422 |
+
+**States.** Quotation: `submitted`, `quoted`, `changes_requested`, `accepted`, `declined`, `expired`, `withdrawn`, `closed`. Revision: `draft`, `published`, `superseded`. Outcome of an acceptance: `order`, `assisted_review`. A quotation whose order is cancelled or lapses before it was paid for goes back to `quoted`.
+
+**Shapes that gained fields.** A cart line has `businessPrice`; the cart and the checkout have `buyingAs` (`{ audience, business }`); an order, for the buyer and for staff, has `poReference`, `quote` (`{ id, quoteNumber, revisionNo }`) and `business` (`{ id, name }`), each `null` when it does not apply. `pricingHash` covers for whom the order would be placed.
+
+The plan's `POST /quotes/:id/accept` and `/decline` became routes under `/me/quotes`, and the acceptance names the revision's number and hash and not a `revisionId`: a quotation is the caller's own, and the hash says exactly what was agreed to.
+
+### Saved lists, brands, collections and comparison (Phase 11; FR-01, FR-08, FR-20). Built
+
+What was built, and why, is in [ADR 0024](adr/0024-saved-lists-brands-collections-and-search-as-built.md). The shapes are in `packages/contracts/src/saved.ts` and `browse.ts`.
+
+**No request names an amount.** A wish list and a purchase list store a product or a size and a quantity, never a price; every answer reads the catalogue again. Ordering again and putting a list into the cart call the cart's own "add" for each line: they create no order, hold no stock and start no payment.
+
+**Whose.** Every `/me/…` route is the signed-in account's own. Another account's entry, list, line or order is 404, the same as one that does not exist.
+
+| Method and path | Purpose | Access | Answers |
+|---|---|---|---|
+| `GET /me/wishlist` | The saved products, newest first, each as the catalogue shows it now. A product no longer in the store stays as an entry without a card | Signed in | 200 |
+| `GET /me/wishlist/saved?slug=…` | Which of up to 50 products the account has saved | Signed in | 200; 422 |
+| `POST /me/wishlist` | Saves a product (`slug`), with the size the buyer had chosen (`sku`) if any. Saving again changes only the size | Signed in | 200; 404 not in the store; 422 `sku` not a size of it on sale; 409 at 100 products |
+| `DELETE /me/wishlist/:id` | Removes an entry | Signed in | 200; 404 |
+| `GET /me/purchase-lists` | The account's lists, the one changed last first | Signed in | 200 |
+| `POST /me/purchase-lists` | Makes a list (`name`). A member of an approved business has that business recorded on it | Signed in | 201; 422 `name` in use; 409 at 20 lists |
+| `GET /me/purchase-lists/:id` | A list with its lines: today's price and, for each line, whether it could be ordered now and why not | Signed in | 200; 404 |
+| `PATCH /me/purchase-lists/:id`, `DELETE /me/purchase-lists/:id` | Renames or deletes a list | Signed in | 200; 404; 422 `name` in use |
+| `POST /me/purchase-lists/:id/items` | Adds a size (`sku`, `quantity`); a size already on the list gets the quantity added. Stock is not checked | Signed in | 200; 404; 422 `sku` not on sale or sold on quotation only, or a quantity the size is not sold in; 409 at 50 lines |
+| `PATCH /me/purchase-lists/:id/items/:itemId`, `DELETE …/items/:itemId` | Changes the quantity of a line, or removes it | Signed in | 200; 404; 422 |
+| `POST /me/purchase-lists/:id/add-to-cart` | Puts every line of the list into the cart. Answers each line as added or not, with the reason | Signed in | 200; 404 |
+| `POST /me/orders/:id/reorder` | Puts the lines of an earlier order into the cart, at today's prices. Answers each line as added or not, with the reason | Signed in | 200; 404 |
+| `GET /brands` | Active brands of which the public can see a product, by name, with the number of products | Public | 200 |
+| `GET /brands/:slug` | A brand's products: the query of `GET /products` without `brand` and `featured`; the categories the products are in as a filter | Public | 200; 404 no page for this brand; 422 |
+| `GET /collections` | Collections that are shown and have a product the public can see, in staff's order | Public | 200 |
+| `GET /collections/:slug` | A collection's public products in staff's order (`sort`, `page`, `pageSize`); says that staff chose them | Public | 200; 404; 422 |
+| `GET /compare?slug=…` | Up to four products side by side: their cards and one row for each specification, "Not specified" where a product has no value. Says which slugs were left out and why | Public | 200; 422 |
+
+`GET /products/:slug` gained one optional field, `brandPage`: true when the product's brand has a page.
+
+`GET /search` and `GET /search/suggest` keep their shapes. The order of the results changed: a product code as written, a code typed without punctuation, the beginning of a code, a title that says what was typed, a title that holds the words, title with brand and category, then the rest (ADR 0024, section 8).
+
+Collections in the back office. A new collection is hidden; its address never changes; every change writes an audit event (`catalogue.collection_*`).
+
+| Method and path | Purpose | Access | Answers |
+|---|---|---|---|
+| `GET /admin/collections`, `GET /admin/collections/:id` | Every collection; one with its products and which of them the public can see | `staff_catalogue`, `admin` | 200; 404 |
+| `POST /admin/collections` | Makes a collection (`title`, `summary`, `sortOrder`, optionally `slug` and `demo`) | `staff_catalogue`, `admin` | 201; 422 `slug` in use |
+| `PATCH /admin/collections/:id` | Changes title, summary and place in the list | `staff_catalogue`, `admin` | 200; 404; 422 |
+| `POST /admin/collections/:id/products`, `DELETE …/products/:productId` | Adds a product by its code (a draft is allowed), or takes one out | `staff_catalogue`, `admin` | 200; 404; 422 `sku` unknown or already in; 409 at 60 products |
+| `PUT /admin/collections/:id/order` | The order of the products: every product id once | `staff_catalogue`, `admin` | 200; 409 when the list does not match what is stored |
+| `POST /admin/collections/:id/visibility` | Shows or hides a collection (`status`, `reason`) | `admin` | 200; 409 already so; 422 |
 
 ### Staff (Phases 3 to 10; FR-21 to FR-23)
 
@@ -376,6 +446,33 @@ Built in Phase 4 (FR-21; [ADR 0017](adr/0017-catalogue-as-built.md)). All for ca
 | `GET /admin/imports/:id/rejected` | The rejected rows as CSV text with a reason beside each | 200 `{ fileName, content, rowCount }` |
 
 An import file has one row for each size. The columns `product_title`, `category` (its slug), `sku`, `pack_quantity`, `pack_unit` and `price` (rupees) must be there; `brand`, `description`, `variant_name`, `min_quantity`, `quantity_step`, `sale_mode` and `demo` may be; a specification is a column named `attr:` and its code. Any other column refuses the file, except `row` and `errors`, which the report of rejected rows adds and an import skips.
+
+Built in Phase 10 (FR-21 to FR-23; [ADR 0023](adr/0023-back-office-and-dispatch-as-built.md)). The shapes are in `packages/contracts/src/backoffice.ts`, `tracking.ts`, `staff-routes.ts` and `orders-admin.ts`. Who may call each staff route, of every phase, is one table: `STAFF_ROUTE_ROLES` in `staff-routes.ts`, which a test holds to the routes of the running application.
+
+| Method and path | Purpose | Roles | Answer |
+|---|---|---|---|
+| `GET /admin/dashboard` | What waits for staff: a number of records for each figure, counted when asked, with the address of the list that shows exactly those records and `includesDemo`. Only the figures whose list the caller may open. No money, no trend | Any staff | 200 `{ generatedAt, figures }` |
+| `GET /admin/customers?q=&status=&page=` | Accounts, newest first. `q` is part of a name or of an email address (2 characters at least); a whole order number finds its buyer for a caller who may read orders | Support, orders, sales, admin | 200 `{ items, page, pageSize, total }`; 422 |
+| `GET /admin/customers/:id` | One account: name, email address, whether it is verified, status, business, the ten newest orders, returns and quotations with their counts, the number of notes, and what the caller may do. `orders` and `returns` are `null` for a caller who may not read orders. No phone number, address, password or session data | Support, orders, sales, admin | 200; 404 |
+| `POST /admin/customers/:id/suspend`, `POST /admin/customers/:id/reinstate` | `{ reason }`. Suspending ends every session of the account | Admin | 200 customer; 404; 409 for the caller's own account, an account with a staff role, or an account already in that state |
+| `GET /admin/customers/:id/notes`, `POST /admin/customers/:id/notes` | Support notes about a customer, newest first; `{ body }` (3 to 2,000 characters) adds one. A note is never changed, removed or shown to the customer | Support, orders, sales, admin | 200 `{ items, page, pageSize, total }`; 200 note; 404; 422 |
+| `GET /admin/orders/:id/notes`, `POST /admin/orders/:id/notes` | The same about an order | Support, orders, admin | As above |
+| `POST /admin/orders/:id/tracking` | `{ kind, exceptionReason?, note? }`: record what the carrier reported for an order that was sent: `in_transit`, `out_for_delivery`, `delivered` (the order's own delivery step) or `exception` with its reason, which puts the shipment under review | Orders, admin | 200 order; 404; 409 when the event does not follow from the last one or the order was not sent; 422 |
+| `POST /admin/orders/:id/tracking/resolve` | `{ resolution, note, carrier?, trackingRef? }` for a shipment under review: `send_again` books it again; `cancel_and_refund` cancels the order and refunds everything that was received. **Names no amount** | Orders, admin | 200 order; 404; 409 when the shipment is not under review; 422 |
+| `GET /admin/exports` | The reports the caller may take, each with what it holds, its filter and its columns, and the most rows a file may have. Empty for support and catalogue staff | Any staff | 200 `{ rowLimit, reports }` |
+| `GET /admin/exports/orders`, `/order-lines`, `/returns`, `/refunds` | A report as comma-separated text. `from`, `to` (days of the UTC calendar, both counted), `status` (one value of the report's filter), `check=1` (only count) | Orders, admin | 200 `{ status: "ready", fileName, content, rowCount, rowLimit, includesDemo, generatedAt }`, or `{ status: "counted", … }`, or `{ status: "too_many_rows", rowCount, rowLimit, message }` with no file; 422 on the field of a filter that makes no sense |
+| `GET /admin/exports/quotes` | The same for quotations | Sales, admin | As above |
+| `GET /admin/exports/stock`, `/stock-movements` | The same for stock as it stands (no dates) and for its movements | Inventory, admin | As above |
+| `GET /admin/exports/audit` | The same for the audit log | Admin | As above |
+
+A file that is made writes the audit event `report.exported` (who, which report, the filters, the number of rows; never a row). In a file, money is two columns (rupees with two decimals and whole paise), a moment is UTC in ISO 8601, a text that a spreadsheet could take for a formula begins with an apostrophe, and sample data says `yes` in the last column, `demo`. An order row has the town, the state and the PIN code and nothing else about its buyer.
+
+Changed in Phase 10, by adding only:
+
+- `POST /admin/orders/:id/ship` books the consignment through the carrier adapter (`CARRIER_PROVIDER`: `manual`, or `simulator`, which production refuses). By hand, `carrier` is required; the simulator takes `{}` and makes up a reference that begins `DEMO-`. `POST /admin/orders/:id/deliver` is refused with 409 while the shipment is under review.
+- `GET /admin/orders/:id` also carries `dispatch` (the adapter in use and whether it is a simulator), the shipment's `provider`, `events` and `problem`, `actions.tracking`, `actions.resolveShipment` and `noteCount`. `GET /me/orders/:id` carries the shipment's `events` (kind and moment only) and `simulated`. No answer states a time of delivery.
+- A shipment has two more states, `exception` (under review) and `undelivered`.
+- New query parameters: `GET /admin/orders?refund=failed&buyerId=`; `GET /admin/shipments?q=` (order number or tracking reference) and `state=exception`; `GET /admin/returns?q=&buyerId=`; `GET /admin/users?q=&role=`; `GET /admin/businesses?q=` (part of a name, or a whole tax number); `GET /admin/audit?targetType=&targetId=&from=&to=`; `GET /admin/categories?q=&status=`; `GET /admin/brands?q=&status=&page=&pageSize=` (the answer carries `page`, `pageSize` and `total` only when a page was asked for).
 
 ### Stock, suppliers and delivery, for staff (Phase 6; FR-06, FR-12, FR-21)
 

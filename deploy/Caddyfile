@@ -1,0 +1,34 @@
+# The reverse proxy of deploy/compose.production-like.yml: it terminates HTTPS and passes
+# everything to the web server. The two values come from the proxy's environment, which the
+# compose file fills from the settings file:
+#
+#   SITE_ADDRESS   the host name visitors use. `localhost` on a developer's machine
+#   TLS_ISSUER     `internal`: the proxy makes a certificate of its own, signed by its own
+#                  authority, which no browser trusts (right for localhost only).
+#                  An email address: the proxy asks a public certificate authority for a
+#                  certificate for SITE_ADDRESS and renews it by itself. That needs a real
+#                  name that points at this server, and ports 80 and 443 open to the internet
+#                  (docs/ops/STAGING_RUNBOOK.md)
+{
+	# Nothing reconfigures the proxy while it runs; a change is a restart.
+	admin off
+	# The proxy's own authority is not installed anywhere: it is in a container.
+	skip_install_trust
+}
+
+{$SITE_ADDRESS} {
+	tls {$TLS_ISSUER}
+
+	# The web server sets the security headers, the request reference and compression itself
+	# (apps/web/server). It is told the visitor's address and the public host name through the
+	# X-Forwarded-* headers, which this proxy writes itself; WEB_TRUST_PROXY_HOPS=1 makes the
+	# web server believe exactly this one proxy.
+	reverse_proxy web:8080
+
+	# Say nothing about what runs here.
+	header -Server
+
+	# No access log on purpose: an address can carry a one-time token in its query string
+	# (/verify-email?token=...), and this project's logs never hold query strings. The web
+	# server and the API log every request without its query.
+}

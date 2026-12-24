@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type {
   AdminBrand,
+  AdminBrandList,
+  AdminBrandListQuery,
   AdminCategory,
+  AdminCategoryListQuery,
   BrandCreate,
   BrandUpdate,
   CategoryAttribute,
@@ -89,14 +92,24 @@ export class TaxonomyService {
   // --- Categories -------------------------------------------------------------------------
 
   /** Every category: top-level ones in their order, each followed by its subcategories. */
-  async listCategories(): Promise<AdminCategory[]> {
+  async listCategories(query: AdminCategoryListQuery = {}): Promise<AdminCategory[]> {
     const rows = await this.prisma.category.findMany({
       include: CATEGORY_INCLUDE,
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
-    return rows
+    const ordered = rows
       .filter((row) => row.parentId === null)
-      .flatMap((parent) => [parent, ...rows.filter((row) => row.parentId === parent.id)])
+      .flatMap((parent) => [parent, ...rows.filter((row) => row.parentId === parent.id)]);
+    // The search and the status pick rows out of the same list, in the same order.
+    const sought = query.q?.toLowerCase();
+    return ordered
+      .filter((row) => query.status === undefined || row.status === query.status)
+      .filter(
+        (row) =>
+          sought === undefined ||
+          row.name.toLowerCase().includes(sought) ||
+          row.slug.includes(sought),
+      )
       .map(toAdminCategory);
   }
 
@@ -399,18 +412,38 @@ export class TaxonomyService {
 
   // --- Brands -----------------------------------------------------------------------------
 
-  async listBrands(): Promise<AdminBrand[]> {
-    const rows = await this.prisma.brand.findMany({
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      include: { _count: { select: { products: true } } },
-    });
-    return rows.map((row) => ({
+  /**
+   * The brands, by name. With `page` it is one page of those that match and their number;
+   * without, all that match, which is what a form that offers the brands needs.
+   */
+  async listBrands(query: AdminBrandListQuery = { pageSize: 25 }): Promise<AdminBrandList> {
+    const where = {
+      ...(query.status === undefined ? {} : { status: query.status }),
+      ...(query.q === undefined
+        ? {}
+        : { name: { contains: query.q, mode: 'insensitive' as const } }),
+    } satisfies Prisma.BrandWhereInput;
+    const [rows, total] = await Promise.all([
+      this.prisma.brand.findMany({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        include: { _count: { select: { products: true } } },
+        ...(query.page === undefined
+          ? {}
+          : { skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      }),
+      query.page === undefined ? null : this.prisma.brand.count({ where }),
+    ]);
+    const items: AdminBrand[] = rows.map((row) => ({
       id: row.id,
       slug: row.slug,
       name: row.name,
       status: row.status,
       productCount: row._count.products,
     }));
+    return query.page === undefined || total === null
+      ? { items }
+      : { items, page: query.page, pageSize: query.pageSize, total };
   }
 
   private async getBrand(id: string): Promise<AdminBrand> {

@@ -2,16 +2,18 @@ import { data } from 'react-router';
 import { AddressBlock } from '~/components/account/address-form';
 import { OrderLines, Totals } from '~/components/checkout/order-parts';
 import { SimulatorNote } from '~/components/checkout/order-progress';
-import { Button, ButtonLink } from '~/components/ui/button';
-import { Badge, ErrorState } from '~/components/ui/feedback';
+import { orderBusinessFacts } from '~/components/quotes/business-parts';
+import { ButtonLink } from '~/components/ui/button';
+import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { PageHeader } from '~/components/ui/page-header';
+import { PrintButton } from '~/components/ui/print-button';
 import { DetailList } from '~/components/ui/section';
+import { getOrder } from '~/lib/cart.server';
 import { formatDateIST, formatDateTimeIST } from '~/lib/format';
 import { notFound } from '~/lib/not-found';
 import { getOrderSummary } from '~/lib/orders.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireUser } from '~/lib/session.server';
-import { useHydrated } from '~/lib/use-hydrated';
 import { serverContext } from '~/server-context';
 import { ACCOUNT_ROOT } from '~/site/navigation';
 import type { Route } from './+types/account-order-summary';
@@ -30,44 +32,32 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   await requireUser(server, request);
-  const summary = await getOrderSummary(server, params.id);
+  // The order is read as well for whom it was placed for, the buyer's own reference and the
+  // quotation it was made from. They are fixed with the order; the document has no field for
+  // them.
+  const [summary, order] = await Promise.all([
+    getOrderSummary(server, params.id),
+    getOrder(server, params.id),
+  ]);
   if (summary.status === 'not_found') notFound();
   // The id passed its check in `getOrderSummary`, or the answer would be "not found".
   return data(
-    { summary, orderPath: `/account/orders/${params.id ?? ''}` },
-    { status: summary.status === 'ok' ? 200 : 503 },
-  );
-}
-
-/**
- * Opens the browser's own print window. It needs scripts, so it is drawn only once they
- * run: a button that does nothing is not shown. The browser's menu prints the page as well.
- */
-function PrintButton() {
-  const hydrated = useHydrated();
-  if (!hydrated) return null;
-  return (
-    <Button
-      variant="secondary"
-      onClick={() => {
-        window.print();
-      }}
-    >
-      Print
-    </Button>
+    { summary, order, orderPath: `/account/orders/${params.id ?? ''}` },
+    { status: summary.status === 'ok' && order.status === 'ok' ? 200 : 503 },
   );
 }
 
 /**
  * The order summary: a document the server wrote once, when the order was paid for, and
- * that never changes afterwards. The page prints what the document holds and adds nothing.
+ * that never changes afterwards. The page prints what the document holds, with the order's own
+ * references (the buyer's purchase order, the quotation) beside it.
  *
  * It is not a tax invoice, and says so at the top. The store has no approved tax treatment:
  * the document states no tax, no tax number and no legal name. The seller's name is the name
  * the store trades under on this site, as the document gives it.
  */
 export default function AccountOrderSummary({ loaderData }: Route.ComponentProps) {
-  const { summary, orderPath } = loaderData;
+  const { summary, order, orderPath } = loaderData;
 
   if (summary.status !== 'ok') {
     return (
@@ -121,6 +111,17 @@ export default function AccountOrderSummary({ loaderData }: Route.ComponentProps
         </ButtonLink>
       </div>
 
+      {order.status !== 'ok' ? (
+        <div className="mt-6 print:hidden">
+          <Alert tone="warning" title="Part of the order could not be read just now">
+            <p>
+              If it has a purchase-order reference or was made from a quotation, that is missing
+              below. Load the page again before you print it.
+            </p>
+          </Alert>
+        </div>
+      ) : null}
+
       <article
         aria-labelledby="summary-number"
         data-testid="order-summary"
@@ -151,6 +152,7 @@ export default function AccountOrderSummary({ loaderData }: Route.ComponentProps
             ['Sold by', doc.sellerName],
             ['Order reference', <span className="font-mono">{doc.orderNumber}</span>],
             ['Order placed', formatDateTimeIST(doc.placedAt)],
+            ...(order.status === 'ok' ? orderBusinessFacts(order.data) : []),
             ['Paid', formatDateTimeIST(doc.paidAt)],
             ['Paid with', doc.paidWith],
           ]}

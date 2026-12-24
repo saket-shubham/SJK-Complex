@@ -218,6 +218,17 @@ export const adminCategorySchema = z.object({
 });
 export type AdminCategory = z.infer<typeof adminCategorySchema>;
 
+/**
+ * Query of `GET /admin/categories` (Phase 10). With neither, the answer is every category
+ * as before. The server applies both; the order stays parents before their subcategories.
+ */
+export const adminCategoryListQuerySchema = z.object({
+  /** Part of a name or of the address, in any case. */
+  q: z.string().trim().min(1).max(80).optional(),
+  status: categoryStatusSchema.optional(),
+});
+export type AdminCategoryListQuery = z.infer<typeof adminCategoryListQuerySchema>;
+
 /** `GET /admin/categories`: every category, parents before their subcategories. */
 export const adminCategoryListSchema = z.object({ items: z.array(adminCategorySchema) });
 export type AdminCategoryList = z.infer<typeof adminCategoryListSchema>;
@@ -285,8 +296,27 @@ export const adminBrandSchema = z.object({
 });
 export type AdminBrand = z.infer<typeof adminBrandSchema>;
 
-/** `GET /admin/brands`, by name. */
-export const adminBrandListSchema = z.object({ items: z.array(adminBrandSchema) });
+/**
+ * Query of `GET /admin/brands` (Phase 10). Without `page` the answer holds every brand that
+ * matches, which is what a form that offers the brands needs. With `page` it holds one page
+ * and says how many there are.
+ */
+export const adminBrandListQuerySchema = z.object({
+  /** Part of a name, in any case. */
+  q: z.string().trim().min(1).max(80).optional(),
+  status: brandStatusSchema.optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type AdminBrandListQuery = z.infer<typeof adminBrandListQuerySchema>;
+
+/** `GET /admin/brands`, by name. `page`, `pageSize` and `total` are set when a page was asked for. */
+export const adminBrandListSchema = z.object({
+  items: z.array(adminBrandSchema),
+  page: z.int().min(1).optional(),
+  pageSize: z.int().min(1).max(100).optional(),
+  total: z.int().nonnegative().optional(),
+});
 export type AdminBrandList = z.infer<typeof adminBrandListSchema>;
 
 /** Body of `POST /admin/brands`. */

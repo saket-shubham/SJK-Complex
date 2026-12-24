@@ -134,6 +134,28 @@ describe('who may call what', () => {
       ['POST', '/orders'],
       ['GET', '/me/orders/0193a5b0-0000-7000-8000-000000000000'],
       ['POST', '/me/orders/0193a5b0-0000-7000-8000-000000000000/cancel'],
+      // Quotations (Phase 9)
+      ['POST', '/quotes'],
+      ['GET', '/me/quotes'],
+      ['GET', '/me/quotes/0193a5b0-0000-7000-8000-000000000000'],
+      ['GET', '/me/quotes/0193a5b0-0000-7000-8000-000000000000/revisions/1'],
+      ['POST', '/me/quotes/0193a5b0-0000-7000-8000-000000000000/accept'],
+      ['POST', '/me/quotes/0193a5b0-0000-7000-8000-000000000000/decline'],
+      ['POST', '/me/quotes/0193a5b0-0000-7000-8000-000000000000/request-changes'],
+      ['POST', '/me/quotes/0193a5b0-0000-7000-8000-000000000000/withdraw'],
+      // The wish list, purchase lists and reordering (Phase 11)
+      ['GET', '/me/wishlist'],
+      ['GET', '/me/wishlist/saved'],
+      ['POST', '/me/wishlist'],
+      ['DELETE', '/me/wishlist/0193a5b0-0000-7000-8000-000000000000'],
+      ['GET', '/me/purchase-lists'],
+      ['POST', '/me/purchase-lists'],
+      ['GET', '/me/purchase-lists/0193a5b0-0000-7000-8000-000000000000'],
+      ['PATCH', '/me/purchase-lists/0193a5b0-0000-7000-8000-000000000000'],
+      ['DELETE', '/me/purchase-lists/0193a5b0-0000-7000-8000-000000000000'],
+      ['POST', '/me/purchase-lists/0193a5b0-0000-7000-8000-000000000000/items'],
+      ['POST', '/me/purchase-lists/0193a5b0-0000-7000-8000-000000000000/add-to-cart'],
+      ['POST', '/me/orders/0193a5b0-0000-7000-8000-000000000000/reorder'],
     ];
     const NO_ID = '0193a5b0-0000-7000-8000-000000000000';
     const STAFF_ROUTES: ReadonlyArray<[method: string, path: string, roles: string]> = [

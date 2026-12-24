@@ -674,4 +674,25 @@ export class PaymentsService {
         AND (a.review IS NOT NULL OR o.status = 'cancelled')`;
     return rows.map((row) => row.orderId);
   }
+
+  /**
+   * The orders with a refund the provider refused that nothing has made good: no later
+   * refund of the same payment for the same purpose (the same return, or the order
+   * itself) that was not refused as well.
+   */
+  async ordersWithRefusedRefund(reader: Reader): Promise<string[]> {
+    const rows = await reader.$queryRaw<{ orderId: string }[]>`
+      SELECT DISTINCT r.order_id AS "orderId"
+      FROM refunds r
+      WHERE r.status = 'failed'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM refunds later
+          WHERE later.attempt_id = r.attempt_id
+            AND later.return_id IS NOT DISTINCT FROM r.return_id
+            AND later.status <> 'failed'
+            AND (later.created_at, later.id) > (r.created_at, r.id)
+        )`;
+    return rows.map((row) => row.orderId);
+  }
 }

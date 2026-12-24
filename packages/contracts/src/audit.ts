@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { calendarDaySchema } from './dates.js';
 
 // The audit log: a record of privileged changes that nothing can edit or delete.
 
@@ -44,6 +45,12 @@ export const AUDIT_ACTIONS = [
   'catalogue.media_removed',
   'catalogue.import_previewed',
   'catalogue.import_committed',
+  'catalogue.collection_created',
+  'catalogue.collection_updated',
+  'catalogue.collection_visibility_changed',
+  'catalogue.collection_product_added',
+  'catalogue.collection_product_removed',
+  'catalogue.collection_reordered',
   'inventory.warehouse_created',
   'inventory.warehouse_updated',
   'inventory.stock_tracked',
@@ -70,6 +77,16 @@ export const AUDIT_ACTIONS = [
   'return.accepted',
   'return.rejected',
   'return.received',
+  'quote.draft_saved',
+  'quote.revision_published',
+  'quote.closed',
+  'quote.review_handled',
+  'account.suspended',
+  'account.reinstated',
+  'shipment.problem_recorded',
+  'shipment.sent_again',
+  'order.cancelled_undelivered',
+  'report.exported',
 ] as const;
 export const auditActionSchema = z.enum(AUDIT_ACTIONS);
 export type AuditAction = z.infer<typeof auditActionSchema>;
@@ -115,6 +132,12 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'catalogue.media_removed': 'Product picture removed',
   'catalogue.import_previewed': 'Import file checked',
   'catalogue.import_committed': 'Import file imported',
+  'catalogue.collection_created': 'Collection added',
+  'catalogue.collection_updated': 'Collection wording changed',
+  'catalogue.collection_visibility_changed': 'Collection shown or hidden',
+  'catalogue.collection_product_added': 'Product added to a collection',
+  'catalogue.collection_product_removed': 'Product removed from a collection',
+  'catalogue.collection_reordered': 'Products of a collection put in another order',
   'inventory.warehouse_created': 'Warehouse added',
   'inventory.warehouse_updated': 'Warehouse changed',
   'inventory.stock_tracked': 'Stock record started',
@@ -141,6 +164,16 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'return.accepted': 'Return accepted',
   'return.rejected': 'Return refused',
   'return.received': 'Returned goods received and refunded',
+  'quote.draft_saved': 'Draft of a quotation saved',
+  'quote.revision_published': 'Quotation sent to the buyer',
+  'quote.closed': 'Request for a quotation closed by staff',
+  'quote.review_handled': 'Accepted quotation followed up',
+  'account.suspended': 'Account suspended by an administrator',
+  'account.reinstated': 'Account reinstated by an administrator',
+  'shipment.problem_recorded': 'Delivery problem recorded for a shipment',
+  'shipment.sent_again': 'Shipment sent again after a delivery problem',
+  'order.cancelled_undelivered': 'Order that could not be delivered cancelled and refunded',
+  'report.exported': 'Report taken away as a file',
 };
 
 /**
@@ -164,8 +197,8 @@ export const auditEventSchema = z.object({
   action: z.string(),
   /**
    * What kind of thing was changed: `user`, `business`, `product`, `category`, `brand`,
-   * `import`, `warehouse`, `inventory`, `supplier`, `pincode`, `delivery_method`,
-   * `order`, `payment`, `return`.
+   * `collection`, `import`, `warehouse`, `inventory`, `supplier`, `pincode`, `delivery_method`,
+   * `order`, `payment`, `return`, `shipment`, `report`, `quote`.
    */
   targetType: z.string(),
   targetId: z.string().nullable(),
@@ -179,6 +212,18 @@ export type AuditEvent = z.infer<typeof auditEventSchema>;
 /** Query of `GET /admin/audit`. */
 export const auditListQuerySchema = z.object({
   action: auditActionSchema.optional(),
+  /** Only entries about one kind of thing: `order`, `user`, `product` and so on. */
+  targetType: z
+    .string()
+    .trim()
+    .regex(/^[a-z_]{1,40}$/, 'Use small letters and underscores only')
+    .optional(),
+  /** With `targetType`: only entries about this one thing, by its reference. */
+  targetId: z.string().trim().min(1).max(64).optional(),
+  /** Only entries of this day of the UTC calendar or later. */
+  from: calendarDaySchema.optional(),
+  /** Only entries of this day of the UTC calendar or earlier. */
+  to: calendarDaySchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

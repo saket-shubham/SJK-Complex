@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { publicPriceTierSchema } from './catalogue.js';
 import { emailSchema, phoneSchema } from './identity.js';
 
 // Business accounts: a company applies, a member of staff verifies it, and only then do its
@@ -135,6 +136,42 @@ export type MembershipRole = z.infer<typeof membershipRoleSchema>;
 export const pricingAudienceSchema = z.enum(['all', 'business']);
 export type PricingAudience = z.infer<typeof pricingAudienceSchema>;
 
+/** A business by its reference and its registered name. */
+export const businessRefSchema = z.object({ id: z.uuid(), name: z.string() });
+export type BusinessRef = z.infer<typeof businessRefSchema>;
+
+/**
+ * For whom a cart or a checkout was priced (Phase 9). `business` with the verified business
+ * the buyer is an active member of: the prices kept for verified businesses were applied
+ * where they are lower, and an order would be placed for that business. Otherwise `all`
+ * and no business.
+ */
+export const buyingAsSchema = z.object({
+  audience: pricingAudienceSchema,
+  business: businessRefSchema.nullable(),
+});
+export type BuyingAs = z.infer<typeof buyingAsSchema>;
+
+/**
+ * `GET /catalogue/products/:slug/business-prices`: the quantity prices kept for verified
+ * businesses, of each size of a product that is sold directly. Sent only to a signed-in,
+ * active member of an approved business; anybody else is told `audience: 'all'` and gets no
+ * price at all.
+ */
+export const businessPricesSchema = z.object({
+  audience: pricingAudienceSchema,
+  business: businessRefSchema.nullable(),
+  /** Only the sizes that have such a price. Empty for anybody who is not a business buyer. */
+  sizes: z.array(
+    z.object({
+      sku: z.string(),
+      /** From which quantity each price of one pack applies, lowest quantity first. */
+      priceTiers: z.array(publicPriceTierSchema).min(1),
+    }),
+  ),
+});
+export type BusinessPrices = z.infer<typeof businessPricesSchema>;
+
 /** `GET /me/business` */
 export const myBusinessResponseSchema = z.object({
   business: businessSchema.nullable(),
@@ -151,6 +188,8 @@ const pageSize = z.coerce.number().int().min(1).max(100).default(25);
 /** Query of `GET /admin/businesses`. */
 export const adminBusinessListQuerySchema = z.object({
   status: businessStatusSchema.optional(),
+  /** Part of the legal name or of the trading name, in any case, or a whole GSTIN. */
+  q: z.string().trim().min(1).max(160).optional(),
   page: pageNumber,
   pageSize,
 });

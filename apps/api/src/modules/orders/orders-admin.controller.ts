@@ -15,10 +15,12 @@ import {
   adminShipmentListQuerySchema,
   adminShipmentPageSchema,
   cancelOrderRequestSchema,
+  handOverRequestSchema,
   idParamSchema,
+  recordTrackingRequestSchema,
+  resolveShipmentRequestSchema,
   refundPaymentRequestSchema,
   rejectReturnRequestSchema,
-  shipOrderRequestSchema,
   type AcceptReturnRequest,
   type AdminOrder,
   type AdminOrderListQuery,
@@ -29,9 +31,11 @@ import {
   type AdminShipmentListQuery,
   type AdminShipmentPage,
   type CancelOrderRequest,
+  type HandOverRequest,
+  type RecordTrackingRequest,
   type RefundPaymentRequest,
   type RejectReturnRequest,
-  type ShipOrderRequest,
+  type ResolveShipmentRequest,
 } from '@app/contracts';
 import { CurrentUser, RequireStaff, type Principal } from '../../platform/http/access.js';
 import { requestIdOf } from '../../platform/http/request-id.js';
@@ -105,7 +109,9 @@ export class OrdersAdminController {
     summary: 'Record that an order was handed to the carrier',
     description:
       'From "being packed" only (409 otherwise). The goods leave the stock now, and the ' +
-      'buyer is told by email.',
+      'buyer is told by email. The carrier adapter books the consignment: where staff ' +
+      'enter the carrier by hand its name is required (422 on "carrier"); the carrier ' +
+      'simulator makes up a reference, marked as demo, and ignores what is sent.',
   })
   @ApiParam({ name: 'id', description: 'The order.' })
   @ApiOkResponse({ description: 'The order as it now is.', standardSchema: adminOrderSchema })
@@ -113,9 +119,53 @@ export class OrdersAdminController {
     @CurrentUser() principal: Principal,
     @Req() request: Request,
     @Param('id', { schema: idParamSchema }) id: string,
-    @Body({ schema: shipOrderRequestSchema }) body: ShipOrderRequest,
+    @Body({ schema: handOverRequestSchema }) body: HandOverRequest,
   ): Promise<AdminOrder> {
     return this.orders.ship(id, body, actorOf(principal, request));
+  }
+
+  @Post('orders/:id/tracking')
+  @RequireStaff(...ORDER_WRITE_ROLES)
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Record what happened to an order’s shipment',
+    description:
+      'Names an event, never a state or a time. Only for an order that is on its way, and ' +
+      'only forwards (409 otherwise). "delivered" is the same step as marking the order ' +
+      'as delivered. "exception" takes a reason and puts the shipment under review. With ' +
+      'the carrier simulator the event is marked as demo.',
+  })
+  @ApiParam({ name: 'id', description: 'The order.' })
+  @ApiOkResponse({ description: 'The order as it now is.', standardSchema: adminOrderSchema })
+  recordTracking(
+    @CurrentUser() principal: Principal,
+    @Req() request: Request,
+    @Param('id', { schema: idParamSchema }) id: string,
+    @Body({ schema: recordTrackingRequestSchema }) body: RecordTrackingRequest,
+  ): Promise<AdminOrder> {
+    return this.orders.recordTracking(id, body, actorOf(principal, request));
+  }
+
+  @Post('orders/:id/tracking/resolve')
+  @RequireStaff(...ORDER_WRITE_ROLES)
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Decide about a shipment the carrier reported a problem with',
+    description:
+      'Only while the shipment is under review (409 otherwise). "send_again" books a new ' +
+      'consignment. "cancel_and_refund" gives the shipment up: the order is cancelled and ' +
+      'what was paid is refunded in full; the request names no amount, and the goods are ' +
+      'not put back into stock by this step.',
+  })
+  @ApiParam({ name: 'id', description: 'The order.' })
+  @ApiOkResponse({ description: 'The order as it now is.', standardSchema: adminOrderSchema })
+  resolveShipment(
+    @CurrentUser() principal: Principal,
+    @Req() request: Request,
+    @Param('id', { schema: idParamSchema }) id: string,
+    @Body({ schema: resolveShipmentRequestSchema }) body: ResolveShipmentRequest,
+  ): Promise<AdminOrder> {
+    return this.orders.resolveShipment(id, body, actorOf(principal, request));
   }
 
   @Post('orders/:id/deliver')

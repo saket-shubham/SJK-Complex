@@ -1,21 +1,26 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Badge } from '~/components/ui/feedback';
 import { ActionButton } from '~/components/ui/form';
 import { Icon } from '~/components/ui/icon';
+import type { StaffRole } from '@app/contracts';
 import type { Viewer } from '~/lib/viewer';
-import { ADMIN_NAV } from '~/site/navigation';
+import { staffNavFor } from '~/site/navigation';
 import { BrandLink } from './brand';
 
-function AdminNav({ label }: { label: string }) {
+function AdminNav({ label, roles }: { label: string; roles: readonly StaffRole[] }) {
+  const id = useId();
   return (
     <nav aria-label={label}>
-      {ADMIN_NAV.map((group) => (
+      {staffNavFor(roles).map((group, index) => (
         <div key={group.title} className="py-2">
-          <p className="px-3 py-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          <p
+            id={`${id}-${index}`}
+            className="px-3 py-1 text-xs font-semibold tracking-wide text-ink-muted uppercase"
+          >
             {group.title}
           </p>
-          <ul>
+          <ul aria-labelledby={`${id}-${index}`}>
             {group.links.map((link) => (
               <li key={link.to}>
                 <NavLink
@@ -92,11 +97,11 @@ export function AdminChrome({ children, viewer }: { children: ReactNode; viewer:
               Back office menu
             </summary>
             <div className="border-t border-border px-1 pb-2">
-              <AdminNav label="Back office menu" />
+              <AdminNav label="Back office menu" roles={viewer?.roles ?? []} />
             </div>
           </details>
           <div className="hidden rounded-lg border border-border bg-surface p-1 lg:block">
-            <AdminNav label="Back office" />
+            <AdminNav label="Back office" roles={viewer?.roles ?? []} />
           </div>
         </div>
 
@@ -108,7 +113,7 @@ export function AdminChrome({ children, viewer }: { children: ReactNode; viewer:
       <footer className="border-t border-border bg-sunken">
         <p className="page-width flex flex-wrap items-center gap-2 py-3 text-sm">
           <Badge tone="demo">Demo</Badge>
-          Demonstration build. Pages marked "Planned" are not built yet.
+          Demonstration build. Sample records are marked "Demo"; payments are simulated.
         </p>
       </footer>
     </>

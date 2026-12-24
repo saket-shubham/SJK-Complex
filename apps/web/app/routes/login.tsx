@@ -12,7 +12,7 @@ import { signInFormSchema } from '~/lib/form-schemas';
 import { failureFor } from '~/lib/form-state';
 import { checkForm, readForm, refused, rejected } from '~/lib/forms.server';
 import { pageMeta, siteOf } from '~/lib/seo';
-import { carryNext, nextOf, requireSession } from '~/lib/session.server';
+import { carryNext, landingFor, nextOf, requireSession } from '~/lib/session.server';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/login';
 
@@ -54,7 +54,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await requireSession(context.get(serverContext));
   const next = nextOf(request);
   // Somebody who is already signed in has no use for this page.
-  if (session.authenticated) goTo(session.mfaPending ? carryNext('/login/code', next) : next);
+  if (session.authenticated) {
+    goTo(session.mfaPending ? carryNext('/login/code', next) : landingFor(request, session.user));
+  }
 
   const notice = new URL(request.url).searchParams.get('notice') ?? '';
   return { csrfToken: session.csrfToken, notice: NOTICES[notice] ?? null };
@@ -79,7 +81,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (result.data.mfaPending) return goTo(carryNext('/login/code', next));
   // What the visitor put in a cart before signing in comes with them.
   await mergeCartAfterSignIn(server);
-  return goTo(next);
+  return goTo(landingFor(request, result.data.user));
 }
 
 export default function Login({ loaderData, actionData }: Route.ComponentProps) {

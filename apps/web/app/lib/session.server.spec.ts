@@ -5,6 +5,7 @@ import { testServer } from '~/test/server-context';
 import {
   addressOf,
   getViewer,
+  landingFor,
   redirectUnlessSignedIn,
   requireSession,
   requireStaff,
@@ -128,6 +129,7 @@ describe('getViewer', () => {
     await expect(getViewer(server)).resolves.toEqual({
       name: 'Asha Buyer',
       isStaff: true,
+      roles: ['admin'],
       csrfToken: 'token-user',
     });
   });
@@ -315,6 +317,28 @@ describe('requireStaff', () => {
     await expect(thrownBy(requireStaff(server, request('/admin/audit'), 'admin'))).resolves.toEqual(
       { status: 302, location: '/account/profile#two-step' },
     );
+  });
+});
+
+describe('landingFor', () => {
+  const at = (query: string) => request(`/login${query}`);
+  const staff = signedInAs({ isStaff: true, roles: ['staff_orders'] }).user;
+
+  it('sends a member of staff to the dashboard and a customer to the account', () => {
+    expect(landingFor(at(''), staff)).toBe('/admin');
+    expect(landingFor(at(''), signedInAs().user)).toBe('/account');
+    expect(landingFor(at(''), null)).toBe('/account');
+  });
+
+  it('goes to the page the person was on their way to, whoever they are', () => {
+    expect(landingFor(at('?next=%2Fcart'), staff)).toBe('/cart');
+    expect(landingFor(at('?next=%2Faccount'), staff)).toBe('/account');
+    expect(landingFor(at('?next=%2F%2Fevil.example'), staff)).toBe('/admin');
+  });
+
+  it('leaves staff who have yet to switch on two-step sign-in with their account', () => {
+    const owing = signedInAs({ isStaff: true, roles: ['admin'], mfaEnrolmentRequired: true }).user;
+    expect(landingFor(at(''), owing)).toBe('/account');
   });
 });
 

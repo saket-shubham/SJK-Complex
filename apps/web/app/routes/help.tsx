@@ -80,11 +80,13 @@ export default function Help() {
             </p>
           </Topic>
 
-          <Topic title="How will bulk orders work?">
+          <Topic title="How do bulk orders work?">
             <p>
-              You will send one list of what you need and receive a quotation to accept or decline.
-              This is planned for Phase 9; the <TextLink to="/bulk-quote">bulk quote</TextLink> page
-              describes it.
+              Send one list of what you need on the <TextLink to="/bulk-quote">bulk quote</TextLink>{' '}
+              page. A member of staff answers with a quotation, which you accept, ask to have
+              changed or decline under <TextLink to="/account/quotes">Quotes</TextLink> in your
+              account. Buying for a company is described under{' '}
+              <TextLink to="/business">business purchasing</TextLink>.
             </p>
           </Topic>
 

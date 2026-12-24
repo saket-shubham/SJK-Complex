@@ -109,6 +109,10 @@ model User {
   idempotencyKeys    IdempotencyKey[]
   returnsRequested   Return[]
   notifications      Notification[]
+  quotes             Quote[]
+  supportNotes       SupportNote[]
+  wishlistItems      WishlistItem[]
+  purchaseLists      PurchaseList[]
 
   @@map("users")
 }
@@ -230,6 +234,8 @@ model Business {
   memberships Membership[]
   addresses   Address[]
   orders      Order[]
+  quotes      Quote[]
+  purchaseLists PurchaseList[]
 
   @@index([status, submittedAt])
   @@map("businesses")
@@ -465,6 +471,8 @@ model Product {
   variants Variant[]
   media    ProductMedia[]
   search   ProductSearch?
+  wishlistItems WishlistItem[]
+  collectionItems CollectionItem[]
 
   @@index([categoryId, publicationState])
   @@index([brandId])
@@ -516,6 +524,8 @@ model Variant {
   product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
   offers  Offer[]
   media   ProductMedia[]
+  wishlistItems WishlistItem[]
+  purchaseListItems PurchaseListItem[]
 
   @@index([productId, sortOrder])
   @@map("variants")
@@ -550,6 +560,7 @@ model Seller {
   offers     Offer[]
   orderItems OrderItem[]
   shipments  Shipment[]
+  quoteRevisionItems QuoteRevisionItem[]
 
   @@map("sellers")
 }
@@ -595,6 +606,8 @@ model Offer {
   supplierItems SupplierItem[]
   cartItems     CartItem[]
   orderItems    OrderItem[]
+  quoteItems    QuoteItem[]
+  quoteRevisionItems QuoteRevisionItem[]
 
   @@unique([sellerId, sellerSku])
   @@unique([sellerId, variantId])
@@ -743,6 +756,10 @@ model ProductSearch {
   /// The words of the title, brand, category, codes, size names and specification values.
   document      Unsupported("tsvector")
   updatedAt     DateTime                @default(now()) @map("updated_at") @db.Timestamptz(3)
+  /// The same codes with their punctuation taken out, for a code typed without it (Phase 11).
+  codesCompact  String[]                @map("codes_compact") @db.VarChar(40)
+  /// The words of the title, brand and category: what the product is called (Phase 11).
+  nameDocument  Unsupported("tsvector") @map("name_document")
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -1173,6 +1190,13 @@ model Order {
   confirmedAt        DateTime?   @map("confirmed_at") @db.Timestamptz(3)
   /// When it was delivered, cancelled or lapsed. Null exactly while it is under way (CHECK).
   closedAt           DateTime?   @map("closed_at") @db.Timestamptz(3)
+  /// The quotation this order was made from, and which of its revisions (Phase 9). Set
+  /// when the order is written and never changed (trigger). One order of a quotation may
+  /// stand at a time (partial unique index).
+  quoteId            String?     @map("quote_id") @db.Uuid
+  quoteRevisionNo    Int?        @map("quote_revision_no")
+  /// The buyer's own purchase-order reference, given when the quotation was accepted.
+  poReference        String?     @map("po_reference") @db.VarChar(60)
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1186,11 +1210,16 @@ model Order {
   shipment Shipment?
   document OrderDocument?
   returns  Return[]
+  quote    Quote?               @relation("OrderQuote", fields: [quoteId], references: [id], onDelete: Restrict)
+  /// The quotation whose acceptance this order is, while that acceptance stands.
+  acceptedQuote Quote?          @relation("QuoteOrder")
+  supportNotes SupportNote[]
 
   @@index([buyerId, placedAt])
   @@index([status, expiresAt])
   @@index([cartId])
   @@index([businessId])
+  @@index([quoteId])
   @@map("orders")
 }
 
@@ -1407,12 +1436,17 @@ enum ShipmentState {
   preparing
   shipped
   delivered
+  /// The carrier reported a problem. It waits for a member of staff (Phase 10).
+  exception
+  /// It never reached the buyer; staff gave it up and its order was cancelled (Phase 10).
+  undelivered
 
   @@map("shipment_state")
 }
 
 /// The shipment of an order: one for an order, of all its lines. No delivery time is kept,
-/// because none is promised.
+/// because none is promised. A trigger lets it take only the steps preparing to shipped,
+/// shipped to delivered or exception, exception to shipped or undelivered.
 model Shipment {
   id          String        @id @default(uuid(7)) @db.Uuid
   orderId     String        @unique @map("order_id") @db.Uuid
@@ -1426,9 +1460,14 @@ model Shipment {
   shippedAt   DateTime?     @map("shipped_at") @db.Timestamptz(3)
   deliveredAt DateTime?     @map("delivered_at") @db.Timestamptz(3)
   updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// The consignment was booked by the carrier simulator: its reference is sample data.
+  isDemo      Boolean       @default(false) @map("is_demo")
+  /// Who booked the consignment: `manual` (staff typed it in) or the adapter's code.
+  provider    String        @default("manual") @db.VarChar(40)
 
-  order  Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  seller Seller @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  order  Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  seller Seller          @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  events ShipmentEvent[]
 
   @@index([state, createdAt])
   @@index([sellerId])
@@ -1538,6 +1577,8 @@ model Notification {
   /// Such as `order.confirmed`.
   kind          String    @db.VarChar(60)
   orderId       String?   @map("order_id") @db.Uuid
+  /// For a message about a quotation (Phase 9).
+  quoteId       String?   @map("quote_id") @db.Uuid
   /// When the message was handed to the mail server. Null until then.
   sentAt        DateTime? @map("sent_at") @db.Timestamptz(3)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1546,5 +1587,434 @@ model Notification {
 
   @@index([userId, createdAt])
   @@index([orderId])
+  @@index([quoteId])
   @@map("notifications")
+}
+
+// --- Tracking events and support notes (Phase 10) ------------------------------------------
+// docs/adr/0023-back-office-and-dispatch-as-built.md
+
+/// What a carrier reported about a shipment.
+enum TrackingEventKind {
+  /// A consignment was booked: the shipment was handed over, or sent again after a problem.
+  booked
+  in_transit
+  out_for_delivery
+  delivered
+  /// The carrier could not deliver it, damaged it or brought it back. Staff must look.
+  exception
+
+  @@map("tracking_event_kind")
+}
+
+enum ShipmentExceptionReason {
+  delivery_failed
+  damaged
+  returned_to_store
+
+  @@map("shipment_exception_reason")
+}
+
+/// One report about a shipment: what happened and when, and who said so. Append-only
+/// (trigger), and only for a shipment that was handed over. A report of the simulator is
+/// always marked as sample data (CHECK).
+model ShipmentEvent {
+  id              String                   @id @default(uuid(7)) @db.Uuid
+  shipmentId      String                   @map("shipment_id") @db.Uuid
+  kind            TrackingEventKind
+  /// Set exactly for an `exception` (CHECK).
+  exceptionReason ShipmentExceptionReason? @map("exception_reason")
+  /// `staff` for a report typed in by hand, otherwise the code of the carrier adapter.
+  source          String                   @db.VarChar(40)
+  isDemo          Boolean                  @default(false) @map("is_demo")
+  /// What staff wrote. Never shown or sent to the buyer.
+  note            String?                  @db.VarChar(500)
+  /// The member of staff who recorded it or pressed the simulator's button.
+  actorId         String?                  @map("actor_id") @db.Uuid
+  occurredAt      DateTime                 @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  createdAt       DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+
+  @@index([shipmentId, occurredAt])
+  @@map("shipment_events")
+}
+
+/// What a member of staff wrote about a customer or about an order, for other staff. It is
+/// about exactly one of the two (CHECK), is never shown or sent to the customer, and is
+/// append-only (trigger).
+model SupportNote {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  customerId String?  @map("customer_id") @db.Uuid
+  orderId    String?  @map("order_id") @db.Uuid
+  /// The member of staff who wrote it.
+  authorId   String   @map("author_id") @db.Uuid
+  body       String   @db.VarChar(2000)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customer User?  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order    Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+  @@index([orderId, createdAt])
+  @@map("support_notes")
+}
+
+// --- Business purchasing and quotations (Phase 9) -------------------------------------------
+// docs/adr/0022-business-purchasing-and-quotations-as-built.md
+
+/// Where a request for a quotation stands. A trigger permits only these steps: submitted to
+/// quoted, withdrawn or closed; quoted to quoted (a newer revision), changes_requested,
+/// accepted, declined, expired, withdrawn or closed; changes_requested to quoted, withdrawn
+/// or closed; accepted back to quoted, and only when the order it made closed unpaid.
+enum QuoteStatus {
+  /// Asked for. Staff have published no quotation yet.
+  submitted
+  /// A published revision is in force and may be accepted until its time is up.
+  quoted
+  /// The buyer asked for changes to the revision in force and waits for a new one.
+  changes_requested
+  accepted
+  declined
+  /// Nobody accepted the revision in force before its time was up.
+  expired
+  /// Taken back by the buyer.
+  withdrawn
+  /// Closed by staff, with a reason.
+  closed
+
+  @@map("quote_status")
+}
+
+/// What accepting a quotation led to.
+enum QuoteOutcome {
+  /// An order, written by the code that writes every order, waiting for payment.
+  order
+  /// No order and nothing charged: staff follow it up by hand.
+  assisted_review
+
+  @@map("quote_outcome")
+}
+
+/// A revision is written as a draft, published once, and replaced by the next one.
+enum QuoteRevisionState {
+  draft
+  published
+  superseded
+
+  @@map("quote_revision_state")
+}
+
+enum QuoteEventKind {
+  requested
+  revision_published
+  changes_requested
+  accepted
+  declined
+  withdrawn
+  expired
+  closed
+  /// The order made from the quotation was cancelled or lapsed before any payment, and the
+  /// quotation is open again.
+  order_closed_unpaid
+  /// Staff recorded that an acceptance without an order was followed up.
+  review_handled
+
+  @@map("quote_event_kind")
+}
+
+/// A request for a quotation and where it stands. It belongs to the account that asked.
+/// What was asked for is in `quote_items`, what the store offered in `quote_revisions`.
+/// Who asked, for which business and for which PIN code never change (trigger); the status
+/// moves only along the steps listed at `QuoteStatus` (trigger); nothing is deleted.
+model Quote {
+  id                 String        @id @default(uuid(7)) @db.Uuid
+  /// The reference the buyer quotes, such as `QR-7K3M9-Q2X4T`.
+  quoteNumber        String        @unique @map("quote_number") @db.VarChar(20)
+  requesterId        String        @map("requester_id") @db.Uuid
+  /// Set when the requester was an active member of an approved business when asking.
+  businessId         String?       @map("business_id") @db.Uuid
+  status             QuoteStatus   @default(submitted)
+  deliveryPincode    String        @map("delivery_pincode") @db.Char(6)
+  /// The buyer's note for the whole request.
+  note               String?       @db.VarChar(1000)
+  /// The published revision in force. Null until the first one is published.
+  currentRevisionNo  Int?          @map("current_revision_no")
+  /// Set exactly while the status is `accepted` (CHECK), with `outcome` and `accepted_at`.
+  acceptedRevisionNo Int?          @map("accepted_revision_no")
+  outcome            QuoteOutcome?
+  /// The order the acceptance made. Set exactly when the outcome is `order` (CHECK).
+  orderId            String?       @unique @map("order_id") @db.Uuid
+  /// The buyer's own purchase-order reference, given on acceptance.
+  poReference        String?       @map("po_reference") @db.VarChar(60)
+  /// The delivery address as it was when the buyer accepted without an order being made.
+  shipTo             Json?         @map("ship_to")
+  acceptedAt         DateTime?     @map("accepted_at") @db.Timestamptz(3)
+  /// When staff recorded that an acceptance without an order was followed up.
+  reviewHandledAt    DateTime?     @map("review_handled_at") @db.Timestamptz(3)
+  reviewHandledBy    String?       @map("review_handled_by") @db.Uuid
+  /// What staff wrote then. Never shown to the buyer.
+  reviewNote         String?       @map("review_note") @db.VarChar(500)
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requester User            @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  business  Business?       @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  order     Order?          @relation("QuoteOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  /// Every order ever made from this quotation: one that closed unpaid stays in this list.
+  orders    Order[]         @relation("OrderQuote")
+  items     QuoteItem[]
+  revisions QuoteRevision[]
+  events    QuoteEvent[]
+
+  @@index([requesterId, createdAt])
+  @@index([status, createdAt])
+  @@index([businessId])
+  @@map("quotes")
+}
+
+/// One line of what was asked for: a size of the catalogue (the offer, with a copy of its
+/// code, name and pack as they were) or an item the buyer described in words; exactly one
+/// of the two (CHECK). Never changed or removed (trigger).
+model QuoteItem {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  quoteId      String    @map("quote_id") @db.Uuid
+  lineNo       Int       @map("line_no")
+  offerId      String?   @map("offer_id") @db.Uuid
+  sku          String?   @db.VarChar(40)
+  title        String?   @db.VarChar(160)
+  variantName  String?   @map("variant_name") @db.VarChar(80)
+  packUnit     PackUnit? @map("pack_unit")
+  packQuantity Int?      @map("pack_quantity")
+  isDemo       Boolean   @default(false) @map("is_demo")
+  /// For something the buyer could not find in the catalogue.
+  description  String?   @db.VarChar(300)
+  /// Packs, for a size of the catalogue.
+  quantity     Int
+  /// The buyer's note on the line, for example on pack sizes.
+  note         String?   @db.VarChar(300)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  quote Quote  @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  offer Offer? @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@unique([quoteId, lineNo])
+  @@index([offerId])
+  @@map("quote_items")
+}
+
+/// What the store offers for a request: revision 1, 2 and so on. Staff write a draft (one
+/// for a quotation at a time, partial unique index), and publish it; from then on nothing in
+/// it changes except that the next published revision replaces it (trigger).
+/// `total = subtotal + delivery + tax` (CHECK). Never deleted.
+model QuoteRevision {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  quoteId            String             @map("quote_id") @db.Uuid
+  revisionNo         Int                @map("revision_no")
+  state              QuoteRevisionState @default(draft)
+  /// Until when the revision may be accepted. Required once published (CHECK).
+  validUntil         DateTime?          @map("valid_until") @db.Timestamptz(3)
+  subtotalMinor      BigInt             @map("subtotal_minor")
+  /// Null: delivery is to be arranged, and no charge is quoted.
+  deliveryMinor      BigInt?            @map("delivery_minor")
+  /// Zero until the owner approves a tax treatment.
+  taxMinor           BigInt             @default(0) @map("tax_minor")
+  totalMinor         BigInt             @map("total_minor")
+  /// The method the delivery charge is quoted for, as it was. Set exactly with the charge.
+  deliveryMethodCode String?            @map("delivery_method_code") @db.VarChar(30)
+  deliveryMethodName String?            @map("delivery_method_name") @db.VarChar(80)
+  deliveryIsDemo     Boolean            @default(false) @map("delivery_is_demo")
+  termsVersion       String             @map("terms_version") @db.VarChar(20)
+  /// A copy of the terms shown with the revision: an array of sentences.
+  terms              Json
+  noteToBuyer        String?            @map("note_to_buyer") @db.VarChar(1000)
+  /// The member of staff who last saved the draft.
+  preparedBy         String             @map("prepared_by") @db.Uuid
+  preparedAt         DateTime           @default(now()) @map("prepared_at") @db.Timestamptz(3)
+  publishedBy        String?            @map("published_by") @db.Uuid
+  publishedAt        DateTime?          @map("published_at") @db.Timestamptz(3)
+  /// SHA-256 over everything the revision offers. Set when it is published.
+  contentHash        String?            @map("content_hash") @db.Char(64)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  quote Quote               @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  items QuoteRevisionItem[]
+
+  @@unique([quoteId, revisionNo])
+  @@map("quote_revisions")
+}
+
+/// One line of a revision: a size of the catalogue, with the copies an order line keeps, or
+/// an item described in words; exactly one of the two (CHECK). The price is the one staff
+/// stated for one pack, above zero, and `line_total = quantity * unit_price` (CHECK). It
+/// can be written and replaced only while its revision is a draft (trigger).
+model QuoteRevisionItem {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  revisionId      String    @map("revision_id") @db.Uuid
+  lineNo          Int       @map("line_no")
+  /// The requested line this one answers, if any.
+  requestLineNo   Int?      @map("request_line_no")
+  offerId         String?   @map("offer_id") @db.Uuid
+  sellerId        String?   @map("seller_id") @db.Uuid
+  sku             String?   @db.VarChar(40)
+  title           String?   @db.VarChar(160)
+  variantName     String?   @map("variant_name") @db.VarChar(80)
+  packUnit        PackUnit? @map("pack_unit")
+  packQuantity    Int?      @map("pack_quantity")
+  isDemo          Boolean   @default(false) @map("is_demo")
+  /// What an order line needs besides: the product's address, the size's specifications,
+  /// its packed weight and length.
+  variantSnapshot Json?     @map("variant_snapshot")
+  description     String?   @db.VarChar(300)
+  quantity        Int
+  unitPriceMinor  BigInt    @map("unit_price_minor")
+  lineTotalMinor  BigInt    @map("line_total_minor")
+  /// Staff's words on the line, for example on pack size or availability.
+  note            String?   @db.VarChar(300)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  revision QuoteRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  offer    Offer?        @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  seller   Seller?       @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+
+  @@unique([revisionId, lineNo])
+  @@index([offerId])
+  @@index([sellerId])
+  @@map("quote_revision_items")
+}
+
+/// Everything that happened to a quotation, in order. Append-only (trigger).
+model QuoteEvent {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  quoteId    String         @map("quote_id") @db.Uuid
+  kind       QuoteEventKind
+  /// The revision the event is about, where it is about one.
+  revisionNo Int?           @map("revision_no")
+  /// Who did it. Null for the system (a quotation whose time ran out).
+  actorId    String?        @map("actor_id") @db.Uuid
+  note       String?        @db.VarChar(1000)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+
+  @@index([quoteId, createdAt])
+  @@map("quote_events")
+}
+
+// --- Saved lists and collections (Phase 11) ------------------------------------------------
+// docs/adr/0024-saved-lists-brands-collections-and-search-as-built.md
+//
+//   wish list       products an account saved to look at again
+//   purchase list   sizes and quantities an account keeps to order from again
+//   collection      products the store's staff put together for a kind of job
+//
+// None of them stores a price, a total or a stock figure. What a saved product or a listed
+// size costs, and whether it can be bought, is read from the catalogue each time.
+
+/// A product an account has saved, once for a product (unique). `variantId` is the size the
+/// buyer was looking at, if any; it is always a size of that product (trigger).
+model WishlistItem {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  variantId String?  @map("variant_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@index([variantId])
+  @@map("wishlist_items")
+}
+
+/// A named list of sizes and quantities that an account keeps to order from again. The name
+/// is unique for its owner whatever the capitals (index in the migration).
+model PurchaseList {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  /// The business its owner belonged to when the list was made, if any. A note of where the
+  /// list came from: it lets nobody else read it.
+  businessId String?  @map("business_id") @db.Uuid
+  name       String   @db.VarChar(80)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business?          @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  items    PurchaseListItem[]
+
+  @@index([userId, createdAt])
+  @@index([businessId])
+  @@map("purchase_lists")
+}
+
+/// One size on a purchase list and a number of packs (1 to 9999, CHECK). No price is stored.
+model PurchaseListItem {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  listId    String   @map("list_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  list    PurchaseList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  variant Variant      @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, variantId])
+  @@index([variantId])
+  @@map("purchase_list_items")
+}
+
+enum CollectionStatus {
+  hidden
+  shown
+
+  @@map("collection_status")
+}
+
+/// A set of products the store's staff chose for a kind of job ("shop by requirement"). A new
+/// one is hidden; only an administrator shows it. The slug is part of the page address and
+/// never changes (trigger).
+model Collection {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  slug      String           @unique @db.VarChar(80)
+  title     String           @db.VarChar(80)
+  /// One or two sentences that say what the products are for.
+  summary   String           @db.VarChar(300)
+  status    CollectionStatus @default(hidden)
+  /// Sample data. Shown with a "Demo" label and never offered to search engines.
+  isDemo    Boolean          @default(false) @map("is_demo")
+  sortOrder Int              @default(0) @map("sort_order")
+  createdBy String?          @map("created_by") @db.Uuid
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items CollectionItem[]
+
+  @@index([status, sortOrder])
+  @@map("collections")
+}
+
+/// A product in a collection, at the place staff gave it. Whether the public sees it is
+/// decided by PUBLIC_PRODUCT when the collection is read, never here.
+model CollectionItem {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  collectionId String   @map("collection_id") @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  sortOrder    Int      @default(0) @map("sort_order")
+  addedBy      String?  @map("added_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+  @@index([collectionId, sortOrder])
+  @@index([productId])
+  @@map("collection_items")
 }

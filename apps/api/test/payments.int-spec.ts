@@ -948,6 +948,9 @@ describe('payments and the order after payment', () => {
         ship: false,
         deliver: false,
         cancel: false,
+        // Since Phase 10: nothing to record about a shipment, and none to decide about.
+        tracking: [],
+        resolveShipment: false,
       });
       expect(await stockOf(item)).toEqual({ onHand: 20, reserved: 0 });
       const [audit] = await auditOf('order.cancelled_by_staff', order.id);

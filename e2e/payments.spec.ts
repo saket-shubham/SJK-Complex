@@ -299,29 +299,31 @@ test.describe('paying for an order', () => {
       await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
       await expect(page.getByTestId('shipment-facts')).toContainText('Being packed');
 
-      // Sending needs a carrier.
-      await staff.page.getByRole('button', { name: 'Hand to the carrier' }).click();
-      await expect(staff.page.getByLabel('Carrier', { exact: true })).toHaveAttribute(
-        'aria-invalid',
-        'true',
-      );
-      await expect(status(staff.page)).toHaveText('Being packed');
-      await staff.page.getByLabel('Carrier', { exact: true }).fill('Zzq Roadways');
-      await staff.page.getByLabel("The carrier's reference").fill('ZR-2041/7');
-      await staff.page.getByRole('button', { name: 'Hand to the carrier' }).click();
-      await expect(done(staff.page, 'handed to the carrier')).toBeVisible();
+      // Since Phase 10 the parcels of these tests are booked with the carrier simulator, which
+      // contacts nobody and makes up a reference (playwright.config.ts). Typing a carrier and
+      // its reference by hand, as a real site does, is followed in manual-carrier.spec.ts.
+      await staff.page.getByRole('button', { name: 'Hand to the carrier simulator' }).click();
+      await expect(done(staff.page, 'no carrier was contacted')).toBeVisible();
       await expect(status(staff.page)).toHaveText('Sent');
-      await expect(staff.page.getByTestId('shipment')).toContainText('ZR-2041/7');
+      const booked = (await staff.page.getByTestId('shipment').innerText()).match(
+        /DEMO-[0-9A-F]{12}-1/,
+      )?.[0];
+      expect(booked).toBeDefined();
+      const reference = booked ?? '';
+      await expect(staff.page.getByTestId('shipment')).toContainText('Carrier simulator (demo)');
       await expect(staff.page.getByRole('button', { name: 'Cancel the order' })).toHaveCount(0);
 
-      const sentMail = await waitForMail(email, /has been handed to the carrier, Zzq Roadways/);
+      const sentMail = await waitForMail(
+        email,
+        /has been handed to the carrier, Carrier simulator \(demo\)/,
+      );
       expect(sentMail.subject).toBe(`Order ${order.orderNumber} has been sent`);
 
       await page.reload();
       await expect(status(page)).toHaveText('Sent');
       const shipment = page.getByTestId('shipment-facts');
-      await expect(shipment).toContainText('Zzq Roadways');
-      await expect(shipment).toContainText('ZR-2041/7');
+      await expect(shipment).toContainText('Carrier simulator (demo)');
+      await expect(shipment).toContainText(reference);
       await expect(shipment).toContainText('The store states no delivery time');
       await expect(page.getByRole('link', { name: 'Return goods' })).toHaveCount(0);
       await page.locator('html[data-hydrated="true"]').waitFor();

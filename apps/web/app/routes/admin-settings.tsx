@@ -3,16 +3,17 @@ import {
   idParamSchema,
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
-  staffListQuerySchema,
   staffListResponseSchema,
   staffMemberSchema,
   type StaffMember,
 } from '@app/contracts';
 import { data, Link } from 'react-router';
+import { ListSearch } from '~/components/admin/lists';
+import { EmptyList } from '~/components/admin/orders';
 import { StatusPill } from '~/components/status-pill';
 import { TEXT_LINK } from '~/components/ui/button';
 import { Alert, ErrorState } from '~/components/ui/feedback';
-import { Checkbox, Textarea, TextInput } from '~/components/ui/field';
+import { Checkbox, Select, Textarea, TextInput } from '~/components/ui/field';
 import { FormActions, SubmitButton, useFormKit, ValidatedForm } from '~/components/ui/form';
 import { PageHeader } from '~/components/ui/page-header';
 import { Pagination } from '~/components/ui/pagination';
@@ -36,16 +37,24 @@ import {
   success,
   type SubmittedForm,
 } from '~/lib/forms.server';
+import { pageCountOf } from '~/lib/order-lists';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import {
+  isNarrowed,
+  listAddress,
+  listApiQuery,
+  listCaption,
+  matching,
+  readStaffListState,
+  type StaffListState,
+} from '~/lib/staff-lists';
 import type { ServerContext } from '~/server-context';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-settings';
 
 const TITLE = 'Settings';
-/** How many members of staff the list shows at a time. */
-const PAGE_SIZE = 25;
 
 const NOTICES: Record<string, string> = {
   roles: 'The roles have been changed. The change is in the audit log.',
@@ -61,12 +70,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   const { user, csrfToken } = await requireStaff(server, request, 'admin');
   const url = new URL(request.url);
-  // A page number that makes no sense is ignored: the list is shown from its start.
-  const asked = staffListQuerySchema.safeParse({ page: url.searchParams.get('page') ?? undefined });
-  const page = asked.success ? asked.data.page : 1;
+  // A role, a search or a page number that makes no sense is ignored, not an error.
+  const chosen = readStaffListState(url.searchParams);
+  const { page, ...choices } = chosen;
   const staff = await apiGet(
     server,
-    `/admin/users?${new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })}`,
+    `/admin/users?${listApiQuery(choices, page)}`,
     staffListResponseSchema,
   );
 
@@ -76,6 +85,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       csrfToken,
       ownId: user.id,
       staff,
+      chosen,
       selectedId: selected.success ? selected.data : null,
       notice: NOTICES[url.searchParams.get('notice') ?? ''] ?? null,
     },
@@ -182,19 +192,16 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 /** The address of a page of the staff list, with or without one account picked on it. */
-function hrefFor(page: number, userId?: string): string {
-  const query = new URLSearchParams();
-  if (page > 1) query.set('page', String(page));
-  if (userId !== undefined) query.set('user', userId);
-  const text = query.toString();
-  return `/admin/settings${text === '' ? '' : `?${text}`}${userId === undefined ? '' : '#change'}`;
+function hrefFor({ q, role, page }: Partial<StaffListState> = {}, userId?: string): string {
+  const address = listAddress('/admin/settings', { q, role, user: userId }, page);
+  return userId === undefined ? address : `${address}#change`;
 }
 
 /**
  * The columns of the staff list. "Change" keeps the reader on the page of the list they are
  * on, because the form below it is filled from the account as that page shows it.
  */
-const columnsFor = (page: number): readonly Column<StaffMember>[] => [
+const columnsFor = (chosen: StaffListState): readonly Column<StaffMember>[] => [
   { key: 'name', header: 'Name', rowHeader: true, cell: (member) => member.fullName },
   {
     key: 'email',
@@ -222,7 +229,7 @@ const columnsFor = (page: number): readonly Column<StaffMember>[] => [
     nowrap: true,
     cell: (member) => (
       <Link
-        to={hrefFor(page, member.id)}
+        to={hrefFor(chosen, member.id)}
         className={`${TEXT_LINK} inline-flex min-h-11 items-center`}
       >
         Change<span className="sr-only"> {member.fullName}</span>
@@ -321,12 +328,11 @@ function TargetForms({ target, csrfToken, rolesFailure, resetFailure }: TargetFo
 }
 
 export default function AdminSettings({ loaderData, actionData }: Route.ComponentProps) {
-  const { csrfToken, ownId, staff, selectedId, notice } = loaderData;
+  const { csrfToken, ownId, staff, chosen, selectedId, notice } = loaderData;
+  const { q, role: onlyRole } = chosen;
   const find = useFormKit(emailFormSchema, { failure: failureFor(actionData, 'find') });
 
   const members = staff.status === 'ok' ? staff.data.items : [];
-  const total = staff.status === 'ok' ? staff.data.total : 0;
-  const page = staff.status === 'ok' ? staff.data.page : 1;
   // The account being changed: the one the last form was about, or the one picked in the list.
   const target =
     (actionData !== undefined && 'target' in actionData ? actionData.target : undefined) ??
@@ -346,6 +352,24 @@ export default function AdminSettings({ loaderData, actionData }: Route.Componen
           <Alert tone="success" role="status" title={notice} />
         ) : null}
 
+        <ListSearch
+          label="Find by name or email address"
+          q={q}
+          maxLength={120}
+          current={hrefFor(chosen)}
+        >
+          <div className="min-w-0 basis-56">
+            <Select label="Holds the role" name="role" defaultValue={onlyRole ?? ''} optional>
+              <option value="">Any role</option>
+              {STAFF_ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {STAFF_ROLE_LABELS[role]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </ListSearch>
+
         {staff.status !== 'ok' ? (
           <ErrorState
             title="The staff list could not be loaded"
@@ -353,20 +377,33 @@ export default function AdminSettings({ loaderData, actionData }: Route.Componen
           >
             <p>Try loading the page again in a moment.</p>
           </ErrorState>
+        ) : members.length === 0 ? (
+          <EmptyList
+            total={staff.data.total}
+            filtered={isNarrowed({ q, role: onlyRole })}
+            firstPage={hrefFor({ q, role: onlyRole })}
+            everything={hrefFor()}
+            noMatch="No member of staff matches"
+            showAll="Show everybody"
+            nothing="No account holds a staff role"
+          />
         ) : (
           <>
             <DataTable
-              caption={`Staff: ${total} ${total === 1 ? 'account' : 'accounts'}`}
-              columns={columnsFor(page)}
+              caption={`Staff: ${listCaption(
+                staff.data.total,
+                ['account', 'accounts'],
+                [onlyRole === null ? null : STAFF_ROLE_LABELS[onlyRole], matching(q)],
+              )}`}
+              columns={columnsFor(chosen)}
               rows={members}
               rowKey={(member) => member.id}
-              empty="No account holds a staff role."
             />
             <Pagination
               label="Staff"
-              page={page}
-              pageCount={Math.max(1, Math.ceil(total / PAGE_SIZE))}
-              hrefFor={(number) => hrefFor(number)}
+              page={staff.data.page}
+              pageCount={pageCountOf(staff.data)}
+              hrefFor={(page) => hrefFor({ ...chosen, page })}
             />
           </>
         )}

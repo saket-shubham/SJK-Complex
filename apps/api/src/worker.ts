@@ -5,6 +5,7 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import { StockSweeper } from './modules/inventory/index.js';
 import { OrderSweeper } from './modules/orders/index.js';
 import { OutboxRegistry, OutboxWorker } from './modules/outbox/index.js';
+import { QuoteSweeper } from './modules/quotes/index.js';
 import { reportStartupFailure } from './platform/bootstrap/startup.js';
 import { loadConfig } from './platform/config/app-config.js';
 import { loadEnvFile } from './platform/config/load-env.js';
@@ -25,6 +26,7 @@ async function main(): Promise<void> {
   app.get(OutboxWorker).start();
   app.get(StockSweeper).start();
   app.get(OrderSweeper).start();
+  app.get(QuoteSweeper).start();
   new Logger('Worker').log(
     {
       eventTypes: app.get(OutboxRegistry).types,

@@ -61,6 +61,8 @@ test.describe('home page', () => {
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Shop by need',
       'Product categories',
+      // Collections put together by staff (Phase 11)
+      'Shop by job',
       'From the demo catalogue',
       'Buying for a project or a workplace?',
       'Help and policies',
@@ -117,18 +119,18 @@ test.describe('home page', () => {
     await expect(section.getByRole('button')).toHaveCount(0);
   });
 
-  test('offers buyers of quantity a quotation, and says that it is not built yet', async ({
-    page,
-  }) => {
+  test('offers buyers of quantity a quotation, and says what it costs to ask', async ({ page }) => {
     await openPage(page, '/');
     const band = page.getByRole('region', { name: 'Buying for a project or a workplace?' });
 
-    await expect(band).toContainText('Quote requests are planned for a later phase');
+    await expect(band).toContainText('nothing is charged until you accept a quotation');
     await band.getByRole('link', { name: 'Request a bulk quote' }).click();
 
     await expect(page).toHaveURL(/\/bulk-quote$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a bulk quote');
-    await expect(page.getByRole('main')).toContainText('This page is not built yet');
+    // A visitor is told to sign in first; the form itself is tested in quotes.spec.ts.
+    await expect(page.getByRole('main')).toContainText('Sign in to ask for a quotation');
+    await expect(page.getByRole('main')).not.toContainText('This page is not built yet');
   });
 
   test('links to help, contact, delivery and returns information', async ({ page }) => {
@@ -241,7 +243,7 @@ test.describe('buyer type pages', () => {
     await openPage(page, '/solutions/business');
     const section = page.getByRole('region', { name: 'Buying in quantity' });
 
-    await expect(section).toContainText('planned for later phases');
+    await expect(section).toContainText('Ask for one quotation for a whole list');
     await expect(section.getByRole('link')).toHaveText([
       'Request a bulk quote',
       'Business purchasing',

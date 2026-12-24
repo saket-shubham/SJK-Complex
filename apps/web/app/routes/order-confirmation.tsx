@@ -1,6 +1,7 @@
 import { ORDER_STATUS_LABELS } from '@app/contracts';
 import { data } from 'react-router';
 import { SimulatorNote } from '~/components/checkout/order-progress';
+import { orderBusinessFacts } from '~/components/quotes/business-parts';
 import { ButtonLink } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { PageHeader } from '~/components/ui/page-header';
@@ -98,6 +99,7 @@ export default function OrderConfirmationPage({ loaderData }: Route.ComponentPro
               items={[
                 ['Order reference', <span className="font-mono">{placed.orderNumber}</span>],
                 ['Placed', formatDateTimeIST(placed.placedAt)],
+                ...orderBusinessFacts(placed),
                 [
                   'Amount received',
                   payment.paid === null ? null : (

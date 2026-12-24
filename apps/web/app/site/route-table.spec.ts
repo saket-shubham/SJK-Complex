@@ -124,12 +124,17 @@ describe('planned pages', () => {
     const titles = PLANNED_ROUTES.map(tabTitle);
     expect(new Set(titles).size).toBe(titles.length);
 
-    // The account and the back office each have a page called "Quotes".
-    const quotes = (area: string) =>
-      PLANNED_ROUTES.find((route) => route.area === area && route.title === 'Quotes');
-    const [customers, staff] = [quotes('account'), quotes('admin')];
-    expect(customers && tabTitle(customers)).toBe('Quotes');
-    expect(staff && tabTitle(staff)).toBe('Quotes | Back office');
+    // The store and the back office may each have a page of one name.
+    const page = {
+      id: 'example',
+      path: 'example',
+      title: 'Example',
+      phase: 9,
+      summary: 'A made-up entry.',
+      points: ['Nothing.'],
+    };
+    expect(tabTitle({ ...page, area: 'account' })).toBe('Example');
+    expect(tabTitle({ ...page, area: 'admin' })).toBe('Example | Back office');
   });
 
   it('name the roles that will be allowed into each staff page', () => {

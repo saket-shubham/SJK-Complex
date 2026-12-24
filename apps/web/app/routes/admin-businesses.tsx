@@ -1,5 +1,4 @@
 import {
-  adminBusinessListQuerySchema,
   adminBusinessPageSchema,
   BUSINESS_STATUS_LABELS,
   BUSINESS_STATUSES,
@@ -8,6 +7,9 @@ import {
 } from '@app/contracts';
 import { data, Link } from 'react-router';
 import { BusinessStatusPill } from '~/components/account/business-status';
+import { ListSearch } from '~/components/admin/lists';
+import { EmptyList } from '~/components/admin/orders';
+import { FilterLinks } from '~/components/admin/stock';
 import { TEXT_LINK } from '~/components/ui/button';
 import { ErrorState } from '~/components/ui/feedback';
 import { PageHeader } from '~/components/ui/page-header';
@@ -15,14 +17,23 @@ import { Pagination } from '~/components/ui/pagination';
 import { DataTable, type Column } from '~/components/ui/table';
 import { apiGet } from '~/lib/api.server';
 import { formatDateIST } from '~/lib/format';
+import { pageCountOf } from '~/lib/order-lists';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import {
+  isNarrowed,
+  listAddress,
+  listApiQuery,
+  listCaption,
+  matching,
+  readBusinessListState,
+  type BusinessListState,
+} from '~/lib/staff-lists';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-businesses';
 
 const TITLE = 'Businesses';
-const PAGE_SIZE = 25;
 
 export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
   return pageMeta(siteOf(matches), { title: `${TITLE} | Back office`, indexable: false });
@@ -32,20 +43,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   await requireStaff(server, request, 'staff_sales');
 
-  // A filter or page number that makes no sense is ignored, not an error: the list is shown
-  // from its start.
-  const asked = Object.fromEntries(new URL(request.url).searchParams);
-  const parsed = adminBusinessListQuerySchema.safeParse(asked);
-  const status = parsed.success ? parsed.data.status : undefined;
-  const page = parsed.success ? parsed.data.page : 1;
-
-  const query = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-  if (status !== undefined) query.set('status', status);
-  const businesses = await apiGet(server, `/admin/businesses?${query}`, adminBusinessPageSchema);
-  return data(
-    { businesses, status: status ?? null },
-    { status: businesses.status === 'ok' ? 200 : 503 },
+  // A filter, a search or a page number that makes no sense is ignored, not an error.
+  const chosen = readBusinessListState(new URL(request.url).searchParams);
+  const { page, ...choices } = chosen;
+  const businesses = await apiGet(
+    server,
+    `/admin/businesses?${listApiQuery(choices, page)}`,
+    adminBusinessPageSchema,
   );
+  return data({ businesses, chosen }, { status: businesses.status === 'ok' ? 200 : 503 });
 }
 
 const COLUMNS: readonly Column<AdminBusiness>[] = [
@@ -91,20 +97,13 @@ const COLUMNS: readonly Column<AdminBusiness>[] = [
   },
 ];
 
-function hrefFor(status: string | null, page: number): string {
-  const query = new URLSearchParams();
-  if (status !== null) query.set('status', status);
-  if (page > 1) query.set('page', String(page));
-  const text = query.toString();
-  return text === '' ? '/admin/businesses' : `/admin/businesses?${text}`;
+function hrefFor({ status, q, page }: Partial<BusinessListState> = {}): string {
+  return listAddress('/admin/businesses', { status, q }, page);
 }
 
 export default function AdminBusinesses({ loaderData }: Route.ComponentProps) {
-  const { businesses, status } = loaderData;
-  const filters = [
-    { value: null, label: 'All' },
-    ...BUSINESS_STATUSES.map((value) => ({ value, label: BUSINESS_STATUS_LABELS[value] })),
-  ];
+  const { businesses, chosen } = loaderData;
+  const { status, q } = chosen;
 
   return (
     <>
@@ -115,26 +114,28 @@ export default function AdminBusinesses({ loaderData }: Route.ComponentProps) {
         </p>
       </PageHeader>
 
-      <nav aria-label="Filter by status" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {filters.map((filter) => {
-            const current = filter.value === status;
-            return (
-              <li key={filter.label}>
-                <Link
-                  to={hrefFor(filter.value, 1)}
-                  aria-current={current ? 'page' : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-sm border px-3 font-semibold hover:bg-sunken ${
-                    current ? 'border-ink bg-sunken' : 'border-border-strong bg-surface'
-                  }`}
-                >
-                  {filter.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <div className="mt-6">
+        <FilterLinks
+          label="Filter by status"
+          items={[
+            { to: hrefFor({ q }), label: 'All', current: status === null },
+            ...BUSINESS_STATUSES.map((value) => ({
+              to: hrefFor({ status: value, q }),
+              label: BUSINESS_STATUS_LABELS[value],
+              current: status === value,
+            })),
+          ]}
+        />
+      </div>
+
+      <ListSearch
+        label="Find by name or GSTIN"
+        hint="Part of the legal or trading name, or a whole GSTIN."
+        q={q}
+        maxLength={160}
+        current={hrefFor(chosen)}
+        keep={{ status }}
+      />
 
       <div className="mt-6 space-y-6">
         {businesses.status !== 'ok' ? (
@@ -144,22 +145,35 @@ export default function AdminBusinesses({ loaderData }: Route.ComponentProps) {
           >
             <p>Try loading the page again in a moment.</p>
           </ErrorState>
+        ) : businesses.data.items.length === 0 ? (
+          <EmptyList
+            total={businesses.data.total}
+            filtered={isNarrowed({ status, q })}
+            firstPage={hrefFor({ status, q })}
+            everything={hrefFor()}
+            noMatch="No business matches"
+            showAll="Show every business"
+            nothing="No business has applied yet"
+          >
+            <p>An application appears here as soon as a customer sends one.</p>
+          </EmptyList>
         ) : (
           <>
             <DataTable
-              caption={`${businesses.data.total} ${businesses.data.total === 1 ? 'business' : 'businesses'}${
-                status === null ? '' : `: ${BUSINESS_STATUS_LABELS[status]}`
-              }`}
+              caption={listCaption(
+                businesses.data.total,
+                ['business', 'businesses'],
+                [status === null ? null : BUSINESS_STATUS_LABELS[status], matching(q)],
+              )}
               columns={COLUMNS}
               rows={businesses.data.items}
               rowKey={(business) => business.id}
-              empty="No business matches this filter."
             />
             <Pagination
               label="Businesses"
               page={businesses.data.page}
-              pageCount={Math.max(1, Math.ceil(businesses.data.total / businesses.data.pageSize))}
-              hrefFor={(page) => hrefFor(status, page)}
+              pageCount={pageCountOf(businesses.data)}
+              hrefFor={(page) => hrefFor({ ...chosen, page })}
             />
           </>
         )}

@@ -16,13 +16,17 @@ import {
   type StaffRole,
 } from '@app/contracts';
 import type { ServerContext } from '~/server-context';
+import type { ListBuyer } from '~/components/admin/lists';
 import type { ApiResult } from './api-result';
 import { apiGet } from './api.server';
+import { getCustomer } from './backoffice.server';
 import {
   orderListApiQuery,
-  stateListApiQuery,
+  returnListApiQuery,
+  shipmentListApiQuery,
   type OrderListState,
-  type StateListState,
+  type ReturnListState,
+  type ShipmentListState,
 } from './order-lists';
 
 /**
@@ -44,6 +48,19 @@ export function getAdminOrders(
   return apiGet(server, `/admin/orders?${orderListApiQuery(state)}`, adminOrderPageSchema);
 }
 
+/**
+ * Whose orders or returns a list is narrowed to, by name. A name that cannot be read does not
+ * take the list away: the page then says "one customer".
+ */
+export async function getListBuyer(
+  server: ServerContext,
+  id: string | null,
+): Promise<ListBuyer | null> {
+  if (id === null) return null;
+  const customer = await getCustomer(server, id);
+  return { id, fullName: customer.status === 'ok' ? customer.data.fullName : null };
+}
+
 /** One order as staff see it. Text that is not an id is "not found" without asking. */
 export function getAdminOrder(
   server: ServerContext,
@@ -57,17 +74,17 @@ export function getAdminOrder(
 /** A page of the shipments, the ones that began to be packed first at the top. */
 export function getAdminShipments(
   server: ServerContext,
-  state: StateListState<string>,
+  state: ShipmentListState,
 ): Promise<ApiResult<AdminShipmentPage>> {
-  return apiGet(server, `/admin/shipments?${stateListApiQuery(state)}`, adminShipmentPageSchema);
+  return apiGet(server, `/admin/shipments?${shipmentListApiQuery(state)}`, adminShipmentPageSchema);
 }
 
 /** A page of the returns, the oldest request first. */
 export function getAdminReturns(
   server: ServerContext,
-  state: StateListState<string>,
+  state: ReturnListState,
 ): Promise<ApiResult<AdminReturnPage>> {
-  return apiGet(server, `/admin/returns?${stateListApiQuery(state)}`, adminReturnPageSchema);
+  return apiGet(server, `/admin/returns?${returnListApiQuery(state)}`, adminReturnPageSchema);
 }
 
 /** One return as staff see it. Text that is not an id is "not found" without asking. */

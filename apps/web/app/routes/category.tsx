@@ -7,7 +7,9 @@ import {
   SortForm,
   type ListingContext,
 } from '~/components/catalogue/listing-controls';
+import { ComparisonUnderWay } from '~/components/catalogue/compare';
 import { ProductGrid } from '~/components/catalogue/product-card';
+import { PageStructuredData } from '~/components/catalogue/structured-data';
 import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, EmptyState, ErrorState } from '~/components/ui/feedback';
 import { Icon } from '~/components/ui/icon';
@@ -21,6 +23,7 @@ import {
   getCategoryFilters,
   getProductList,
 } from '~/lib/catalogue.server';
+import { carryComparison, COMPARE_PARAM, comparisonParam, readComparison } from '~/lib/compare';
 import {
   activeFilters,
   hasFilters,
@@ -62,7 +65,9 @@ export function meta({ loaderData, matches, params }: Route.MetaArgs): Route.Met
 export async function loader({ context, params, request }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   // The visitor's choices are in the address, and only what is valid is read from it.
-  const state = readListingState(new URL(request.url).searchParams, CATEGORY_SORTS);
+  const query = new URL(request.url).searchParams;
+  const state = readListingState(query, CATEGORY_SORTS);
+  const comparison = readComparison(query);
   const [category, products, filters, top, all] = await Promise.all([
     getCategory(server, params.category),
     getProductList(server, params.category, state),
@@ -81,7 +86,17 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
   const parent = everything.find((other) => other.slug === parentSlug) ?? null;
   const complete = category.status === 'ok' && products.status === 'ok' && filters.status === 'ok';
   return data(
-    { category, products, filters, state, plain: isPlain(state), others, subcategories, parent },
+    {
+      category,
+      products,
+      filters,
+      state,
+      plain: isPlain(state) && comparison.length === 0,
+      comparison,
+      others,
+      subcategories,
+      parent,
+    },
     { status: complete ? 200 : 503 },
   );
 }
@@ -93,7 +108,8 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
  * address, so a filtered list can be linked to and the back button undoes one choice.
  */
 export default function CategoryPage({ loaderData }: Route.ComponentProps) {
-  const { category, products, filters, state, others, subcategories, parent } = loaderData;
+  const { category, products, filters, state, plain, comparison, others, subcategories, parent } =
+    loaderData;
 
   if (category.status !== 'ok') {
     return (
@@ -118,7 +134,11 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
 
   const { slug, name, description, includes } = category.data;
   const anyDemo = products.status === 'ok' && products.data.items.some((product) => product.demo);
-  const listing: ListingContext = { path: `/c/${slug}`, fixed: {}, state };
+  const listing: ListingContext = {
+    path: `/c/${slug}`,
+    fixed: { [COMPARE_PARAM]: comparisonParam(comparison) },
+    state,
+  };
   const narrowed = hasFilters(state);
   const chosen = filters.status === 'ok' ? activeFilters(state, filters.data).length : 0;
   const trail = [
@@ -129,6 +149,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
+      <PageStructuredData indexable={plain} path={`/c/${slug}`} trail={trail} />
       <PageHeader trail={trail} title={name}>
         <p>{description}</p>
       </PageHeader>
@@ -160,7 +181,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
                     {subcategories.map((part) => (
                       <li key={part.slug}>
                         <Link
-                          to={`/c/${part.slug}`}
+                          to={carryComparison(`/c/${part.slug}`, comparison)}
                           className={`${TEXT_LINK} inline-flex min-h-11 items-center`}
                         >
                           {part.name}
@@ -190,6 +211,9 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
               The pictures are the category drawing, not photographs.
             </p>
           </SectionHeading>
+          <div className="mt-4 empty:hidden">
+            <ComparisonUnderWay comparison={comparison} />
+          </div>
           {products.status === 'ok' && (products.data.total > 0 || narrowed) ? (
             <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
               <p className="font-semibold" data-testid="listing-summary">
@@ -219,7 +243,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
                 title="No products match these filters"
                 actions={
                   <ButtonLink
-                    to={listingHref(listing.path, withoutFilters(state))}
+                    to={listingHref(listing.path, withoutFilters(state), listing.fixed)}
                     variant="secondary"
                   >
                     Clear filters
@@ -239,7 +263,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
                 icon="document"
                 actions={
                   <ButtonLink
-                    to={listingHref(listing.path, { ...state, page: 1 })}
+                    to={listingHref(listing.path, { ...state, page: 1 }, listing.fixed)}
                     variant="secondary"
                   >
                     Go to the first page
@@ -252,7 +276,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
                 </p>
               </EmptyState>
             ) : (
-              <ProductGrid products={products.data.items} heading="h3" />
+              <ProductGrid products={products.data.items} heading="h3" comparison={comparison} />
             )}
           </div>
           {products.status === 'ok' ? (
@@ -260,7 +284,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
               <Pagination
                 page={state.page}
                 pageCount={pageCountOf(products.data.total)}
-                hrefFor={(page) => listingHref(listing.path, { ...state, page })}
+                hrefFor={(page) => listingHref(listing.path, { ...state, page }, listing.fixed)}
                 label="Products"
               />
             </div>
@@ -277,7 +301,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
             {others.map((other) => (
               <li key={other.slug}>
                 <Link
-                  to={`/c/${other.slug}`}
+                  to={carryComparison(`/c/${other.slug}`, comparison)}
                   className={`${TEXT_LINK} inline-flex min-h-11 items-center`}
                 >
                   {other.name}

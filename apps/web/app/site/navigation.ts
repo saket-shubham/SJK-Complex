@@ -1,4 +1,11 @@
-import type { SegmentCode } from '@app/contracts';
+import {
+  CUSTOMER_READ_ROLES,
+  QUOTE_READ_ROLES,
+  REPORT_PAGE_ROLES,
+  staffRouteRoles,
+  type SegmentCode,
+  type StaffRole,
+} from '@app/contracts';
 import type { IconName } from '~/components/ui/icon';
 
 // Everything the header, the menu drawer and the footer link to, in one place. A test checks
@@ -89,6 +96,11 @@ export const AFTER_SIGN_IN = '/account';
 export const TWO_STEP_SETUP = '/account/profile#two-step';
 export const CART_LINK: NavLink = { to: '/cart', label: 'Cart' };
 export const ALL_CATEGORIES_LINK: NavLink = { to: '/categories', label: 'All categories' };
+/** Other ways into the catalogue than by category (Phase 11). */
+export const BROWSE_LINKS: readonly NavLink[] = [
+  { to: '/collections', label: 'Collections' },
+  { to: '/brands', label: 'Brands' },
+];
 
 export interface NavGroup {
   title: string;
@@ -99,7 +111,11 @@ export interface NavGroup {
 export const FOOTER_GROUPS: readonly NavGroup[] = [
   {
     title: 'Shop',
-    links: [ALL_CATEGORIES_LINK, ...SEGMENTS.map(({ to, navLabel }) => ({ to, label: navLabel }))],
+    links: [
+      ALL_CATEGORIES_LINK,
+      ...BROWSE_LINKS,
+      ...SEGMENTS.map(({ to, navLabel }) => ({ to, label: navLabel })),
+    ],
   },
   { title: 'Business buyers', links: BUSINESS_LINKS },
   {
@@ -129,42 +145,109 @@ export const ACCOUNT_NAV: readonly NavLink[] = [
   { to: '/account/purchase-lists', label: 'Purchase lists' },
 ];
 
-/** The staff area's menu, grouped the way the work is divided between roles. */
-export const ADMIN_NAV: readonly NavGroup[] = [
+/** A link of the staff menu. */
+export interface StaffNavLink extends NavLink {
+  /** The roles the link is offered to. Left out: every member of staff. */
+  roles?: readonly StaffRole[];
+}
+
+export interface StaffNavGroup {
+  title: string;
+  links: readonly StaffNavLink[];
+}
+
+/**
+ * The staff area's menu, grouped by what the work is about. The dashboard is first: it is
+ * where a member of staff arrives. Every other link names the roles that may read its list,
+ * so nobody is offered a page that would refuse them.
+ */
+export const ADMIN_NAV: readonly StaffNavGroup[] = [
   { title: 'Overview', links: [{ to: '/admin', label: 'Dashboard' }] },
+  {
+    title: 'Orders',
+    links: [
+      { to: '/admin/orders', label: 'Orders', roles: staffRouteRoles('GET /admin/orders') },
+      {
+        to: '/admin/shipments',
+        label: 'Shipments',
+        roles: staffRouteRoles('GET /admin/shipments'),
+      },
+      { to: '/admin/returns', label: 'Returns', roles: staffRouteRoles('GET /admin/returns') },
+      { to: '/admin/quotes', label: 'Quotes', roles: QUOTE_READ_ROLES },
+    ],
+  },
   {
     title: 'Catalogue',
     links: [
-      { to: '/admin/catalogue', label: 'Products' },
-      { to: '/admin/categories', label: 'Categories' },
-      { to: '/admin/brands', label: 'Brands' },
+      {
+        to: '/admin/catalogue',
+        label: 'Products',
+        roles: staffRouteRoles('GET /admin/catalogue/products'),
+      },
+      {
+        to: '/admin/categories',
+        label: 'Categories',
+        roles: staffRouteRoles('GET /admin/categories'),
+      },
+      { to: '/admin/brands', label: 'Brands', roles: staffRouteRoles('GET /admin/brands') },
+      {
+        to: '/admin/collections',
+        label: 'Collections',
+        roles: staffRouteRoles('GET /admin/collections'),
+      },
     ],
   },
   {
-    title: 'Stock and supply',
+    title: 'Stock and delivery',
     links: [
-      { to: '/admin/inventory', label: 'Inventory' },
-      { to: '/admin/suppliers', label: 'Suppliers' },
-      { to: '/admin/delivery', label: 'Delivery areas' },
+      {
+        to: '/admin/inventory',
+        label: 'Inventory',
+        roles: staffRouteRoles('GET /admin/inventory'),
+      },
+      {
+        to: '/admin/suppliers',
+        label: 'Suppliers',
+        roles: staffRouteRoles('GET /admin/suppliers'),
+      },
+      {
+        to: '/admin/delivery',
+        label: 'Delivery areas',
+        roles: staffRouteRoles('GET /admin/delivery/pincodes'),
+      },
     ],
   },
   {
-    title: 'Sales',
+    title: 'People',
     links: [
-      { to: '/admin/orders', label: 'Orders' },
-      { to: '/admin/shipments', label: 'Shipments' },
-      { to: '/admin/returns', label: 'Returns' },
-      { to: '/admin/quotes', label: 'Quotes' },
-      { to: '/admin/businesses', label: 'Businesses' },
-      { to: '/admin/customers', label: 'Customers' },
+      { to: '/admin/customers', label: 'Customers', roles: CUSTOMER_READ_ROLES },
+      {
+        to: '/admin/businesses',
+        label: 'Businesses',
+        roles: staffRouteRoles('GET /admin/businesses'),
+      },
+      // The page of staff accounts and their roles.
+      { to: '/admin/settings', label: 'Settings', roles: staffRouteRoles('GET /admin/users') },
     ],
   },
   {
-    title: 'Control',
+    title: 'Records',
     links: [
-      { to: '/admin/reports', label: 'Reports' },
-      { to: '/admin/audit', label: 'Audit log' },
-      { to: '/admin/settings', label: 'Settings' },
+      { to: '/admin/reports', label: 'Reports', roles: REPORT_PAGE_ROLES },
+      { to: '/admin/audit', label: 'Audit log', roles: staffRouteRoles('GET /admin/audit') },
     ],
   },
 ];
+
+/**
+ * The menu for somebody who holds these roles. Leaving a link out is a courtesy and never
+ * the protection: each page checks the role it needs, and the API checks again.
+ */
+export function staffNavFor(roles: readonly StaffRole[]): readonly StaffNavGroup[] {
+  return ADMIN_NAV.map((group) => ({
+    ...group,
+    links: group.links.filter(
+      (link) => link.roles === undefined || link.roles.some((role) => roles.includes(role)),
+    ),
+  })).filter((group) => group.links.length > 0);
+}

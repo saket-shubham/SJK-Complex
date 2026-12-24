@@ -12,7 +12,7 @@ import {
   type StaffRole,
 } from '@app/contracts';
 import type { ServerContext } from '~/server-context';
-import { AFTER_SIGN_IN, TWO_STEP_SETUP } from '~/site/navigation';
+import { ADMIN_ROOT, AFTER_SIGN_IN, TWO_STEP_SETUP } from '~/site/navigation';
 import { forbidden, goTo, unavailable } from './answers';
 import type { ApiResult } from './api-result';
 import { apiGet } from './api.server';
@@ -42,7 +42,7 @@ export async function getViewer(server: ServerContext): Promise<Viewer | null> {
   const session = await getSession(server);
   if (session.status !== 'ok' || session.data.user === null) return null;
   const { user, csrfToken } = session.data;
-  return { name: user.fullName, isStaff: user.isStaff, csrfToken };
+  return { name: user.fullName, isStaff: user.isStaff, roles: user.roles, csrfToken };
 }
 
 /**
@@ -173,6 +173,20 @@ export async function requireSession(server: ServerContext): Promise<SessionResp
 /** Where the visitor was on their way to when they were asked to sign in. */
 export function nextOf(request: Request): string {
   return safeNext(new URL(request.url).searchParams.get('next'));
+}
+
+/**
+ * Where to send somebody who has just finished signing in: the page they were on their way
+ * to, or else the start page of their work. That is the dashboard for a member of staff and
+ * the account for everybody else, including staff who have yet to switch on two-step
+ * sign-in: the account says what they have to do first.
+ */
+export function landingFor(request: Request, user: Account | null): string {
+  const asked = safeNext(new URL(request.url).searchParams.get('next'), '');
+  if (asked !== '') return asked;
+  return user?.isStaff === true && !user.mfaEnrolmentRequired
+    ? (ADMIN_ROOT.to ?? AFTER_SIGN_IN)
+    : AFTER_SIGN_IN;
 }
 
 /** `page` with the destination carried along, for the next step of signing in. */

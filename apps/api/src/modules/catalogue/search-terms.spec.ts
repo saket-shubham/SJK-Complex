@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { LAUNCH_SYNONYMS } from './launch-synonyms.js';
 import {
+  compactCode,
   correctableWords,
   correctedText,
   matchesPlan,
   planSearch,
   searchWords,
   singularOf,
+  toPhraseQuery,
   toSynonymGroup,
   toTsQuery,
+  toUnitQueries,
   type SynonymGroup,
 } from './search-terms.js';
 
@@ -176,6 +179,47 @@ describe('toTsQuery', () => {
     }
     const first = LAUNCH_SYNONYMS.map((terms) => terms[0]);
     expect(new Set(first).size).toBe(first.length);
+  });
+});
+
+describe('what the ranking reads from a plan', () => {
+  it('reads a product code without its punctuation, however it was typed', () => {
+    for (const typed of ['DEMO-FF-5001', 'demo ff 5001', 'demoff5001', ' demo_ff/5001 ']) {
+      expect(compactCode(planSearch(typed, [])), typed).toBe('DEMOFF5001');
+    }
+    expect(compactCode(planSearch('türgriff', []))).toBe('');
+    expect(compactCode(planSearch('---', []))).toBe('');
+  });
+
+  it('gives one query for each thing asked for, which together are the whole query', () => {
+    const plan = planSearch('SS hinges for doors 45', SYNONYMS);
+    expect(toUnitQueries(plan)).toEqual([
+      '(ss:* | (stainless <-> steel:*))',
+      '(hinges:* | hinge:*)',
+      '(doors:* | door:*)',
+      '45',
+    ]);
+    expect(toUnitQueries(plan).join(' & ')).toBe(toTsQuery(plan));
+    expect(toUnitQueries(planSearch('!!', SYNONYMS))).toEqual([]);
+  });
+
+  it('reads the words as a phrase: in order, small words kept, the last one open', () => {
+    const phrase = (text: string): string | undefined => toPhraseQuery(planSearch(text, SYNONYMS));
+    expect(phrase('Brass hinge')).toBe('brass <-> hinge:*');
+    expect(phrase('hinge for doors')).toBe('hinge <-> for <-> (doors:* | door:*)');
+    expect(phrase('hinges 45')).toBe('(hinges | hinge) <-> 45');
+    expect(phrase('castor')).toBe('castor:*');
+    expect(phrase('!!')).toBeUndefined();
+  });
+
+  it('is made of letters, digits and its own operators only, whatever was typed', () => {
+    for (const typed of ["a' | b:* & !c", 'x <-> y', '(boxes) & :*', '\\ " ; --']) {
+      const plan = planSearch(typed, SYNONYMS);
+      for (const made of [toPhraseQuery(plan) ?? '', ...toUnitQueries(plan)]) {
+        expect(made, typed).toMatch(/^[\p{L}\p{N}:*|()<> &-]*$/u);
+        expect(made.replaceAll(/<->|:\*/g, ''), typed).not.toMatch(/[<>:*-]/);
+      }
+    }
   });
 });
 

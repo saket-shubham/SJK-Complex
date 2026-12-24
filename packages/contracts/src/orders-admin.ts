@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { businessRefSchema } from './business.js';
 import { moneySchema } from './catalogue.js';
 import {
   orderActorSchema,
   orderAddressSchema,
   orderLineSchema,
+  orderQuoteRefSchema,
   orderStatusSchema,
   taxSummarySchema,
 } from './checkout.js';
@@ -20,6 +22,12 @@ import {
   paymentStatusSchema,
   refundSchema,
 } from './payments.js';
+import {
+  adminTrackingEventSchema,
+  dispatchInfoSchema,
+  recordableTrackingKindSchema,
+  shipmentExceptionReasonSchema,
+} from './tracking.js';
 
 // Orders, shipments, returns and refunds as staff see them.
 //
@@ -49,6 +57,13 @@ export const adminOrderListQuerySchema = z.object({
   status: orderStatusSchema.optional(),
   /** `1`: only orders with a payment that waits for staff. */
   attention: z.literal('1').optional(),
+  /**
+   * `failed`: only orders with a refund the provider refused that nothing has made good
+   * (no later refund of the same payment, or for the same return, that was not refused).
+   */
+  refund: z.literal('failed').optional(),
+  /** Only the orders one account placed. The customer page links here. */
+  buyerId: z.uuid().optional(),
   /** Part of an order reference. */
   q: z.string().trim().min(1).max(40).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -132,6 +147,19 @@ export const adminOrderHistoryEntrySchema = z.object({
 });
 export type AdminOrderHistoryEntry = z.infer<typeof adminOrderHistoryEntrySchema>;
 
+/**
+ * The shipment of an order as staff see it: what the buyer sees, with who reported each
+ * event, the notes staff wrote and why the shipment waits for a decision.
+ */
+export const adminOrderShipmentSchema = shipmentSchema.extend({
+  /** The carrier adapter that booked it: `manual` or `simulator`. */
+  provider: z.string(),
+  events: z.array(adminTrackingEventSchema),
+  /** The problem the carrier reported last. Set exactly while the state is `exception`. */
+  problem: shipmentExceptionReasonSchema.nullable(),
+});
+export type AdminOrderShipment = z.infer<typeof adminOrderShipmentSchema>;
+
 /** `GET /admin/orders/:id` and the answer of every staff action on an order. */
 export const adminOrderSchema = z.object({
   id: z.uuid(),
@@ -155,19 +183,39 @@ export const adminOrderSchema = z.object({
   }),
   payments: z.array(adminPaymentAttemptSchema),
   refunds: z.array(adminRefundSchema),
-  shipment: shipmentSchema.nullable(),
+  shipment: adminOrderShipmentSchema.nullable(),
+  /** The carrier adapter that books a consignment when this order is handed over. */
+  dispatch: dispatchInfoSchema,
   history: z.array(adminOrderHistoryEntrySchema).min(1),
   returns: z.array(
     z.object({ id: z.uuid(), state: returnStateSchema, createdAt: z.iso.datetime() }),
   ),
   summaryNumber: z.string().nullable(),
+  /** The buyer's own purchase-order reference, for an order made from a quotation (Phase 9). */
+  poReference: z.string().nullable(),
+  /** The quotation the order was made from. `null` for an order placed from the cart. */
+  quote: orderQuoteRefSchema.nullable(),
+  /** The verified business the order was placed for. `null` for a private order. */
+  business: businessRefSchema.nullable(),
   /** What may be done to the order as it stands. The server decides again when it is asked. */
   actions: z.object({
     startPacking: z.boolean(),
     ship: z.boolean(),
     deliver: z.boolean(),
     cancel: z.boolean(),
+    /**
+     * The tracking events that may be recorded now (`POST /admin/orders/:id/tracking`), in
+     * the order a consignment goes through them. Empty unless the order is on its way.
+     */
+    tracking: z.array(recordableTrackingKindSchema),
+    /**
+     * The shipment waits for a decision (`POST /admin/orders/:id/tracking/resolve`): send it
+     * again, or cancel the order and refund it.
+     */
+    resolveShipment: z.boolean(),
   }),
+  /** How many support notes there are about the order. They are read from their own route. */
+  noteCount: z.int().nonnegative(),
   demo: z.boolean(),
 });
 export type AdminOrder = z.infer<typeof adminOrderSchema>;
@@ -185,9 +233,11 @@ export type RefundPaymentRequest = z.infer<typeof refundPaymentRequestSchema>;
 
 // --- Shipments ----------------------------------------------------------------------------
 
-/** Query of `GET /admin/shipments`. */
+/** Query of `GET /admin/shipments`. `state=exception` lists the ones that wait for a decision. */
 export const adminShipmentListQuerySchema = z.object({
   state: shipmentStateSchema.optional(),
+  /** Part of an order reference or of the carrier's reference. */
+  q: z.string().trim().min(1).max(80).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
@@ -200,6 +250,9 @@ export const adminShipmentSchema = shipmentSchema.extend({
   city: z.string(),
   pinCode: z.string(),
   deliveryMethod: z.string(),
+  /** The problem the carrier reported last. Set exactly while the state is `exception`. */
+  problem: shipmentExceptionReasonSchema.nullable(),
+  /** True when the order holds a sample product. (`simulated` is about the consignment.) */
   demo: z.boolean(),
 });
 export type AdminShipment = z.infer<typeof adminShipmentSchema>;
@@ -218,6 +271,10 @@ export type AdminShipmentPage = z.infer<typeof adminShipmentPageSchema>;
 /** Query of `GET /admin/returns`. */
 export const adminReturnListQuerySchema = z.object({
   state: returnStateSchema.optional(),
+  /** Only the returns one account asked for. The customer page links here. */
+  buyerId: z.uuid().optional(),
+  /** Part of the reference of the order the return belongs to. */
+  q: z.string().trim().min(1).max(40).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

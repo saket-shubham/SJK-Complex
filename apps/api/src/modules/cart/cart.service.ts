@@ -4,16 +4,19 @@ import {
   quantityProblem,
   quantityRuleText,
   type BasketDelivery,
+  type BuyingAs,
   type Cart,
   type CartItemAdd,
   type CartItemUpdate,
   type CartMergeResponse,
   type OpenOrder,
+  type PricingAudience,
 } from '@app/contracts';
 import { AppConfig } from '../../platform/config/app-config.js';
 import { PrismaService, Prisma } from '../../platform/database/index.js';
 import { AppException } from '../../platform/errors/app-exception.js';
 import { randomToken, sha256Hex } from '../../platform/security/tokens.js';
+import { BusinessService } from '../business/index.js';
 import { ON_SALE_VARIANT, PUBLIC_PRODUCT, SELLING_OFFER } from '../catalogue/index.js';
 import { DeliveryService } from '../delivery/index.js';
 import { STOCK_FOR_AVAILABILITY, holdableOf } from '../inventory/index.js';
@@ -54,6 +57,8 @@ export interface AccountCart {
   choices: CartChoices;
   lines: PricedLine[];
   openOrder: OpenOrder | null;
+  /** For whom the lines were priced: a verified business of the buyer's, or nobody else. */
+  buyingAs: BuyingAs;
 }
 
 export interface CartChange {
@@ -62,16 +67,19 @@ export interface CartChange {
   guestToken?: string;
 }
 
-/** Prices anyone may have. Prices for verified businesses are sent to nobody until Phase 9. */
-const PUBLIC_TIERS = {
-  where: { audience: 'all' },
+/**
+ * Every quantity price of an offer, lowest quantity first: those anyone may have and those
+ * kept for verified businesses. Which of them apply is decided for each buyer by `bandsOf`;
+ * a price for businesses never reaches anybody else.
+ */
+const EVERY_TIER = {
   orderBy: { minQty: 'asc' },
 } satisfies Prisma.Offer$tiersArgs;
 
 const WITH_OFFER = {
   offer: {
     include: {
-      tiers: PUBLIC_TIERS,
+      tiers: EVERY_TIER,
       inventory: STOCK_FOR_AVAILABILITY,
       variant: { include: { product: { select: { slug: true, title: true, isDemo: true } } } },
     },
@@ -103,10 +111,38 @@ const NO_CHOICES: CartChoices = {
   deliveryMethodCode: null,
 };
 
+/**
+ * The quantity prices that apply to a buyer: everybody's, and for a business buyer those
+ * kept for verified businesses as well. For anybody else the second list is empty.
+ */
+function bandsOf(
+  tiers: readonly {
+    audience: PricingAudience;
+    minQty: number;
+    maxQty: number | null;
+    tierPriceMinor: bigint;
+  }[],
+  audience: PricingAudience,
+): Pick<LineSource, 'bands' | 'businessBands'> {
+  const bandsFor = (wanted: PricingAudience) =>
+    tiers
+      .filter((tier) => tier.audience === wanted)
+      .map((tier) => ({
+        minQuantity: tier.minQty,
+        maxQuantity: tier.maxQty,
+        priceMinor: Number(tier.tierPriceMinor),
+      }));
+  return {
+    bands: bandsFor('all'),
+    businessBands: audience === 'business' ? bandsFor('business') : [],
+  };
+}
+
 function sourceOf(
   item: { id: string; quantity: number; seenPriceMinor: bigint },
   offer: OfferRow,
   sold: boolean,
+  audience: PricingAudience,
 ): LineSource {
   const { variant } = offer;
   return {
@@ -119,11 +155,7 @@ function sourceOf(
     basePriceMinor: Number(offer.unitPriceMinor),
     minQuantity: offer.minQty,
     quantityStep: offer.qtyStep,
-    bands: offer.tiers.map((tier) => ({
-      minQuantity: tier.minQty,
-      maxQuantity: tier.maxQty,
-      priceMinor: Number(tier.tierPriceMinor),
-    })),
+    ...bandsOf(offer.tiers, audience),
     stock: offer.inventory,
     sku: variant.canonicalSku,
     variantName: variant.name,
@@ -145,6 +177,10 @@ function sourceOf(
  * at the moment of the answer, from the offer as it is now and the prices anyone may have;
  * nothing a caller sends sets a price, and nothing stored in a cart is charged.
  *
+ * - For whom a cart is priced is asked of the business module on every read: an active
+ *   member of an approved business also has the prices kept for verified businesses, and
+ *   pays the lowest that applies. Anybody else is priced as before. When that answer
+ *   changes, the price of a line changes, and the buyer is told so like any other change.
  * - A line is only ever reached through the caller's own cart: another cart's line is "not
  *   found", the same as one that does not exist.
  * - A quantity is checked when it is set (the size's minimum and step, and whether the store
@@ -161,6 +197,7 @@ export class CartService {
     private readonly prisma: PrismaService,
     private readonly config: AppConfig,
     private readonly delivery: DeliveryService,
+    private readonly business: BusinessService,
   ) {}
 
   // --- Reading -------------------------------------------------------------------------
@@ -179,7 +216,9 @@ export class CartService {
   async deliveryEstimate(caller: CartCaller, pincode: string): Promise<BasketDelivery> {
     const cartId = await this.cartIdOf(this.prisma, caller);
     const openOrder = await this.openOrderOf(this.prisma, caller.userId);
-    const lines = cartId === null ? [] : await this.priced(this.prisma, cartId, openOrder === null);
+    const { audience } = await this.business.buyerStanding(caller.userId, this.prisma);
+    const lines =
+      cartId === null ? [] : await this.priced(this.prisma, cartId, openOrder === null, audience);
     return this.delivery.quoteBasket(pincode, basketOf(lines));
   }
 
@@ -204,6 +243,7 @@ export class CartService {
     });
     if (cart !== null && options.lock === true) await this.lock(reader, cart.id);
     const openOrder = await this.openOrderOf(reader, userId);
+    const buyingAs = await this.business.buyerStanding(userId, reader);
     return {
       cartId: cart?.id ?? null,
       choices:
@@ -214,8 +254,12 @@ export class CartService {
               billToAddressId: cart.billToAddressId,
               deliveryMethodCode: cart.deliveryMethodCode,
             },
-      lines: cart === null ? [] : await this.priced(reader, cart.id, openOrder === null),
+      lines:
+        cart === null
+          ? []
+          : await this.priced(reader, cart.id, openOrder === null, buyingAs.audience),
       openOrder,
+      buyingAs,
     };
   }
 
@@ -246,7 +290,7 @@ export class CartService {
     const guestToken = await this.prisma.$transaction(async (transaction) => {
       const variant = await transaction.variant.findFirst({
         where: { AND: [ON_SALE_VARIANT, { canonicalSku: body.sku }], product: PUBLIC_PRODUCT },
-        select: { offers: { ...SELLING_OFFER, include: { tiers: PUBLIC_TIERS } } },
+        select: { offers: { ...SELLING_OFFER, include: { tiers: EVERY_TIER } } },
       });
       const offer = variant?.offers[0];
       if (offer === undefined) {
@@ -274,16 +318,10 @@ export class CartService {
 
       const quantity = (existing?.quantity ?? 0) + body.quantity;
       await this.checkQuantity(transaction, offer, quantity, existing !== null);
+      const { audience } = await this.business.buyerStanding(caller.userId, transaction);
       const seenPriceMinor = BigInt(
         unitPriceOf(
-          {
-            basePriceMinor: Number(offer.unitPriceMinor),
-            bands: offer.tiers.map((tier) => ({
-              minQuantity: tier.minQty,
-              maxQuantity: tier.maxQty,
-              priceMinor: Number(tier.tierPriceMinor),
-            })),
-          },
+          { basePriceMinor: Number(offer.unitPriceMinor), ...bandsOf(offer.tiers, audience) },
           quantity,
         ),
       );
@@ -324,7 +362,8 @@ export class CartService {
         });
       }
       await this.checkQuantity(transaction, item.offer, body.quantity, false);
-      const source = sourceOf(item, item.offer, true);
+      const { audience } = await this.business.buyerStanding(caller.userId, transaction);
+      const source = sourceOf(item, item.offer, true, audience);
       await transaction.cartItem.update({
         where: { id: item.id },
         data: {
@@ -352,7 +391,11 @@ export class CartService {
       const cartId = await this.cartIdOf(transaction, caller);
       if (cartId === null) return;
       await this.lock(transaction, cartId);
-      await this.markPricesSeen(transaction, await this.priced(transaction, cartId, false));
+      const { audience } = await this.business.buyerStanding(caller.userId, transaction);
+      await this.markPricesSeen(
+        transaction,
+        await this.priced(transaction, cartId, false, audience),
+      );
     });
     return this.read(caller);
   }
@@ -454,13 +497,24 @@ export class CartService {
     const cartId = await this.cartIdOf(reader, caller);
     const openOrder = await this.openOrderOf(reader, caller.userId);
     const guestCartWaiting = await this.guestCartWaiting(reader, caller);
-    if (cartId === null && openOrder === null && !guestCartWaiting) return EMPTY_CART;
-    const lines = cartId === null ? [] : await this.priced(reader, cartId, openOrder === null);
-    return toCart(lines, { guestCartWaiting, openOrder });
+    const buyingAs = await this.business.buyerStanding(caller.userId, reader);
+    if (cartId === null && openOrder === null && !guestCartWaiting) {
+      return buyingAs.business === null ? EMPTY_CART : { ...EMPTY_CART, buyingAs };
+    }
+    const lines =
+      cartId === null
+        ? []
+        : await this.priced(reader, cartId, openOrder === null, buyingAs.audience);
+    return toCart(lines, { guestCartWaiting, openOrder, buyingAs });
   }
 
   /** The lines of a cart, oldest first, each with its price now and what stands in its way. */
-  private async priced(reader: Reader, cartId: string, checkStock: boolean): Promise<PricedLine[]> {
+  private async priced(
+    reader: Reader,
+    cartId: string,
+    checkStock: boolean,
+    audience: PricingAudience,
+  ): Promise<PricedLine[]> {
     const items = await reader.cartItem.findMany({
       where: { cartId },
       orderBy: LINE_ORDER,
@@ -472,7 +526,7 @@ export class CartService {
       items.map((item) => item.offer),
     );
     return items.map((item) =>
-      priceLine(sourceOf(item, item.offer, sold.has(item.offerId)), { checkStock }),
+      priceLine(sourceOf(item, item.offer, sold.has(item.offerId), audience), { checkStock }),
     );
   }
 
@@ -629,11 +683,21 @@ export class CartService {
     await reader.$queryRaw(Prisma.sql`SELECT 1 FROM carts WHERE id = ${cartId}::uuid FOR UPDATE`);
   }
 
-  /** The buyer's order that is waiting for payment and whose time is not up, if any. */
+  /**
+   * The buyer's order from their cart that is waiting for payment and whose time is not
+   * up, if any. An order made by accepting a quotation is not one of these (Phase 9): it
+   * holds none of the cart's lines, and it does not keep the buyer from ordering from the
+   * cart, nor the cart from being read with its stock.
+   */
   private async openOrderOf(reader: Reader, userId: string | undefined): Promise<OpenOrder | null> {
     if (userId === undefined) return null;
     const order = await reader.order.findFirst({
-      where: { buyerId: userId, status: 'pending_payment', expiresAt: { gt: new Date() } },
+      where: {
+        buyerId: userId,
+        status: 'pending_payment',
+        expiresAt: { gt: new Date() },
+        quoteId: null,
+      },
       orderBy: { placedAt: 'desc' },
       select: { id: true, orderNumber: true, expiresAt: true },
     });

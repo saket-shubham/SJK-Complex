@@ -1,4 +1,5 @@
 import { data, Link } from 'react-router';
+import { CollectionsSection } from '~/components/catalogue/browse-cards';
 import { CategoryGrid } from '~/components/catalogue/category-card';
 import { HingeDrawing } from '~/components/catalogue/hinge-drawing';
 import { ProductGrid } from '~/components/catalogue/product-card';
@@ -6,7 +7,9 @@ import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { LinkCard } from '~/components/ui/card';
 import { ErrorState } from '~/components/ui/feedback';
 import { SectionHeading } from '~/components/ui/page-header';
+import { dataOr } from '~/lib/api-result';
 import { getCategories, getProducts } from '~/lib/catalogue.server';
+import { getCollections } from '~/lib/collections.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
 import { SEGMENTS } from '~/site/navigation';
@@ -19,20 +22,25 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
-  const [categories, featured] = await Promise.all([
+  const [categories, featured, collections] = await Promise.all([
     getCategories(server),
     getProducts(server, { featured: true }),
+    getCollections(server),
   ]);
   // The page still has its frame and its fixed parts without the catalogue, but it is not
   // the page it should be: say so in the status, so monitoring and crawlers know.
-  const complete = categories.status === 'ok' && featured.status === 'ok';
-  return data({ categories, featured }, { status: complete ? 200 : 503 });
+  const complete =
+    categories.status === 'ok' && featured.status === 'ok' && collections.status === 'ok';
+  return data(
+    { categories, featured, collections: dataOr(collections, []) },
+    { status: complete ? 200 : 503 },
+  );
 }
 
 const SECTION = 'page-width mt-12 md:mt-16';
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { categories, featured } = loaderData;
+  const { categories, featured, collections } = loaderData;
   const delivery = POLICIES.find((policy) => policy.slug === 'delivery');
   const returns = POLICIES.find((policy) => policy.slug === 'returns');
 
@@ -105,6 +113,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
+      <CollectionsSection collections={collections} />
+
       <section aria-labelledby="demo-products" className={SECTION}>
         <SectionHeading id="demo-products" title="From the demo catalogue">
           <p>
@@ -136,7 +146,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </h2>
             <p className="mt-3 text-lg text-white/85">
               Send one list of what you need and get one quotation to review, instead of buying item
-              by item. Quote requests are planned for a later phase of this build.
+              by item. You sign in to send the list, and nothing is charged until you accept a
+              quotation and pay for the order.
             </p>
           </div>
           <ButtonLink

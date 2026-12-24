@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AddressesModule } from './modules/addresses/index.js';
 import { AuditModule } from './modules/audit/index.js';
+import { BackofficeModule } from './modules/backoffice/index.js';
 import { BusinessModule } from './modules/business/index.js';
 import { CartModule } from './modules/cart/index.js';
 import { CatalogueModule } from './modules/catalogue/index.js';
@@ -14,6 +15,8 @@ import { MailModule } from './modules/mail/index.js';
 import { OrdersModule } from './modules/orders/index.js';
 import { OutboxModule } from './modules/outbox/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
+import { QuotesModule } from './modules/quotes/index.js';
+import { SavedModule } from './modules/saved/index.js';
 import { SuppliersModule } from './modules/suppliers/index.js';
 import { AppConfig } from './platform/config/app-config.js';
 import { ConfigModule } from './platform/config/config.module.js';
@@ -80,6 +83,9 @@ export class AppModule {
         CartModule,
         PaymentsModule,
         OrdersModule,
+        BackofficeModule,
+        QuotesModule,
+        SavedModule,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ProblemFilter },

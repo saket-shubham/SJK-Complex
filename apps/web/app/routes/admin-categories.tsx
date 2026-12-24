@@ -2,11 +2,14 @@ import {
   adminCategoryListSchema,
   adminCategorySchema,
   CATEGORY_STATUS_LABELS,
+  CATEGORY_STATUSES,
   type AdminCategory,
 } from '@app/contracts';
 import { data, Link } from 'react-router';
 import { CATEGORY_LABELS, CategoryWordingFields } from '~/components/admin/category-fields';
 import { OnOffPill } from '~/components/admin/catalogue';
+import { ListSearch } from '~/components/admin/lists';
+import { EmptyList } from '~/components/admin/orders';
 import { StatusPill } from '~/components/status-pill';
 import { TEXT_LINK } from '~/components/ui/button';
 import { ErrorState } from '~/components/ui/feedback';
@@ -22,11 +25,24 @@ import { failureFor } from '~/lib/form-state';
 import { checkForm, failure, readForm, refused, rejected } from '~/lib/forms.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import {
+  isNarrowed,
+  listAddress,
+  listCaption,
+  matching,
+  readCategoryListState,
+  type CategoryListState,
+} from '~/lib/staff-lists';
 import { serverContext } from '~/server-context';
 import { ADMIN_ROOT } from '~/site/navigation';
 import type { Route } from './+types/admin-categories';
 
 const TITLE = 'Categories';
+
+/** The address of the list with these choices. The list is a tree of a bounded size: no pages. */
+function hrefFor(choices: Partial<CategoryListState> = {}): string {
+  return listAddress('/admin/categories', choices);
+}
 
 export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
   return pageMeta(siteOf(matches), { title: `${TITLE} | Back office`, indexable: false });
@@ -35,10 +51,24 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
 export async function loader({ request, context }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   const { user, csrfToken } = await requireStaff(server, request, 'staff_catalogue');
-  const categories = await apiGet(server, '/admin/categories', adminCategoryListSchema);
+  // A status or a search that makes no sense is ignored, not an error.
+  const chosen = readCategoryListState(new URL(request.url).searchParams);
+  // The form that adds a category offers every top category as its parent, whatever the list
+  // is narrowed to. Without a filter the two are one question, asked once.
+  const [categories, all] = await Promise.all([
+    apiGet(server, listAddress('/admin/categories', chosen), adminCategoryListSchema),
+    apiGet(server, '/admin/categories', adminCategoryListSchema),
+  ]);
   return data(
-    { csrfToken, categories, isAdmin: user.roles.includes('admin') },
-    { status: categories.status === 'ok' ? 200 : 503 },
+    {
+      csrfToken,
+      categories,
+      parents:
+        all.status === 'ok' ? all.data.items.filter((category) => category.parent === null) : null,
+      chosen,
+      isAdmin: user.roles.includes('admin'),
+    },
+    { status: categories.status === 'ok' && all.status === 'ok' ? 200 : 503 },
   );
 }
 
@@ -164,7 +194,8 @@ function AddCategory({
 }
 
 export default function AdminCategories({ loaderData, actionData }: Route.ComponentProps) {
-  const { csrfToken, categories, isAdmin } = loaderData;
+  const { csrfToken, categories, parents, chosen, isAdmin } = loaderData;
+  const { q, status } = chosen;
 
   return (
     <>
@@ -174,6 +205,19 @@ export default function AdminCategories({ loaderData, actionData }: Route.Compon
           category to change its wording or its specifications.
         </p>
       </PageHeader>
+
+      <ListSearch label="Find by name or address" q={q} maxLength={80} current={hrefFor(chosen)}>
+        <div className="min-w-0 basis-56">
+          <Select label="In the store" name="status" defaultValue={status ?? ''} optional>
+            <option value="">All</option>
+            {CATEGORY_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {CATEGORY_STATUS_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </ListSearch>
 
       <div className="mt-6 space-y-6">
         {categories.status !== 'ok' ? (
@@ -185,19 +229,36 @@ export default function AdminCategories({ loaderData, actionData }: Route.Compon
           </ErrorState>
         ) : (
           <>
-            <DataTable
-              caption={`${categories.data.items.length} ${categories.data.items.length === 1 ? 'category' : 'categories'}`}
-              columns={COLUMNS}
-              rows={categories.data.items}
-              rowKey={(category) => category.id}
-              empty="There are no categories."
-            />
-            {isAdmin ? (
-              <AddCategory
-                csrfToken={csrfToken}
-                parents={categories.data.items.filter((category) => category.parent === null)}
-                outcome={actionData}
+            {categories.data.items.length === 0 ? (
+              <EmptyList
+                total={0}
+                filtered={isNarrowed(chosen)}
+                firstPage={hrefFor(chosen)}
+                everything={hrefFor()}
+                noMatch="No category matches"
+                showAll="Show every category"
+                nothing="There are no categories yet"
               />
+            ) : (
+              <DataTable
+                caption={listCaption(
+                  categories.data.items.length,
+                  ['category', 'categories'],
+                  [status === null ? null : CATEGORY_STATUS_LABELS[status], matching(q)],
+                )}
+                columns={COLUMNS}
+                rows={categories.data.items}
+                rowKey={(category) => category.id}
+              />
+            )}
+            {isAdmin ? (
+              parents === null ? (
+                <ErrorState title="The form to add a category could not be loaded">
+                  <p>Try loading the page again in a moment.</p>
+                </ErrorState>
+              ) : (
+                <AddCategory csrfToken={csrfToken} parents={parents} outcome={actionData} />
+              )
             ) : (
               <Section title="Add a category">
                 <p className="max-w-prose">

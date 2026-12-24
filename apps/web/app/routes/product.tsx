@@ -14,10 +14,14 @@ import {
 } from '@app/contracts';
 import { data, Form, Link } from 'react-router';
 import { CategoryIllustration } from '~/components/catalogue/category-illustration';
+import { CompareLink, ComparisonUnderWay } from '~/components/catalogue/compare';
 import { DeliveryOptions } from '~/components/catalogue/delivery-options';
 import { OptionChooser } from '~/components/catalogue/option-chooser';
 import { ProductGrid } from '~/components/catalogue/product-card';
-import { Button, ButtonLink } from '~/components/ui/button';
+import { KeepForLater } from '~/components/catalogue/save-controls';
+import { ProductStructuredData } from '~/components/catalogue/structured-data';
+import { BusinessPriceSection, QuoteRequestLink } from '~/components/quotes/business-parts';
+import { Button, ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { TextInput } from '~/components/ui/field';
 import { FormActions, SubmitButton, useFormKit, ValidatedForm } from '~/components/ui/form';
@@ -26,11 +30,15 @@ import { DataTable, type Column } from '~/components/ui/table';
 import { goTo } from '~/lib/answers';
 import { apiSend } from '~/lib/api.server';
 import { checkDelivery, getProduct, getRelatedProducts } from '~/lib/catalogue.server';
+import { carryComparison, COMPARE_PARAM, comparisonParam, readComparison } from '~/lib/compare';
 import { cartAddFormSchema, cartQuantityFormSchema } from '~/lib/form-schemas';
 import { failureFor, type FormFailure } from '~/lib/form-state';
 import { formatMoney, formatPack, formatPerPack, keepUnitsTogether } from '~/lib/format';
 import { checkForm, readForm, refused, rejected } from '~/lib/forms.server';
 import { notFound } from '~/lib/not-found';
+import { getBusinessPrices } from '~/lib/quotes.server';
+import { isKeepIntent } from '~/lib/saved-forms';
+import { getProductSaves, keepProduct } from '~/lib/saved.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { getSession } from '~/lib/session.server';
 import { serverContext } from '~/server-context';
@@ -65,12 +73,14 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
   const server = context.get(serverContext);
   const query = new URL(request.url).searchParams;
   // The session is asked for the token the "Add to cart" form carries, signed in or not.
-  const [product, related, session] = await Promise.all([
+  const [product, related, session, businessPrices] = await Promise.all([
     getProduct(server, params.slug),
     getRelatedProducts(server, params.slug),
     getSession(server),
+    getBusinessPrices(server, params.slug),
   ]);
   if (product.status === 'not_found') notFound();
+  const saves = await getProductSaves(server, request, session, params.slug);
 
   // Each choice is read from the address and kept only if it is what it should be. A size
   // the product does not have, or a picture number past the last, falls back to the first.
@@ -113,6 +123,7 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
     product.status === 'ok' &&
     related.status !== 'unavailable' &&
     delivery.state !== 'unavailable' &&
+    businessPrices?.status !== 'unavailable' &&
     session.status === 'ok';
   return data(
     {
@@ -121,6 +132,9 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
       related,
       delivery,
       chosen: { variant, image },
+      saves,
+      businessPrices,
+      comparison: readComparison(query),
     },
     { status: complete ? 200 : 503 },
   );
@@ -131,9 +145,10 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
  * field for a price. The API decides whether the size is sold, in that quantity, and
  * whether the store could supply it, and the page shows its reason beside the box.
  */
-export async function action({ request, context }: Route.ActionArgs) {
+export async function action({ request, params, context }: Route.ActionArgs) {
   const server = context.get(serverContext);
   const form = await readForm(request);
+  if (isKeepIntent(form.intent)) return keepProduct(server, request, form, params.slug);
   const checked = checkForm(cartAddFormSchema, form);
   if (!checked.ok) return rejected(checked.failure);
   const result = await apiSend(server, {
@@ -273,7 +288,7 @@ function AddToCartForm({
 function cannotOrderText(option: Option): string | null {
   if (!option.available) return 'This size cannot be ordered at present.';
   if (option.variant.saleMode === 'quote_only') {
-    return 'This size is sold on quotation only, and quotations are not built yet. It cannot be added to a cart.';
+    return 'This size is sold on quotation only. It cannot be added to a cart.';
   }
   switch (option.variant.availability) {
     case 'in_stock':
@@ -329,7 +344,8 @@ function optionPrice(option: Option, demo: boolean): string {
  * a button. Any other size says in words why it has none. Adding to a cart takes no payment.
  */
 export default function ProductPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { csrfToken, product, related, delivery, chosen } = loaderData;
+  const { csrfToken, product, related, delivery, chosen, saves, comparison, businessPrices } =
+    loaderData;
 
   if (product.status !== 'ok') {
     return (
@@ -371,6 +387,8 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     if (variant !== undefined && variant !== options[0]?.sku) query.set('variant', variant);
     if (image > 1) query.set('image', String(image));
     if (pin !== undefined) query.set('pin', pin);
+    const compared = comparisonParam(comparison);
+    if (compared !== undefined) query.set(COMPARE_PARAM, compared);
     const text = query.toString();
     return text === '' ? `/p/${slug}` : `/p/${slug}?${text}`;
   };
@@ -383,14 +401,17 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
   const cannotOrder = cannotOrderText(selected);
   const relatedItems = related.status === 'ok' ? related.data.items : [];
 
+  const trail = [
+    { label: 'Categories', to: '/categories' },
+    { label: category.name, to: `/c/${category.slug}` },
+    { label: title },
+  ];
+
   return (
     <>
+      <ProductStructuredData product={record} sku={selected.sku} trail={trail} />
       <PageHeader
-        trail={[
-          { label: 'Categories', to: '/categories' },
-          { label: category.name, to: `/c/${category.slug}` },
-          { label: title },
-        ]}
+        trail={trail}
         title={keepUnitsTogether(title)}
         labels={demo ? <Badge tone="demo">Demo product</Badge> : undefined}
       />
@@ -412,6 +433,9 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                   alt={picture.alt}
                   width={picture.width}
                   height={picture.height}
+                  // The largest thing on the page: fetched ahead of the small pictures below,
+                  // which are the same full-size files (docs/PERFORMANCE.md).
+                  fetchPriority="high"
                   className="mx-auto h-auto max-h-80 w-full rounded-sm object-contain"
                 />
                 {images.length > 1 ? (
@@ -441,6 +465,8 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                         width={image.width}
                         height={image.height}
                         loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
                         className="size-full object-contain"
                       />
                       <span className="sr-only">
@@ -545,7 +571,15 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               {brand !== null ? (
                 <>
                   <dt className="text-ink-muted">Brand</dt>
-                  <dd>{brand.name}</dd>
+                  <dd>
+                    {record.brandPage === true ? (
+                      <Link to={`/brands/${brand.slug}`} className={TEXT_LINK}>
+                        {brand.name}
+                      </Link>
+                    ) : (
+                      brand.name
+                    )}
+                  </dd>
                 </>
               ) : null}
               <dt className="text-ink-muted">Category</dt>
@@ -575,13 +609,22 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             </section>
           ) : null}
 
+          <BusinessPriceSection prices={businessPrices} sku={selected.sku} demo={demo} />
+
           <section aria-labelledby="add-to-cart" className="mt-8" data-testid="add-to-cart">
             <h2 id="add-to-cart" className="text-2xl">
               Add to cart
             </h2>
             <div className="mt-3 max-w-prose">
               {cannotOrder !== null || !selected.available ? (
-                <p>{cannotOrder}</p>
+                <>
+                  <p>{cannotOrder}</p>
+                  {selected.available && selected.variant.saleMode === 'quote_only' ? (
+                    <p className="mt-3">
+                      <QuoteRequestLink sku={selected.sku} />
+                    </p>
+                  ) : null}
+                </>
               ) : csrfToken === null ? (
                 <p>The cart is not available right now. Try loading the page again in a moment.</p>
               ) : (
@@ -602,6 +645,19 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             </div>
           </section>
 
+          <KeepForLater
+            saves={saves}
+            variant={selected.available ? selected.variant : null}
+            severalSizes={options.length > 1}
+            csrfToken={csrfToken}
+            outcome={actionData}
+          />
+
+          <div className="mt-4 space-y-2" data-testid="compare">
+            <CompareLink product={{ slug, sku: record.sku }} comparison={comparison} />
+            <ComparisonUnderWay comparison={comparison} />
+          </div>
+
           <section aria-labelledby="delivery" className="mt-8">
             <h2 id="delivery" className="text-2xl">
               Delivery to your PIN code
@@ -615,6 +671,9 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             >
               {isDefault ? null : <input type="hidden" name="variant" value={selected.sku} />}
               {imageIndex > 0 ? <input type="hidden" name="image" value={imageIndex + 1} /> : null}
+              {comparison.length > 0 ? (
+                <input type="hidden" name={COMPARE_PARAM} value={comparisonParam(comparison)} />
+              ) : null}
               <div className="min-w-0 flex-1">
                 <TextInput
                   // A new answer shows the PIN code it is for, not what was typed before.
@@ -777,7 +836,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               first.
             </p>
             <div className="mt-4">
-              <ProductGrid products={relatedItems} heading="h3" />
+              <ProductGrid products={relatedItems} heading="h3" comparison={comparison} />
             </div>
           </>
         ) : (
@@ -786,7 +845,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           </p>
         )}
         <p className="mt-6">
-          <ButtonLink to={`/c/${category.slug}`} variant="secondary">
+          <ButtonLink to={carryComparison(`/c/${category.slug}`, comparison)} variant="secondary">
             More in {category.name}
           </ButtonLink>
         </p>

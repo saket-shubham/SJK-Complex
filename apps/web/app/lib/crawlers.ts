@@ -48,6 +48,19 @@ export function robotsTxt(site: SiteSettings): string {
   ].join('\n');
 }
 
+/**
+ * The addresses of brands or collections that belong in the sitemap: the real ones, and the
+ * page that lists them once it has a real one to list. Those pages use the same rule for
+ * `indexable`; sample data is never offered to search engines.
+ */
+export function browsePaths(
+  root: '/brands' | '/collections',
+  entries: readonly { slug: string; demo: boolean }[],
+): string[] {
+  const real = entries.filter((entry) => !entry.demo);
+  return real.length === 0 ? [] : [root, ...real.map((entry) => `${root}/${entry.slug}`)];
+}
+
 /** The five characters that must not appear as themselves in XML text. */
 function escapeXml(text: string): string {
   return text

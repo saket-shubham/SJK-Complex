@@ -73,6 +73,10 @@ function isPrivate(address: string): boolean {
  */
 function isRecordPage(address: string): boolean {
   return (
+    // Something a browser test beside this one made for itself (each is named "Zzq ..."). It
+    // is in the store only while that test runs, so it can be gone between the list that
+    // links to it and the visit.
+    /^\/(p|brands|collections)\/zzq-/.test(address) ||
     /^\/admin\/businesses\/[0-9a-f-]{36}/.test(address) ||
     /^\/account\/addresses\/[0-9a-f-]{36}/.test(address) ||
     // One placed order: there are as many as buyers placed. The same for the pages a buyer
@@ -86,6 +90,14 @@ function isRecordPage(address: string): boolean {
     /^\/account\/returns\/new/.test(address) ||
     /^\/admin\/orders\/[0-9a-f-]{36}/.test(address) ||
     /^\/admin\/returns\/[0-9a-f-]{36}/.test(address) ||
+    // One quotation, in the account (with its revisions) or in the back office (Phase 9).
+    /^\/account\/quotes\/[0-9a-f-]{36}/.test(address) ||
+    /^\/admin\/quotes\/[0-9a-f-]{36}/.test(address) ||
+    // One customer, the lists narrowed to one customer, and the file of a report (Phase 10):
+    // opening the file would write an entry in the audit log.
+    /^\/admin\/customers\/[0-9a-f-]{36}/.test(address) ||
+    /[?&](buyerId|targetId)=/.test(address) ||
+    /^\/admin\/reports\/[a-z-]+\/file\.csv/.test(address) ||
     // A list of orders narrowed to one reference is that list again.
     /[?&]q=SO-/.test(address) ||
     // One product, size, import or category of the back office, and the form that changes
@@ -97,6 +109,14 @@ function isRecordPage(address: string): boolean {
     /^\/admin\/inventory\/[0-9a-f-]{36}/.test(address) ||
     /^\/admin\/suppliers\/[0-9a-f-]{36}/.test(address) ||
     /^\/admin\/delivery\/methods\/[0-9a-f-]{36}/.test(address) ||
+    // A purchase list, a collection in the back office, a comparison of some products, and a
+    // page with a comparison under way, which is that page again (Phase 11).
+    /^\/account\/purchase-lists\/[0-9a-f-]{36}/.test(address) ||
+    /^\/admin\/collections\/[0-9a-f-]{36}/.test(address) ||
+    /^\/compare\?/.test(address) ||
+    /[?&]compare=/.test(address) ||
+    // The sign-in page that comes back to one product: "Sign in to save this product".
+    /^\/login\?next=%2Fp%2F/.test(address) ||
     /[?&]sku=/.test(address) ||
     /[?&]edit=/.test(address) ||
     /[?&]user=/.test(address) ||
@@ -161,6 +181,7 @@ test.describe('every link on the site', () => {
         '/search?q=zzzz',
         '/search',
         `/p/${PRODUCT.slug}`,
+        '/compare',
         '/verify-email',
         '/reset-password',
         ...planned,
@@ -212,6 +233,12 @@ test.describe('every link on the site', () => {
       '/admin/suppliers?status=approved',
       '/admin/delivery?zone=demo-city',
       '/admin/delivery/methods',
+      '/compare',
+      '/brands/northfield-demo',
+      '/collections/put-up-shelves-demo',
+      '/account/wishlist',
+      '/account/purchase-lists',
+      '/admin/collections',
     ]) {
       expect(pages.has(address), address).toBe(true);
     }
@@ -300,8 +327,9 @@ test.describe('every link on the site', () => {
 
 test.describe('pages that are planned but not built', () => {
   test('are every one of them labelled, with the phase that builds them', async ({ request }) => {
-    // The list gets shorter with every phase that builds some of it.
-    expect(PLANNED_ROUTES.length).toBeGreaterThan(10);
+    // The list got shorter with every phase that built some of it. Since Phase 11 it is
+    // empty: every address the site answers is a page that works. The rule stays for an
+    // address that is announced before it is built.
     // Planned pages of the account area and the back office are closed like the built ones,
     // so they are read as the administrator.
     const signedIn = await apiSend(request, 'POST', '/auth/session', {
@@ -332,11 +360,38 @@ test.describe('pages that are planned but not built', () => {
     }
   });
 
-  test('include the pages the header and the menus already link to', () => {
-    const paths = PLANNED_ROUTES.map((route) => route.path);
-    for (const path of ['bulk-quote', 'account/quotes', 'admin', 'admin/quotes']) {
-      expect(paths, path).toContain(path);
+  test('no longer include what Phases 9, 10 and 11 built, which was the last of them', () => {
+    const paths: readonly string[] = PLANNED_ROUTES.map((route) => route.path);
+    for (const path of [
+      // Phase 9
+      'business',
+      'bulk-quote',
+      'account/quotes',
+      'account/quotes/:id',
+      'account/quotes/:id/revisions/:revisionNo',
+      'admin/quotes',
+      'admin/quotes/:id',
+      // Phase 10
+      'admin',
+      'admin/customers',
+      'admin/customers/:id',
+      'admin/reports',
+      // Phase 11
+      'compare',
+      'brands',
+      'brands/:slug',
+      'collections',
+      'collections/:slug',
+      'account/wishlist',
+      'account/purchase-lists',
+      'account/purchase-lists/:id',
+      'admin/collections',
+      'admin/collections/:id',
+    ]) {
+      expect(paths, path).not.toContain(path);
+      expect(BUILT_PATHS, path).toContain(path);
     }
+    expect(paths).toEqual([]);
   });
 
   test('no longer include what Phase 8 built', () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { stateCodeSchema } from './addresses.js';
+import { businessRefSchema, buyingAsSchema } from './business.js';
 import { basketDeliverySchema, cartLineSchema, openOrderSchema } from './cart.js';
 import { moneySchema, packSchema } from './catalogue.js';
 import { returnStateSchema, shipmentSchema } from './fulfilment.js';
@@ -116,6 +117,11 @@ export const checkoutSchema = z.object({
   /** How long an order waits for payment before its stock is given back, in minutes. */
   paymentWindowMinutes: z.int().positive(),
   openOrder: openOrderSchema.nullable(),
+  /**
+   * For whom the order was priced and would be placed (Phase 9): a verified business the
+   * buyer is an active member of, or nobody but the buyer. It is part of `pricingHash`.
+   */
+  buyingAs: buyingAsSchema,
 });
 export type Checkout = z.infer<typeof checkoutSchema>;
 
@@ -202,6 +208,14 @@ export const orderLineSchema = z.object({
 });
 export type OrderLine = z.infer<typeof orderLineSchema>;
 
+/** The quotation an order was made from, and which of its revisions was accepted (Phase 9). */
+export const orderQuoteRefSchema = z.object({
+  id: z.uuid(),
+  quoteNumber: z.string(),
+  revisionNo: z.int().positive(),
+});
+export type OrderQuoteRef = z.infer<typeof orderQuoteRefSchema>;
+
 /** `POST /orders`, `GET /me/orders/:id`, `POST /me/orders/:id/cancel` */
 export const orderSchema = z.object({
   id: z.uuid(),
@@ -246,6 +260,12 @@ export const orderSchema = z.object({
   ),
   /** Until when a return may be asked for. `null` unless the order was delivered. */
   returnWindowEndsAt: z.iso.datetime().nullable(),
+  /** The buyer's own purchase-order reference, for an order made from a quotation. */
+  poReference: z.string().nullable(),
+  /** The quotation the order was made from. `null` for an order placed from the cart. */
+  quote: orderQuoteRefSchema.nullable(),
+  /** The verified business the order was placed for. `null` for a private order. */
+  business: businessRefSchema.nullable(),
 });
 export type Order = z.infer<typeof orderSchema>;
 

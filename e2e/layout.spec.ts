@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { addAddress, createSignedInAccount, signInAsDemo } from './accounts.js';
+import { isQuotePreparation, prepareQuote, type QuotePreparation } from './quotes.js';
+import { isSavedPage, prepareSaved, type SavedPage } from './saved.js';
+import {
+  isBackOfficePreparation,
+  prepareBackOffice,
+  type BackOfficePreparation,
+} from './backoffice.js';
 import { DEMO } from './settings.js';
 import {
   addressAt,
@@ -77,7 +84,6 @@ const PAGES = [
   { name: 'help', path: '/help' },
   { name: 'contact', path: '/contact' },
   { name: 'policy', path: '/policy/returns' },
-  { name: 'planned-store-page', path: '/bulk-quote' },
   { name: 'design-system', path: '/design-system' },
   {
     name: 'design-system-list-controls',
@@ -104,7 +110,6 @@ const PAGES = [
   { name: 'account-business-verified', path: '/account/business', as: 'businessOwner' },
   { name: 'account-business-waiting', path: '/account/business', as: 'applicant' },
   { name: 'account-business-none', path: '/account/business', as: 'customer' },
-  { name: 'planned-account-page', path: '/account/quotes', as: 'customer' },
   // Paying for an order and what follows (Phase 8). Each of these makes an order of its own
   // in a shop of its own; `:id` in the address is that order.
   { name: 'payment-simulator', path: '', prepare: 'pay-page' },
@@ -164,7 +169,6 @@ const PAGES = [
     record: 'method',
   },
   { name: 'refused-inventory', path: '/admin/inventory', as: 'catalogue', status: 403 },
-  { name: 'planned-staff-page', path: '/admin/quotes', as: 'sales' },
   // Orders, shipments and returns as staff see them (Phase 8). The two pages of one record
   // are made by a buyer first; then the browser signs in as order staff.
   { name: 'staff-orders', path: '/admin/orders', as: 'orders' },
@@ -175,12 +179,117 @@ const PAGES = [
   { name: 'staff-order-read-only', path: '/admin/orders/:id', prepare: 'support-order' },
   { name: 'staff-return', path: '/admin/returns/:id', prepare: 'staff-return' },
   { name: 'refused-orders', path: '/admin/orders', as: 'sales', status: 403 },
+  // Saved things, comparison, brands and collections (Phase 11)
+  { name: 'brands', path: '/brands' },
+  { name: 'brand', path: '/brands/northfield-demo' },
+  { name: 'brand-filtered', path: `/brands/northfield-demo?category=${PRODUCT.category}` },
+  { name: 'brand-no-match', path: '/brands/northfield-demo?category=kitchen-organisers' },
+  { name: 'collections', path: '/collections' },
+  { name: 'collection', path: '/collections/put-up-shelves-demo' },
+  { name: 'compare-empty', path: '/compare' },
+  {
+    name: 'compare-four',
+    path: '/compare?slug=hex-bolt-m8-40mm-zinc&slug=lever-door-handle-on-rose&slug=thread-seal-tape-12mm&slug=slotted-angle-rack-4-shelf',
+  },
+  { name: 'compare-dropped', path: '/compare?slug=hex-nut-zinc-plated&slug=no-such-product' },
+  { name: 'category-comparing', path: `/c/${PRODUCT.category}?compare=${PRODUCT.slug}` },
+  { name: 'wishlist-empty', path: '/account/wishlist', as: 'customer' },
+  { name: 'wishlist', path: '/account/wishlist', prepare: 'wishlist' },
+  { name: 'purchase-lists-empty', path: '/account/purchase-lists', as: 'customer' },
+  { name: 'purchase-lists', path: '/account/purchase-lists', prepare: 'purchase-lists' },
+  { name: 'purchase-list', path: '/account/purchase-lists/:id', prepare: 'purchase-list' },
+  {
+    name: 'purchase-list-delete',
+    path: '/account/purchase-lists/:id?confirm=delete',
+    prepare: 'purchase-list',
+  },
+  { name: 'product-keep-for-later', path: `/p/${PRODUCT.slug}`, prepare: 'keep-for-later' },
+  { name: 'staff-collections', path: '/admin/collections', as: 'catalogue' },
+  { name: 'staff-collection', path: '/admin/collections', as: 'catalogue', record: 'collection' },
+  { name: 'staff-collection-admin', path: '/admin/collections', as: 'admin', record: 'collection' },
+  { name: 'refused-collections', path: '/admin/collections', as: 'sales', status: 403 },
+  // The complete back office and dispatch (Phase 10)
+  { name: 'staff-dashboard-one-role', path: '/admin', as: 'inventory' },
+  { name: 'staff-customers', path: '/admin/customers', as: 'support' },
+  { name: 'staff-customers-found', path: '/admin/customers?status=active', as: 'admin' },
+  { name: 'staff-customers-no-match', path: '/admin/customers?q=zzzz+nobody', as: 'sales' },
+  { name: 'staff-customers-too-short', path: '/admin/customers?q=z', as: 'support' },
+  { name: 'staff-customer', path: '/admin/customers/:id', prepare: 'staff-customer' },
+  { name: 'staff-customer-sales', path: '/admin/customers/:id', prepare: 'sales-customer' },
+  { name: 'staff-customer-suspended', path: '/admin/customers/:id', prepare: 'staff-suspended' },
+  { name: 'staff-reports', path: '/admin/reports', as: 'admin' },
+  { name: 'staff-reports-counted', path: '/admin/reports?report=stock', as: 'inventory' },
+  {
+    name: 'staff-reports-wrong-days',
+    path: '/admin/reports?report=orders&from=2026-05-02&to=2026-05-01',
+    as: 'orders',
+  },
+  { name: 'staff-audit-exports', path: '/admin/audit?targetType=report', as: 'admin' },
+  { name: 'staff-settings-no-match', path: '/admin/settings?q=zzzz&role=admin', as: 'admin' },
+  { name: 'staff-businesses-no-match', path: '/admin/businesses?q=zzzz', as: 'sales' },
+  { name: 'staff-brands-no-match', path: '/admin/brands?q=zzzz', as: 'catalogue' },
+  { name: 'staff-categories-no-match', path: '/admin/categories?q=zzzz', as: 'catalogue' },
+  { name: 'staff-returns-no-match', path: '/admin/returns?q=zzzz', as: 'support' },
+  { name: 'staff-order-hand-over', path: '/admin/orders/:id', prepare: 'staff-hand-over' },
+  { name: 'staff-order-on-its-way', path: '/admin/orders/:id', prepare: 'staff-on-its-way' },
+  { name: 'staff-order-review', path: '/admin/orders/:id', prepare: 'staff-review' },
+  { name: 'staff-order-review-read-only', path: '/admin/orders/:id', prepare: 'support-review' },
+  {
+    name: 'staff-shipments-review',
+    path: '/admin/shipments?state=exception',
+    prepare: 'staff-shipments-review',
+  },
+  { name: 'account-order-tracked', path: '/account/orders/:id', prepare: 'buyer-on-its-way' },
+  { name: 'account-order-undelivered', path: '/account/orders/:id', prepare: 'buyer-undelivered' },
+  { name: 'refused-customers', path: '/admin/customers', as: 'catalogue', status: 403 },
+  { name: 'refused-reports', path: '/admin/reports', as: 'support', status: 403 },
   { name: 'refused-customer', path: '/admin', as: 'customer', status: 403 },
   { name: 'refused-staff', path: '/admin/audit', as: 'sales', status: 403 },
   { name: 'refused-other-role', path: '/admin/catalogue', as: 'sales', status: 403 },
+  // Business buying and quotations (Phase 9). Each `prepare` makes a business, a shop and a
+  // quotation of its own; `:id` in the address is that quotation.
+  { name: 'business-landing', path: '/business' },
+  { name: 'quote-request-signed-out', path: '/bulk-quote' },
+  { name: 'quote-request', path: '/bulk-quote?sku=DEMO-FF-5001', as: 'customer' },
+  { name: 'quote-request-from-cart', path: '/bulk-quote?from=cart', prepare: 'business-cart' },
+  { name: 'business-price-product', path: '/p/:slug', prepare: 'business-product' },
+  { name: 'business-price-cart', path: '/cart', prepare: 'business-cart' },
+  { name: 'account-quotes-empty', path: '/account/quotes', as: 'customer' },
+  { name: 'account-quotes', path: '/account/quotes', prepare: 'quote-order' },
+  { name: 'account-quote-waiting', path: '/account/quotes/:id', prepare: 'quote-waiting' },
+  { name: 'account-quote-to-accept', path: '/account/quotes/:id', prepare: 'quote-order' },
+  { name: 'account-quote-assisted', path: '/account/quotes/:id', prepare: 'quote-assisted' },
+  { name: 'account-quote-no-address', path: '/account/quotes/:id', prepare: 'quote-no-address' },
+  { name: 'account-quote-ordered', path: '/account/quotes/:id', prepare: 'quote-accepted-order' },
+  {
+    name: 'account-quote-arranged',
+    path: '/account/quotes/:id',
+    prepare: 'quote-accepted-assisted',
+  },
+  {
+    name: 'quotation-document',
+    path: '/account/quotes/:id/revisions/2',
+    prepare: 'quote-replaced',
+  },
+  {
+    name: 'quotation-document-replaced',
+    path: '/account/quotes/:id/revisions/1',
+    prepare: 'quote-replaced',
+  },
+  { name: 'staff-quotes', path: '/admin/quotes', prepare: 'staff-quote-new' },
+  { name: 'staff-quotes-no-match', path: '/admin/quotes?q=ZZZZZ&status=quoted', as: 'sales' },
+  { name: 'staff-quote-new', path: '/admin/quotes/:id', prepare: 'staff-quote-new' },
+  { name: 'staff-quote-draft', path: '/admin/quotes/:id', prepare: 'staff-quote-draft' },
+  { name: 'staff-quote-published', path: '/admin/quotes/:id', prepare: 'staff-quote-published' },
+  { name: 'staff-quote-follow-up', path: '/admin/quotes/:id', prepare: 'staff-quote-follow-up' },
+  { name: 'staff-quote-read-only', path: '/admin/quotes/:id', prepare: 'staff-quote-read-only' },
+  { name: 'refused-quotes', path: '/admin/quotes', as: 'inventory', status: 403 },
 ] as const;
 
 type Preparation =
+  | BackOfficePreparation
+  | QuotePreparation
+  | SavedPage
   | 'cart'
   | 'checkout'
   | 'checkout-ready'
@@ -201,7 +310,10 @@ type Preparation =
  */
 async function prepareOrder(
   page: Page,
-  kind: Exclude<Preparation, 'cart' | 'checkout' | 'checkout-ready' | 'order'>,
+  kind: Exclude<
+    Preparation,
+    BackOfficePreparation | 'cart' | 'checkout' | 'checkout-ready' | 'order'
+  >,
   path: string,
   undo: (() => Promise<void>)[],
 ): Promise<string> {
@@ -278,13 +390,16 @@ async function prepare(
   path: string,
   undo: (() => Promise<void>)[],
 ): Promise<string> {
+  if (isBackOfficePreparation(kind)) return prepareBackOffice(page, kind, path, undo);
   if (kind === 'cart') {
     // Four packs, which earn the sample product its lower price, and a second line.
     await addToCart(page.request, PRODUCT.sku, 4);
     await addToCart(page.request, 'DEMO-FF-5004-M8', 1);
     return path;
   }
+  if (isQuotePreparation(kind)) return prepareQuote(page, kind, path, undo);
   await createSignedInAccount(page);
+  if (isSavedPage(kind)) return prepareSaved(page, kind, path, undo);
   if (kind !== 'order' && kind !== 'checkout' && kind !== 'checkout-ready') {
     return prepareOrder(page, kind, path, undo);
   }
@@ -309,21 +424,28 @@ async function prepare(
   return path;
 }
 
-type RecordKind = 'stock' | 'supplier' | 'method';
+type RecordKind = 'stock' | 'supplier' | 'method' | 'collection';
 
 /** The address of one sample record, for the member of staff who is signed in. */
 async function recordAddress(page: Page, kind: RecordKind): Promise<string> {
   const read = async (path: string) => {
     const response = await page.request.get(`/api/v1${path}`);
     expect(response.status(), path).toBe(200);
-    return ((await response.json()) as { items: { id: string; code?: string; name?: string }[] })
-      .items;
+    return (
+      (await response.json()) as {
+        items: { id: string; code?: string; name?: string; slug?: string }[];
+      }
+    ).items;
   };
   const idOf = (record: { id: string } | undefined): string => {
     if (record === undefined) throw new Error(`No sample ${kind} record`);
     return record.id;
   };
   switch (kind) {
+    case 'collection': {
+      const collections = await read('/admin/collections');
+      return `/admin/collections/${idOf(collections.find(({ slug }) => slug === 'put-up-shelves-demo'))}`;
+    }
     case 'stock':
       return `/admin/inventory/${idOf((await read('/admin/inventory?q=DEMO-FF-5004-M8'))[0])}`;
     case 'supplier': {

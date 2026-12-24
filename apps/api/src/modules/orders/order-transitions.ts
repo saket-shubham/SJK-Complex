@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import type { OrderStatus, ShipOrderRequest } from '@app/contracts';
+import type { HandOverRequest, OrderStatus } from '@app/contracts';
 import { AppConfig } from '../../platform/config/app-config.js';
 import type { Prisma } from '../../platform/database/index.js';
 import { AppException } from '../../platform/errors/app-exception.js';
@@ -15,8 +15,11 @@ import {
   type PaymentListener,
   type SettledRefund,
 } from '../payments/index.js';
+import { Carriers, trackingSourceOf } from '../shipping/index.js';
+import { OrderHooks } from './order-hooks.js';
 import { newDocumentNumber } from './order-number.js';
 import { ORDER_EVENTS } from './order.events.js';
+import { writeTrackingEvent } from './tracking-events.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -31,7 +34,7 @@ export interface StaffActor {
   requestId: string;
 }
 
-interface LockedOrder {
+export interface LockedOrder {
   id: string;
   status: OrderStatus;
   orderNumber: string;
@@ -48,7 +51,7 @@ const HISTORY_REASON_LENGTH = 200;
  *   pending_payment  to confirmed (a payment was received), cancelled or expired
  *   confirmed        to processing (staff begin to pack) or cancelled
  *   processing       to shipped (handed to the carrier) or cancelled
- *   shipped          to delivered
+ *   shipped          to delivered, or cancelled when it could not be delivered (Phase 10)
  *
  * The update of each step names the state it starts from, so of two requests for the same
  * step one finds nothing to do. The database refuses any other step besides (the trigger
@@ -72,6 +75,8 @@ export class OrderTransitions implements OnModuleInit, PaymentListener {
     private readonly paymentEvents: PaymentEvents,
     private readonly outbox: OutboxService,
     private readonly audit: AuditService,
+    private readonly carriers: Carriers,
+    private readonly hooks: OrderHooks,
   ) {}
 
   onModuleInit(): void {
@@ -126,6 +131,8 @@ export class OrderTransitions implements OnModuleInit, PaymentListener {
       },
     });
     await this.stock.release(stockReferenceOf(orderId), transaction);
+    // Whoever made the order is told in the same transaction: a quotation is opened again.
+    await this.hooks.closedUnpaid(transaction, { orderId, to, at: now });
     return true;
   }
 
@@ -311,25 +318,51 @@ export class OrderTransitions implements OnModuleInit, PaymentListener {
   /**
    * The order is handed to the carrier. This is when its goods leave the stock: the hold
    * becomes a sale. If nothing is held any more the step is refused and nothing changes.
+   *
+   * The carrier adapter books the consignment: by hand, staff name the carrier; the
+   * simulator makes one up and marks it as demo. The first tracking event is written.
    */
   async ship(
     transaction: Db,
     order: LockedOrder,
-    details: ShipOrderRequest,
+    details: HandOverRequest,
     staff: StaffActor,
     now: Date,
   ): Promise<void> {
     await this.step(transaction, order, 'processing', 'shipped', staff.actorId, null, now);
+    const shipment = await transaction.shipment.findUnique({
+      where: { orderId: order.id },
+      select: { id: true },
+    });
+    if (shipment === null) throw new Error('An order being packed has no shipment');
+    const carrier = this.carriers.current();
+    const booking = await carrier.book({
+      shipmentId: shipment.id,
+      orderNumber: order.orderNumber,
+      attempt: 1,
+      carrier: details.carrier,
+      trackingRef: details.trackingRef,
+    });
     const { count } = await transaction.shipment.updateMany({
-      where: { orderId: order.id, state: 'preparing' },
+      where: { id: shipment.id, state: 'preparing' },
       data: {
         state: 'shipped',
-        carrier: details.carrier,
-        trackingRef: details.trackingRef,
+        carrier: booking.carrier,
+        trackingRef: booking.trackingRef,
+        provider: carrier.code,
+        isDemo: booking.demo,
         shippedAt: now,
       },
     });
     if (count === 0) throw new Error('An order being packed has no shipment');
+    await writeTrackingEvent(transaction, {
+      shipmentId: shipment.id,
+      kind: 'booked',
+      source: trackingSourceOf(carrier.code),
+      isDemo: booking.demo,
+      actorId: staff.actorId,
+      at: now,
+    });
     const sold = await this.stock.commit(stockReferenceOf(order.id), transaction);
     if (sold.length === 0) {
       throw new AppException('CONFLICT', {
@@ -349,20 +382,51 @@ export class OrderTransitions implements OnModuleInit, PaymentListener {
       requestId: staff.requestId,
       data: {
         orderNumber: order.orderNumber,
-        carrier: details.carrier,
-        trackingRef: details.trackingRef,
+        carrier: booking.carrier,
+        trackingRef: booking.trackingRef,
       },
     });
   }
 
-  /** The order reached its buyer. From now a return may be asked for. */
-  async deliver(transaction: Db, order: LockedOrder, staff: StaffActor, now: Date): Promise<void> {
+  /**
+   * The order reached its buyer. From now a return may be asked for.
+   *
+   * Refused while the carrier's last word on the shipment is a problem: staff decide
+   * first whether it is sent again or given up. The last tracking event is written.
+   */
+  async deliver(
+    transaction: Db,
+    order: LockedOrder,
+    staff: StaffActor,
+    now: Date,
+    note: string | null = null,
+  ): Promise<void> {
+    const shipment = await transaction.shipment.findUnique({
+      where: { orderId: order.id },
+      select: { id: true, state: true, provider: true, isDemo: true },
+    });
+    if (shipment?.state === 'exception') {
+      throw new AppException('CONFLICT', {
+        detail:
+          'The carrier reported a problem with this shipment. Decide first whether it is sent again or given up.',
+      });
+    }
     await this.step(transaction, order, 'shipped', 'delivered', staff.actorId, now, now);
+    if (shipment === null) throw new Error('An order that was sent has no shipment');
     const { count } = await transaction.shipment.updateMany({
-      where: { orderId: order.id, state: 'shipped' },
+      where: { id: shipment.id, state: 'shipped' },
       data: { state: 'delivered', deliveredAt: now },
     });
-    if (count === 0) throw new Error('An order that was sent has no shipment');
+    if (count === 0) throw new Error('An order that was sent has no shipment on its way');
+    await writeTrackingEvent(transaction, {
+      shipmentId: shipment.id,
+      kind: 'delivered',
+      source: trackingSourceOf(shipment.provider),
+      isDemo: shipment.isDemo,
+      note,
+      actorId: staff.actorId,
+      at: now,
+    });
     await this.outbox.enqueue(transaction, {
       type: ORDER_EVENTS.delivered,
       payload: { orderId: order.id },
@@ -374,6 +438,83 @@ export class OrderTransitions implements OnModuleInit, PaymentListener {
       targetId: order.id,
       requestId: staff.requestId,
       data: { orderNumber: order.orderNumber },
+    });
+  }
+
+  /**
+   * Gives up a shipment the carrier could not deliver: the order is cancelled and what
+   * was paid is refunded in full. Only while the shipment waits for a decision, and only
+   * by staff, with a reason. The caller holds the order's row locked.
+   *
+   * The goods left the stock when the order was sent, and this step does not put them
+   * back: nobody knows yet whether they will come back, or in what state. When they do,
+   * a person records them with a stock adjustment.
+   */
+  async cancelUndelivered(
+    transaction: Db,
+    order: LockedOrder,
+    staff: StaffActor,
+    reason: string,
+    now: Date,
+  ): Promise<void> {
+    const shipment = await transaction.shipment.findUnique({
+      where: { orderId: order.id },
+      select: { id: true, state: true },
+    });
+    if (shipment?.state !== 'exception') {
+      throw new AppException('CONFLICT', {
+        detail: 'This shipment does not wait for a decision.',
+      });
+    }
+    // The order first: the database lets a shipment be given up only for a cancelled
+    // order, and lets a sent order be cancelled only while its shipment is under review.
+    const { count } = await transaction.order.updateMany({
+      where: { id: order.id, status: 'shipped' },
+      data: { status: 'cancelled', closedAt: now },
+    });
+    if (count === 0) {
+      throw new AppException('CONFLICT', {
+        detail: 'This order has moved on since the page was opened. Read it again.',
+      });
+    }
+    await transaction.orderStatusHistory.create({
+      data: {
+        orderId: order.id,
+        fromStatus: 'shipped',
+        toStatus: 'cancelled',
+        actorId: staff.actorId,
+        reason: reason.slice(0, HISTORY_REASON_LENGTH),
+        createdAt: now,
+      },
+    });
+    const gaveUp = await transaction.shipment.updateMany({
+      where: { id: shipment.id, state: 'exception' },
+      data: { state: 'undelivered' },
+    });
+    if (gaveUp.count === 0) throw new Error('A shipment changed while its order was locked');
+    const refund = await this.payments.refundPaid(transaction, {
+      orderId: order.id,
+      requestedBy: staff.actorId,
+      note: reason,
+    });
+    await this.outbox.enqueue(transaction, {
+      type: ORDER_EVENTS.cancelled,
+      payload: { orderId: order.id, refundMinor: Number(refund?.amountMinor ?? 0n) },
+    });
+    await this.audit.record(transaction, {
+      actorId: staff.actorId,
+      action: 'order.cancelled_undelivered',
+      targetType: 'order',
+      targetId: order.id,
+      requestId: staff.requestId,
+      data: {
+        orderNumber: order.orderNumber,
+        from: 'shipped',
+        shipmentId: shipment.id,
+        reason,
+        refundId: refund?.refundId ?? null,
+        refundMinor: Number(refund?.amountMinor ?? 0n),
+      },
     });
   }
 

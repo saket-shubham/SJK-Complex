@@ -115,6 +115,26 @@ export default function Account({ loaderData }: Route.ComponentProps) {
             </LinkCard>
           </li>
           <li>
+            <LinkCard to="/account/quotes" title="Quotes" icon="document" heading="h2">
+              Your requests for a quotation, and the quotations the store sent.
+            </LinkCard>
+          </li>
+          <li>
+            <LinkCard to="/account/wishlist" title="Wishlist" icon="document" heading="h2">
+              Products you saved to look at again, with the prices they have now.
+            </LinkCard>
+          </li>
+          <li>
+            <LinkCard
+              to="/account/purchase-lists"
+              title="Purchase lists"
+              icon="document"
+              heading="h2"
+            >
+              Named lists of what you buy regularly, to put into your cart in one step.
+            </LinkCard>
+          </li>
+          <li>
             <LinkCard to="/account/addresses" title="Addresses" icon="home" heading="h2">
               Delivery and billing addresses saved to your account.
             </LinkCard>
@@ -126,11 +146,6 @@ export default function Account({ loaderData }: Route.ComponentProps) {
             </LinkCard>
           </li>
         </ul>
-
-        <p className="text-ink-muted">
-          Quotes and lists appear here as those parts of the store are built. Their pages in the
-          menu say which phase builds them.
-        </p>
       </div>
     </>
   );

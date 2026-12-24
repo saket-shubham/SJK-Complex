@@ -203,13 +203,18 @@ test.describe('what crawlers are told', () => {
       `${baseURL}/solutions/home`,
       `${baseURL}/solutions/office`,
       `${baseURL}/solutions/business`,
+      // How business buying works (Phase 9). Brand and collection pages join the list when
+      // they hold products that are not samples; the demo catalogue has none.
+      `${baseURL}/business`,
       `${baseURL}/help`,
       `${baseURL}/contact`,
     ]);
-    // Demo products, draft policies, search results and planned pages are not in it.
+    // Demo products, draft policies, search results, sample brands and collections, a
+    // visitor's own pages and the forms are not in it.
     expect(xml).not.toMatch(
       /\/p\/|\/policy\/|\/search|\/cart|\/account|\/admin|\/status|\/design-system/,
     );
+    expect(xml).not.toMatch(/\/brands|\/collections|\/compare|\/bulk-quote|\/business\/apply/);
   });
 
   test('every address in the sitemap answers and names itself as its own address', async ({

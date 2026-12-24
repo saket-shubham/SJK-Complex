@@ -3,6 +3,7 @@ import { data, Link } from 'react-router';
 import { AddressBlock } from '~/components/account/address-form';
 import { OrderLines, Totals } from '~/components/checkout/order-parts';
 import { paymentStateText, RefundList, SimulatorNote } from '~/components/checkout/order-progress';
+import { orderBusinessFacts } from '~/components/quotes/business-parts';
 import { ButtonLink, TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
 import { ActionButton } from '~/components/ui/form';
@@ -14,8 +15,9 @@ import { getOrder } from '~/lib/cart.server';
 import { formatDateTimeIST, formatMoney } from '~/lib/format';
 import { failure, readForm, refused, rejected } from '~/lib/forms.server';
 import { notFound } from '~/lib/not-found';
-import { isPaidFor, moneyWasReceived } from '~/lib/orders';
+import { isPaidFor, goodsAfterCancellation, moneyWasReceived } from '~/lib/orders';
 import { startPayment } from '~/lib/orders.server';
+import { quotePath } from '~/lib/quotes';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireUser } from '~/lib/session.server';
 import { serverContext } from '~/server-context';
@@ -178,8 +180,10 @@ function ClosedNote({ order }: { order: Order }) {
     return (
       <Alert tone="warning" title={title}>
         <p>
-          Nothing was charged, and the goods that were set aside for it have been released. What you
-          ordered is still in your cart, where you can check out again at the prices now.
+          Nothing was charged, and the goods that were set aside for it have been released.{' '}
+          {order.quote === null
+            ? 'What you ordered is still in your cart, where you can check out again at the prices now.'
+            : 'It was made from a quotation, whose page says whether it can be accepted again.'}
         </p>
       </Alert>
     );
@@ -193,7 +197,7 @@ function ClosedNote({ order }: { order: Order }) {
           {payment.paid !== null
             ? `${formatMoney(payment.paid)} was received for this order. `
             : 'A payment was received for this order. '}
-          The goods that were set aside for it have been released.
+          {goodsAfterCancellation(order)}
         </p>
         {order.refunds.length > 0 ? (
           <>
@@ -288,6 +292,7 @@ export default function CheckoutOrderPage({ loaderData, actionData }: Route.Comp
                 items={[
                   ['Order reference', <span className="font-mono">{placed.orderNumber}</span>],
                   ['Placed', formatDateTimeIST(placed.placedAt)],
+                  ...orderBusinessFacts(placed),
                   waiting
                     ? ['Waits for payment until', formatDateTimeIST(placed.expiresAt)]
                     : [
@@ -367,10 +372,21 @@ export default function CheckoutOrderPage({ loaderData, actionData }: Route.Comp
               ) : null
             ) : moneyWasReceived(placed) ? null : (
               <Section title="Order again">
-                <p>What you ordered is still in your cart.</p>
-                <p className="mt-3">
-                  <ButtonLink to="/cart">Go to the cart</ButtonLink>
-                </p>
+                {placed.quote === null ? (
+                  <>
+                    <p>What you ordered is still in your cart.</p>
+                    <p className="mt-3">
+                      <ButtonLink to="/cart">Go to the cart</ButtonLink>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>This order was made from a quotation, not from your cart.</p>
+                    <p className="mt-3">
+                      <ButtonLink to={quotePath(placed.quote.id)}>Go to the quotation</ButtonLink>
+                    </p>
+                  </>
+                )}
               </Section>
             )}
           </div>

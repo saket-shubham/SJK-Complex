@@ -4,6 +4,7 @@ import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { OrdersModule } from './modules/orders/index.js';
 import { OutboxModule } from './modules/outbox/index.js';
+import { QuotesModule } from './modules/quotes/index.js';
 import { AppConfig } from './platform/config/app-config.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/index.js';
@@ -35,6 +36,9 @@ export class WorkerModule {
         InventoryModule,
         // Likewise: the worker lapses orders that were not paid for in time.
         OrdersModule,
+        // Quotations: the emails to the buyer, and the sweep that expires a quotation whose
+        // date has passed.
+        QuotesModule,
       ],
     };
   }

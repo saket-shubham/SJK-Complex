@@ -205,10 +205,16 @@ describe('catalogue endpoints', () => {
       const raw = (await (await call('/products?pageSize=100')).json()) as {
         items: Record<string, unknown>[];
       };
-      const samples = raw.items.filter((product) => String(product.sku).startsWith('DEMO-'));
+      // The samples are found by their own addresses, and not by counting every `DEMO-` code:
+      // the test database is shared, and a browser test that failed half-way may have left a
+      // sample product of its own in the store.
+      const slugs = new Set(DEMO_PRODUCTS.map((product) => product.slug));
+      const samples = raw.items.filter((product) => slugs.has(String(product.slug)));
+      const demoCodes = raw.items.filter((product) => String(product.sku).startsWith('DEMO-'));
 
       expect(samples).toHaveLength(DEMO_PRODUCTS.length);
-      expect(samples.every((product) => product.demo === true)).toBe(true);
+      expect(samples.every((product) => String(product.sku).startsWith('DEMO-'))).toBe(true);
+      expect(demoCodes.every((product) => product.demo === true)).toBe(true);
       for (const product of raw.items) {
         // Exactly the fields of the contract: nothing like `inStock`, `rating` or `deliveryDays`
         // can appear before the system that would make it true exists.

@@ -30,8 +30,14 @@ const ACCOUNT_PAGES = [
   '/account/orders/0193e7a0-0000-7000-8000-0000000000aa/summary',
   '/account/returns',
   '/account/returns/new?order=0193e7a0-0000-7000-8000-0000000000aa',
-  // Not built yet, and still not open.
+  // Requests for a quotation, one of them, and one revision of it (Phase 9).
   '/account/quotes',
+  '/account/quotes/0193e7a0-0000-7000-8000-0000000000aa',
+  '/account/quotes/0193e7a0-0000-7000-8000-0000000000aa/revisions/1',
+  // What a buyer keeps for later (Phase 11).
+  '/account/wishlist',
+  '/account/purchase-lists',
+  '/account/purchase-lists/0193e7a0-0000-7000-8000-0000000000aa',
   // The checkout and a placed order are a buyer's own, though they sit in the store (Phase 7),
   // and so are the pages a buyer comes back to after paying (Phase 8).
   '/checkout',
@@ -50,6 +56,9 @@ const STAFF_PAGES = [
   '/admin/catalogue/import',
   '/admin/categories',
   '/admin/brands',
+  // Collections (Phase 11).
+  '/admin/collections',
+  '/admin/collections/0193e7a0-0000-7000-8000-0000000000aa',
   '/admin/inventory',
   '/admin/inventory/untracked',
   '/admin/inventory/warehouses',
@@ -62,12 +71,24 @@ const STAFF_PAGES = [
   '/admin/shipments',
   '/admin/returns',
   '/admin/returns/0193e7a0-0000-7000-8000-0000000000aa',
-  // Not built yet, and still not open.
+  // Quotations (Phase 9).
   '/admin/quotes',
+  '/admin/quotes/0193e7a0-0000-7000-8000-0000000000aa',
+  // Customers and reports (Phase 10). The file of a report is in backoffice.spec.ts.
   '/admin/customers',
+  '/admin/customers/0193e7a0-0000-7000-8000-0000000000aa',
+  '/admin/reports',
 ];
 
 const PRIVATE_API = [
+  '/admin/dashboard',
+  '/admin/customers',
+  '/admin/customers/0193e7a0-0000-7000-8000-0000000000aa',
+  '/admin/customers/0193e7a0-0000-7000-8000-0000000000aa/notes',
+  '/admin/orders/0193e7a0-0000-7000-8000-0000000000aa/notes',
+  '/admin/exports',
+  '/admin/exports/orders',
+  '/admin/exports/audit',
   '/me',
   '/me/addresses',
   '/me/business',
@@ -77,6 +98,12 @@ const PRIVATE_API = [
   '/admin/catalogue/products',
   '/admin/categories',
   '/admin/brands',
+  '/admin/collections',
+  '/admin/collections/0193e7a0-0000-7000-8000-0000000000aa',
+  '/me/wishlist',
+  '/me/wishlist/saved?slug=hex-bolt-m8-40mm-zinc',
+  '/me/purchase-lists',
+  '/me/purchase-lists/0193e7a0-0000-7000-8000-0000000000aa',
   '/admin/imports',
   '/admin/warehouses',
   '/admin/inventory',
@@ -96,6 +123,11 @@ const PRIVATE_API = [
   '/admin/shipments',
   '/admin/returns',
   '/admin/returns/0193e7a0-0000-7000-8000-0000000000aa',
+  '/me/quotes',
+  '/me/quotes/0193e7a0-0000-7000-8000-0000000000aa',
+  '/me/quotes/0193e7a0-0000-7000-8000-0000000000aa/revisions/1',
+  '/admin/quotes',
+  '/admin/quotes/0193e7a0-0000-7000-8000-0000000000aa',
 ];
 
 /** Asks for a page without following where it sends the visitor. */

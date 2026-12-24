@@ -49,6 +49,8 @@ export interface ReadyOrder {
   deliveryIsDemo: boolean;
   amounts: OrderAmounts;
   pricingHash: string;
+  /** The verified business the order is placed for. `null`: for the buyer alone. */
+  businessId: string | null;
 }
 
 /** The checkout as the server works it out now. */
@@ -182,7 +184,9 @@ export class CheckoutService {
           billTo,
           method,
           amounts,
+          buyingAs: cart.buyingAs,
         }),
+        businessId: cart.buyingAs.business?.id ?? null,
       };
     }
     return {
@@ -219,6 +223,7 @@ export class CheckoutService {
       pricingHash: state.ready?.pricingHash ?? null,
       paymentWindowMinutes: Math.max(1, Math.round(this.config.orders.paymentWindowSeconds / 60)),
       openOrder: state.cart.openOrder,
+      buyingAs: state.cart.buyingAs,
     };
   }
 }

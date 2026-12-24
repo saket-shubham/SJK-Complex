@@ -166,6 +166,7 @@ describe('what a cart answers', () => {
       unitPrice: money(24_000),
       lineTotal: money(48_000),
       quantityPrice: false,
+      businessPrice: false,
       priceWas: null,
       issue: null,
     };
@@ -175,6 +176,7 @@ describe('what a cart answers', () => {
       canCheckOut: true,
       guestCartWaiting: false,
       openOrder: null,
+      buyingAs: { audience: 'all', business: null },
     });
     expect(JSON.stringify(cart)).not.toMatch(/onHand|available|reserved/);
   });

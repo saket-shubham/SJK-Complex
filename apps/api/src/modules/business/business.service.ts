@@ -8,6 +8,7 @@ import type {
   BusinessApplication,
   BusinessDecision,
   BusinessStatus,
+  BuyingAs,
   MyBusinessResponse,
   PricingAudience,
 } from '@app/contracts';
@@ -98,6 +99,29 @@ export class BusinessService {
       where: { userId, status: 'active', business: { status: 'approved' } },
     });
     return approved > 0 ? 'business' : 'all';
+  }
+
+  /**
+   * For whom a person buys (Phase 9): the approved business they are an active member of,
+   * or nobody but themselves. The same condition as `pricingAudienceFor`, with the business
+   * named, so that a cart can say whose prices it shows and an order can record whom it
+   * was placed for. Read with the caller's transaction where there is one.
+   */
+  async buyerStanding(
+    userId: string | undefined,
+    reader: PrismaService | Prisma.TransactionClient = this.prisma,
+  ): Promise<BuyingAs> {
+    if (userId === undefined) return { audience: 'all', business: null };
+    const membership = await reader.membership.findFirst({
+      where: { userId, status: 'active', business: { status: 'approved' } },
+      select: { business: { select: { id: true, legalName: true } } },
+    });
+    return membership === null
+      ? { audience: 'all', business: null }
+      : {
+          audience: 'business',
+          business: { id: membership.business.id, name: membership.business.legalName },
+        };
   }
 
   async mine(userId: string): Promise<MyBusinessResponse> {
@@ -251,7 +275,18 @@ export class BusinessService {
 
   /** Applications and businesses, the longest-waiting first. */
   async list(query: AdminBusinessListQuery): Promise<AdminBusinessPage> {
-    const where = query.status !== undefined ? { status: query.status } : {};
+    const where = {
+      ...(query.status === undefined ? {} : { status: query.status }),
+      ...(query.q === undefined
+        ? {}
+        : {
+            OR: [
+              { legalName: { contains: query.q, mode: 'insensitive' as const } },
+              { tradeName: { contains: query.q, mode: 'insensitive' as const } },
+              { gstin: query.q.toUpperCase() },
+            ],
+          }),
+    };
     const [rows, total] = await Promise.all([
       this.prisma.business.findMany({
         where,

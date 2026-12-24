@@ -75,8 +75,12 @@ export function parseCsv(text: string): CsvResult {
   return { ok: true, rows };
 }
 
-/** Characters that make a spreadsheet program treat a cell as a formula. */
-const FORMULA_START = /^[=+@\t\r]|^-(?![\d.])/;
+/**
+ * Characters that make a spreadsheet program treat a cell as a formula. A minus sign is one of
+ * them unless the whole cell is a plain number: `-12.5` is a number, `-1-1` and
+ * `-2+3+cmd|' /C calc'!A0` are formulas that merely begin like one.
+ */
+const FORMULA_START = /^[=+@\t\r]|^-(?!\d+(\.\d+)?$)/;
 
 /**
  * One cell, safe to open in a spreadsheet program: a value that would be run as a formula

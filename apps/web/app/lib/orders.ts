@@ -30,6 +30,17 @@ export function moneyWasReceived(order: Pick<Order, 'payment' | 'refunds'>): boo
   );
 }
 
+/**
+ * What became of the goods of an order that was paid for and then cancelled. Goods that were
+ * only set aside were released. Goods that were sent and did not arrive were not: the page
+ * says what happened and claims nothing about where they are.
+ */
+export function goodsAfterCancellation(order: { shipment: { state: string } | null }): string {
+  return order.shipment?.state === 'undelivered'
+    ? 'The parcel was sent and did not reach you, so the order was cancelled.'
+    : 'The goods that were set aside for it have been released.';
+}
+
 /** True when a return may still be asked for at least one line of the order. */
 export function hasReturnableLine(order: Pick<Order, 'lines'>): boolean {
   return order.lines.some((line) => line.returnableQuantity > 0);

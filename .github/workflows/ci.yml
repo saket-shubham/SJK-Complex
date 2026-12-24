@@ -110,3 +110,48 @@ jobs:
             test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Builds the two container images of deploy/Dockerfile and starts the whole stack from empty
+  # volumes, behind HTTPS, the way docs/ops/PRODUCTION_LIKE_RUN.md describes. The stack's
+  # migration job must apply every migration to an empty database before anything else
+  # starts. Nothing is pushed, published or deployed, and no secret is used: the settings are
+  # generated in the job, and the images, containers and volumes go with the job's machine.
+  images:
+    name: Container images and the migration job
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The scripts in scripts/ops have no dependencies: no `npm ci` here.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Write a settings file with generated values
+        run: node scripts/ops/make-env.mjs
+
+      - name: Build the images
+        run: node scripts/ops/build-images.mjs --env-file deploy/production-like.env
+
+      - name: Start the stack, migrations first
+        run: node scripts/ops/stack.mjs deploy/production-like.env up -d --wait
+
+      - name: Load the reference data
+        run: node scripts/ops/stack.mjs deploy/production-like.env run --rm seed
+
+      - name: Smoke test
+        run: node scripts/ops/smoke.mjs --base https://localhost:8443 --ca-from-container hardware-prodlike-proxy-1
+
+      - name: Show the logs of the stack
+        if: ${{ failure() }}
+        run: node scripts/ops/stack.mjs deploy/production-like.env logs --no-color --tail 200
+
+      - name: Take the stack down
+        if: ${{ always() }}
+        run: node scripts/ops/stack.mjs deploy/production-like.env down -v

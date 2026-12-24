@@ -10,9 +10,10 @@ import {
   readOrderListState,
   readReturnListState,
   readShipmentListState,
+  returnListApiQuery,
   returnListHref,
+  shipmentListApiQuery,
   shipmentListHref,
-  stateListApiQuery,
   type OrderListState,
 } from './order-lists';
 
@@ -20,7 +21,15 @@ import {
 // address. A value that makes no sense is dropped without a word, and takes nothing with it.
 
 const orders = (query: string): OrderListState => readOrderListState(new URLSearchParams(query));
-const PLAIN: OrderListState = { status: null, attention: false, q: '', page: 1 };
+const BUYER = '0193e7a0-0000-7000-8000-0000000000b1';
+const PLAIN: OrderListState = {
+  status: null,
+  attention: false,
+  refund: null,
+  buyerId: null,
+  q: '',
+  page: 1,
+};
 
 describe('readOrderListState', () => {
   it('reads nothing from an address without choices', () => {
@@ -29,9 +38,13 @@ describe('readOrderListState', () => {
   });
 
   it('reads every choice', () => {
-    expect(orders('status=processing&attention=1&q=ORD-7&page=3')).toEqual({
+    expect(
+      orders(`status=processing&attention=1&refund=failed&buyerId=${BUYER}&q=ORD-7&page=3`),
+    ).toEqual({
       status: 'processing',
       attention: true,
+      refund: 'failed',
+      buyerId: BUYER,
       q: 'ORD-7',
       page: 3,
     });
@@ -54,6 +67,8 @@ describe('readOrderListState', () => {
     ['a status nobody offers', 'status=paid'],
     ['a status in capitals', 'status=SHIPPED'],
     ['attention that is not "1"', 'attention=yes'],
+    ['a refund that is not "failed"', 'refund=processed'],
+    ['a buyer that is not an id', 'buyerId=42'],
     ['a search longer than a reference can be', `q=${'A'.repeat(41)}`],
     ['a page that is not a number', 'page=two'],
     ['page zero', 'page=0'],
@@ -76,6 +91,8 @@ describe('readOrderListState', () => {
     expect(isFilteredOrderList(orders('status=shipped'))).toBe(true);
     expect(isFilteredOrderList(orders('attention=1'))).toBe(true);
     expect(isFilteredOrderList(orders('q=ORD'))).toBe(true);
+    expect(isFilteredOrderList(orders('refund=failed'))).toBe(true);
+    expect(isFilteredOrderList(orders(`buyerId=${BUYER}`))).toBe(true);
   });
 });
 
@@ -83,8 +100,17 @@ describe('orderListApiQuery', () => {
   it('always names the page and the page size, and a filter only when one is chosen', () => {
     expect(orderListApiQuery(PLAIN)).toBe(`page=1&pageSize=${STAFF_LIST_PAGE_SIZE}`);
     expect(
-      orderListApiQuery({ status: 'confirmed', attention: true, q: 'ORD 7&x=1', page: 2 }),
-    ).toBe(`page=2&pageSize=${STAFF_LIST_PAGE_SIZE}&status=confirmed&attention=1&q=ORD+7%26x%3D1`);
+      orderListApiQuery({
+        status: 'confirmed',
+        attention: true,
+        refund: 'failed',
+        buyerId: BUYER,
+        q: 'ORD 7&x=1',
+        page: 2,
+      }),
+    ).toBe(
+      `page=2&pageSize=${STAFF_LIST_PAGE_SIZE}&status=confirmed&attention=1&refund=failed&buyerId=${BUYER}&q=ORD+7%26x%3D1`,
+    );
   });
 });
 
@@ -103,7 +129,14 @@ describe('orderListHref', () => {
   });
 
   it('gives an address that reads back as the same choices', () => {
-    const state: OrderListState = { status: 'delivered', attention: true, q: 'a b&c', page: 7 };
+    const state: OrderListState = {
+      status: 'delivered',
+      attention: true,
+      refund: 'failed',
+      buyerId: BUYER,
+      q: 'a b&c',
+      page: 7,
+    };
     const href = orderListHref(state);
     expect(readOrderListState(new URL(href, 'http://site.invalid').searchParams)).toEqual(state);
   });
@@ -113,40 +146,57 @@ describe('the lists of shipments and returns', () => {
   const shipments = (query: string) => readShipmentListState(new URLSearchParams(query));
   const returns = (query: string) => readReturnListState(new URLSearchParams(query));
 
-  it('read a state and a page', () => {
-    expect(shipments('')).toEqual({ state: null, page: 1 });
-    expect(returns('')).toEqual({ state: null, page: 1 });
+  it('read a state, a search, a buyer and a page', () => {
+    expect(shipments('')).toEqual({ state: null, q: '', page: 1 });
+    expect(returns('')).toEqual({ state: null, buyerId: null, q: '', page: 1 });
     for (const state of SHIPMENT_STATES) {
-      expect(shipments(`state=${state}&page=2`)).toEqual({ state, page: 2 });
+      expect(shipments(`state=${state}&q=AWB&page=2`)).toEqual({ state, q: 'AWB', page: 2 });
     }
     for (const state of RETURN_STATES) {
-      expect(returns(`state=${state}&page=2`)).toEqual({ state, page: 2 });
+      expect(returns(`state=${state}&buyerId=${BUYER}&q=SO-1&page=2`)).toEqual({
+        state,
+        buyerId: BUYER,
+        q: 'SO-1',
+        page: 2,
+      });
     }
   });
 
-  it('drop a state of the other list, and a page that makes no sense, each on its own', () => {
-    expect(shipments('state=requested&page=2')).toEqual({ state: null, page: 2 });
-    expect(returns('state=preparing&page=2')).toEqual({ state: null, page: 2 });
-    expect(shipments('state=shipped&page=0')).toEqual({ state: 'shipped', page: 1 });
-    expect(returns('state=accepted&page=x')).toEqual({ state: 'accepted', page: 1 });
+  it('drop a state of the other list, and what makes no sense, each on its own', () => {
+    expect(shipments('state=requested&page=2')).toEqual({ state: null, q: '', page: 2 });
+    expect(returns('state=preparing&buyerId=x&page=2')).toEqual({
+      state: null,
+      buyerId: null,
+      q: '',
+      page: 2,
+    });
+    expect(shipments('state=shipped&page=0').page).toBe(1);
+    expect(returns('state=accepted&page=x').state).toBe('accepted');
   });
 
-  it('ask the API with the page, the page size and the state when one is chosen', () => {
-    expect(stateListApiQuery({ state: null, page: 1 })).toBe(
+  it('ask the API with the page, the page size and what is chosen', () => {
+    expect(shipmentListApiQuery({ state: null, q: '', page: 1 })).toBe(
       `page=1&pageSize=${STAFF_LIST_PAGE_SIZE}`,
     );
-    expect(stateListApiQuery({ state: 'shipped', page: 4 })).toBe(
-      `page=4&pageSize=${STAFF_LIST_PAGE_SIZE}&state=shipped`,
+    expect(shipmentListApiQuery({ state: 'exception', q: 'AWB', page: 4 })).toBe(
+      `page=4&pageSize=${STAFF_LIST_PAGE_SIZE}&state=exception&q=AWB`,
+    );
+    expect(returnListApiQuery({ state: 'requested', buyerId: BUYER, q: 'SO', page: 1 })).toBe(
+      `page=1&pageSize=${STAFF_LIST_PAGE_SIZE}&state=requested&buyerId=${BUYER}&q=SO`,
     );
   });
 
   it('have an address for each choice', () => {
-    expect(shipmentListHref(null)).toBe('/admin/shipments');
-    expect(shipmentListHref('preparing')).toBe('/admin/shipments?state=preparing');
-    expect(shipmentListHref('shipped', 2)).toBe('/admin/shipments?state=shipped&page=2');
-    expect(returnListHref(null)).toBe('/admin/returns');
-    expect(returnListHref(null, 3)).toBe('/admin/returns?page=3');
-    expect(returnListHref('requested')).toBe('/admin/returns?state=requested');
+    expect(shipmentListHref()).toBe('/admin/shipments');
+    expect(shipmentListHref({ state: 'exception' })).toBe('/admin/shipments?state=exception');
+    expect(shipmentListHref({ state: 'shipped', q: 'a b', page: 2 })).toBe(
+      '/admin/shipments?state=shipped&q=a+b&page=2',
+    );
+    expect(returnListHref()).toBe('/admin/returns');
+    expect(returnListHref({ page: 3 })).toBe('/admin/returns?page=3');
+    expect(returnListHref({ state: 'requested', buyerId: BUYER })).toBe(
+      `/admin/returns?state=requested&buyerId=${BUYER}`,
+    );
   });
 });
 

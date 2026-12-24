@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BasketDelivery, BasketDeliveryOption } from '@app/contracts';
+import type { BasketDelivery, BasketDeliveryOption, BuyingAs } from '@app/contracts';
 import { priceLine, type LineSource, type PricedLine } from '../cart/index.js';
 import {
   amountsOf,
@@ -24,6 +24,7 @@ function line(more: Partial<LineSource> = {}): PricedLine {
       minQuantity: 1,
       quantityStep: 1,
       bands: [],
+      businessBands: [],
       stock: [{ onHand: 10, reserved: 0, warehouse: { status: 'active' } }],
       sku: 'TEST-A',
       variantName: 'Pack of 2',
@@ -207,6 +208,7 @@ describe('pricingHashOf', () => {
     billTo: shipTo,
     method: { code: 'A', name: 'Carrier A' },
     amounts: amountsOf([line(), line({ sku: 'TEST-B', quantity: 3 })], 4_900),
+    buyingAs: { audience: 'all', business: null } as BuyingAs,
   };
 
   it('adds the order up in whole paise, with no tax', () => {
@@ -247,6 +249,15 @@ describe('pricingHashOf', () => {
       { amounts: { ...base.amounts, deliveryMinor: 5_000, totalMinor: 95_000 } },
     ],
     ['the buyer', { buyerId: '0193a5b0-0000-7000-8000-00000000000b' }],
+    [
+      'the buyer has become a business buyer',
+      {
+        buyingAs: {
+          audience: 'business',
+          business: { id: '0193a5b0-0000-7000-8000-00000000000c', name: 'Rao Interiors LLP' },
+        },
+      },
+    ],
   ] as const)('is another when %s differs', (_name, change) => {
     expect(pricingHashOf({ ...base, ...change } as typeof base)).not.toBe(pricingHashOf(base));
   });

@@ -1,0 +1,56 @@
+# What `docker build` may read (deploy/Dockerfile). Everything here stays out of the build and
+# so out of every image: secrets, tests, documents, and whatever a developer's machine built.
+
+# Settings and secrets. Only package manifests and source go into an image; settings reach a
+# container from its environment when it starts.
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.env
+deploy/
+
+# Installed and built on the machine that runs the build, never copied from this one.
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+**/.react-router
+apps/api/src/generated
+
+# Uploaded pictures (MEDIA_DIR) and anything else the API wrote while running here.
+apps/api/var
+
+# Tests and their output.
+**/*.spec.ts
+**/*.spec.tsx
+**/*.int-spec.ts
+apps/api/test
+apps/api/vitest.config.ts
+apps/web/app/test
+apps/web/vitest.config.ts
+packages/contracts/vitest.config.ts
+e2e
+playwright.config.ts
+playwright-report
+test-results
+blob-report
+
+# Documents, repository files and tools the build does not use.
+docs
+*.md
+.git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+.prettierignore
+.prettierrc.json
+.nvmrc
+eslint.config.mjs
+docker-compose.yml
+scripts/ops
+scripts/qa
+scripts/make-web-assets.mjs
+**/*.log

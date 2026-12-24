@@ -171,7 +171,8 @@ test.describe('giving and taking roles', () => {
     await openPage(admin, '/admin/audit');
     await admin.getByLabel('Kind of change').selectOption({ label: 'Staff roles changed' });
     await admin.getByRole('button', { name: 'Show' }).click();
-    await expect(admin).toHaveURL(/\/admin\/audit\?action=staff\.roles_changed$/);
+    // The form also sends its two empty dates (Phase 10), which narrow nothing.
+    await expect(admin).toHaveURL(/\/admin\/audit\?action=staff\.roles_changed(&|$)/);
     const entry = admin.getByRole('row').filter({ hasText: reason });
     await expect(entry).toContainText('Staff roles changed');
     await expect(entry).toContainText(/Demo Administrator|demo\.admin@shop\.example/);

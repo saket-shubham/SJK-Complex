@@ -12,32 +12,9 @@ import {
   type ReturnState,
   type ShipmentState,
 } from '@app/contracts';
-import type { z } from 'zod';
+import { listAddress, listApiQuery, readChoice, readPage } from './staff-lists';
 
-/** How many rows a page of one of these lists has. */
-export const STAFF_LIST_PAGE_SIZE = 25;
-
-/** The page number above which no list goes: beyond it an address is read as page 1. */
-const MAX_PAGE = 100_000;
-
-/** One value from the address, or nothing when it is missing, empty or fails its schema. */
-function read<T>(schema: z.ZodType<T>, value: string | null): T | undefined {
-  if (value === null || value.trim() === '') return undefined;
-  const parsed = schema.safeParse(value);
-  return parsed.success ? parsed.data : undefined;
-}
-
-function readPage(schema: z.ZodType<number>, value: string | null): number {
-  // Digits only: "1e3" and "0x10" are numbers to a computer and nonsense in an address.
-  if (value === null || !/^\d{1,6}$/.test(value)) return 1;
-  const page = read(schema, value) ?? 1;
-  return page > MAX_PAGE ? 1 : page;
-}
-
-function address(path: string, query: URLSearchParams): string {
-  const text = query.toString();
-  return text === '' ? path : `${path}?${text}`;
-}
+export { STAFF_LIST_PAGE_SIZE } from './staff-lists';
 
 /** How many pages a list of `total` rows has. Never fewer than one. */
 export function pageCountOf(list: { total: number; pageSize: number }): number {
@@ -51,6 +28,10 @@ export interface OrderListState {
   status: OrderStatus | null;
   /** Only orders with a payment that waits for staff. */
   attention: boolean;
+  /** `failed`: only orders with a refund the provider refused that nothing made good. */
+  refund: 'failed' | null;
+  /** Only the orders of one account. The customer's page links here. */
+  buyerId: string | null;
   /** Part of an order reference. Empty when nothing is searched for. */
   q: string;
   page: number;
@@ -59,86 +40,96 @@ export interface OrderListState {
 export function readOrderListState(params: URLSearchParams): OrderListState {
   const { shape } = adminOrderListQuerySchema;
   return {
-    status: read(shape.status, params.get('status')) ?? null,
-    attention: read(shape.attention, params.get('attention')) !== undefined,
-    q: read(shape.q, params.get('q')) ?? '',
-    page: readPage(shape.page, params.get('page')),
+    status: readChoice(shape.status, params.get('status')) ?? null,
+    attention: readChoice(shape.attention, params.get('attention')) !== undefined,
+    refund: readChoice(shape.refund, params.get('refund')) ?? null,
+    buyerId: readChoice(shape.buyerId, params.get('buyerId')) ?? null,
+    q: readChoice(shape.q, params.get('q')) ?? '',
+    page: readPage(params.get('page')),
   };
 }
 
 /** True when the list is narrowed in any way. */
 export function isFilteredOrderList(state: OrderListState): boolean {
-  return state.status !== null || state.attention || state.q !== '';
+  return orderListHref({ ...state, page: 1 }) !== orderListHref();
+}
+
+/** The choices as the address and the API name them, in one order. */
+function orderChoices(state: Partial<OrderListState>) {
+  return {
+    status: state.status,
+    attention: state.attention === true ? '1' : null,
+    refund: state.refund,
+    buyerId: state.buyerId,
+    q: state.q,
+  };
 }
 
 /** The query of `GET /admin/orders` for these choices. */
 export function orderListApiQuery(state: OrderListState): string {
-  const query = new URLSearchParams({
-    page: String(state.page),
-    pageSize: String(STAFF_LIST_PAGE_SIZE),
-  });
-  if (state.status !== null) query.set('status', state.status);
-  if (state.attention) query.set('attention', '1');
-  if (state.q !== '') query.set('q', state.q);
-  return query.toString();
+  return listApiQuery(orderChoices(state), state.page);
 }
 
 /** The address of the list of orders with these choices. Page 1 unless `state` says otherwise. */
 export function orderListHref(state: Partial<OrderListState> = {}): string {
-  const query = new URLSearchParams();
-  if (state.status !== undefined && state.status !== null) query.set('status', state.status);
-  if (state.attention === true) query.set('attention', '1');
-  if (state.q !== undefined && state.q !== '') query.set('q', state.q);
-  if (state.page !== undefined && state.page > 1) query.set('page', String(state.page));
-  return address('/admin/orders', query);
+  return listAddress('/admin/orders', orderChoices(state), state.page);
 }
 
-// --- Shipments and returns ----------------------------------------------------------------
+// --- Shipments ----------------------------------------------------------------------------
 
-/** A list with one filter, the state of its records, and pages. */
-export interface StateListState<State extends string> {
-  /** `null`: records in every state. */
-  state: State | null;
+export interface ShipmentListState {
+  /** `null`: shipments in every state. */
+  state: ShipmentState | null;
+  /** Part of an order reference or of the carrier's reference. */
+  q: string;
   page: number;
 }
 
-export function readShipmentListState(params: URLSearchParams): StateListState<ShipmentState> {
+export function readShipmentListState(params: URLSearchParams): ShipmentListState {
   const { shape } = adminShipmentListQuerySchema;
   return {
-    state: read(shape.state, params.get('state')) ?? null,
-    page: readPage(shape.page, params.get('page')),
+    state: readChoice(shape.state, params.get('state')) ?? null,
+    q: readChoice(shape.q, params.get('q')) ?? '',
+    page: readPage(params.get('page')),
   };
 }
 
-export function readReturnListState(params: URLSearchParams): StateListState<ReturnState> {
+/** The query of `GET /admin/shipments` for these choices. */
+export function shipmentListApiQuery({ state, q, page }: ShipmentListState): string {
+  return listApiQuery({ state, q }, page);
+}
+
+export function shipmentListHref({ state, q, page }: Partial<ShipmentListState> = {}): string {
+  return listAddress('/admin/shipments', { state, q }, page);
+}
+
+// --- Returns ------------------------------------------------------------------------------
+
+export interface ReturnListState {
+  /** `null`: returns in every state. */
+  state: ReturnState | null;
+  /** Only the returns of one account. The customer's page links here. */
+  buyerId: string | null;
+  /** Part of the reference of the order a return belongs to. */
+  q: string;
+  page: number;
+}
+
+export function readReturnListState(params: URLSearchParams): ReturnListState {
   const { shape } = adminReturnListQuerySchema;
   return {
-    state: read(shape.state, params.get('state')) ?? null,
-    page: readPage(shape.page, params.get('page')),
+    state: readChoice(shape.state, params.get('state')) ?? null,
+    buyerId: readChoice(shape.buyerId, params.get('buyerId')) ?? null,
+    q: readChoice(shape.q, params.get('q')) ?? '',
+    page: readPage(params.get('page')),
   };
 }
 
-/** The query of `GET /admin/shipments` or `GET /admin/returns` for these choices. */
-export function stateListApiQuery(state: StateListState<string>): string {
-  const query = new URLSearchParams({
-    page: String(state.page),
-    pageSize: String(STAFF_LIST_PAGE_SIZE),
-  });
-  if (state.state !== null) query.set('state', state.state);
-  return query.toString();
+/** The query of `GET /admin/returns` for these choices. */
+export function returnListApiQuery({ state, buyerId, q, page }: ReturnListState): string {
+  return listApiQuery({ state, buyerId, q }, page);
 }
 
-function stateListHref(path: string, state: string | null, page: number): string {
-  const query = new URLSearchParams();
-  if (state !== null) query.set('state', state);
-  if (page > 1) query.set('page', String(page));
-  return address(path, query);
-}
-
-export function shipmentListHref(state: ShipmentState | null, page = 1): string {
-  return stateListHref('/admin/shipments', state, page);
-}
-
-export function returnListHref(state: ReturnState | null, page = 1): string {
-  return stateListHref('/admin/returns', state, page);
+export function returnListHref({ state, buyerId, q, page }: Partial<ReturnListState> = {}): string {
+  return listAddress('/admin/returns', { state, buyerId, q }, page);
 }

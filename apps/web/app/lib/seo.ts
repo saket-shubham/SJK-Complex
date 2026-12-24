@@ -24,6 +24,14 @@ export interface PageMeta {
 }
 
 /**
+ * Whether a page may be indexed: the site's switch (SEARCH_INDEXING) and the page's own must
+ * both be on. The robots tag and the structured data of a page both follow this.
+ */
+export function isIndexed(site: SiteSettings | undefined, indexable: boolean): boolean {
+  return site?.indexing === true && indexable;
+}
+
+/**
  * The head tags of a page: title, description, what search engines may do, the canonical
  * address and the share preview.
  *
@@ -33,7 +41,7 @@ export interface PageMeta {
 export function pageMeta(site: SiteSettings | undefined, page: PageMeta): MetaDescriptor[] {
   const title = page.title === undefined ? SITE_NAME : `${page.title} | ${SITE_NAME}`;
   const description = page.description ?? SITE_DESCRIPTION;
-  const indexed = site?.indexing === true && page.indexable === true;
+  const indexed = isIndexed(site, page.indexable === true);
 
   const tags: MetaDescriptor[] = [
     { title },

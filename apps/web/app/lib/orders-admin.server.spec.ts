@@ -107,6 +107,8 @@ describe('the lists', () => {
     const result = await getAdminOrders(server, {
       status: 'confirmed',
       attention: true,
+      refund: null,
+      buyerId: null,
       q: 'ORD 7',
       page: 2,
     });
@@ -119,17 +121,17 @@ describe('the lists', () => {
   it('ask for shipments and returns with the state that is chosen', async () => {
     const asked = stubApi(() => json(PAGE));
     const { server } = testServer();
-    expect(await getAdminShipments(server, { state: 'shipped', page: 1 })).toEqual({
+    expect(await getAdminShipments(server, { state: 'shipped', q: 'AWB 1', page: 1 })).toEqual({
       status: 'ok',
       data: PAGE,
     });
-    expect(await getAdminReturns(server, { state: null, page: 3 })).toEqual({
+    expect(await getAdminReturns(server, { state: null, buyerId: ID, q: '', page: 3 })).toEqual({
       status: 'ok',
       data: PAGE,
     });
     expect(asked).toEqual([
-      `/admin/shipments?page=1&pageSize=${STAFF_LIST_PAGE_SIZE}&state=shipped`,
-      `/admin/returns?page=3&pageSize=${STAFF_LIST_PAGE_SIZE}`,
+      `/admin/shipments?page=1&pageSize=${STAFF_LIST_PAGE_SIZE}&state=shipped&q=AWB+1`,
+      `/admin/returns?page=3&pageSize=${STAFF_LIST_PAGE_SIZE}&buyerId=${ID}`,
     ]);
   });
 });

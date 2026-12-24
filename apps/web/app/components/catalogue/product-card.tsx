@@ -2,13 +2,17 @@ import type { ProductSummary } from '@app/contracts';
 import { Link } from 'react-router';
 import { LINK_CARD, STRETCHED_LINK } from '~/components/ui/card';
 import { Badge } from '~/components/ui/feedback';
+import { carryComparison } from '~/lib/compare';
 import { formatMoney, formatPack, formatPerPack, keepUnitsTogether } from '~/lib/format';
 import { CategoryIllustration } from './category-illustration';
+import { CompareLink } from './compare';
 
 interface ProductCardProps {
   product: ProductSummary;
   /** The heading level that fits the page's outline where the card is used. */
   heading?: 'h2' | 'h3';
+  /** The comparison under way, which the card's link carries to the product's page. */
+  comparison?: readonly string[] | undefined;
 }
 
 /**
@@ -20,7 +24,11 @@ interface ProductCardProps {
  * and a demo product is labelled as one. The picture is the category's drawing, not a
  * photograph of the item.
  */
-export function ProductCard({ product, heading: Heading = 'h3' }: ProductCardProps) {
+export function ProductCard({
+  product,
+  heading: Heading = 'h3',
+  comparison = [],
+}: ProductCardProps) {
   return (
     <article className={`${LINK_CARD} h-full`}>
       {/* The space at the top is the label's: it must not sit on the drawing. */}
@@ -42,7 +50,7 @@ export function ProductCard({ product, heading: Heading = 'h3' }: ProductCardPro
             that is kept together ("900 × 300 × 1500 mm") can be wider than a card on a
             phone: there it breaks, and does not stick out of the card. */}
         <Heading className="mt-1 font-sans text-base leading-snug font-semibold text-wrap wrap-anywhere">
-          <Link to={`/p/${product.slug}`} className={STRETCHED_LINK}>
+          <Link to={carryComparison(`/p/${product.slug}`, comparison)} className={STRETCHED_LINK}>
             {keepUnitsTogether(product.title)}
           </Link>
         </Heading>
@@ -74,19 +82,31 @@ export function ProductCard({ product, heading: Heading = 'h3' }: ProductCardPro
   );
 }
 
-/** Products as a grid: two to a row on a phone, three on a tablet, four on a wide screen. */
+/**
+ * Products as a grid: two to a row on a phone, three on a tablet, four on a wide screen.
+ * Given the comparison under way (an empty list when there is none), each product has a
+ * "Compare" link under its card.
+ */
 export function ProductGrid({
   products,
   heading,
+  comparison,
 }: {
   products: readonly ProductSummary[];
   heading?: 'h2' | 'h3';
+  comparison?: readonly string[];
 }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
-        <li key={product.slug}>
-          <ProductCard product={product} heading={heading} />
+        <li
+          key={product.slug}
+          className={comparison === undefined ? undefined : 'grid grid-rows-[1fr_auto]'}
+        >
+          <ProductCard product={product} heading={heading} comparison={comparison} />
+          {comparison !== undefined ? (
+            <CompareLink product={product} comparison={comparison} />
+          ) : null}
         </li>
       ))}
     </ul>

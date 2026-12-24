@@ -199,6 +199,11 @@ export const productDetailSchema = productSummarySchema.extend({
   /** Sizes and packs that are shown but cannot be ordered at present. Often empty. */
   unavailableVariants: z.array(unavailableVariantSchema),
   images: z.array(productImageSchema),
+  /**
+   * True when the product's brand has a page of its own (`/brands/<slug>`), so that a product
+   * page links the brand's name only where the link leads somewhere. Added in Phase 11.
+   */
+  brandPage: z.boolean().optional(),
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 

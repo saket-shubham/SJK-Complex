@@ -1,6 +1,7 @@
 import {
   packPriceFor,
   quantityProblem,
+  type BuyingAs,
   type Cart,
   type CartLine,
   type CartLineIssue,
@@ -35,6 +36,11 @@ export interface LineSource {
   quantityStep: number;
   /** The prices for larger quantities that anyone may have. */
   bands: readonly PriceBand[];
+  /**
+   * The prices for larger quantities kept for verified businesses (Phase 9). Empty unless
+   * the buyer is a business buyer: the caller decides that, from the database, on every read.
+   */
+  businessBands: readonly PriceBand[];
   stock: readonly StockForAvailability[];
   sku: string;
   variantName: string | null;
@@ -57,6 +63,8 @@ export interface PricedLine {
   unitPriceMinor: number | null;
   lineTotalMinor: number | null;
   quantityPrice: boolean;
+  /** True when the price is one kept for verified businesses, lower than what anyone pays. */
+  businessPrice: boolean;
   /** What the buyer was last shown, when that is not the price now. */
   priceWasMinor: number | null;
   issue: CartLineIssue | null;
@@ -70,12 +78,27 @@ export interface PricingOptions {
   checkStock: boolean;
 }
 
-/** The price of one pack of a line at its quantity now, in paise. */
-export function unitPriceOf(
+/** What anyone pays for one pack at this quantity, in paise. */
+function publicPriceOf(
   source: Pick<LineSource, 'basePriceMinor' | 'bands'>,
   quantity: number,
 ): number {
   return packPriceFor(source.basePriceMinor, source.bands, quantity);
+}
+
+/**
+ * The price of one pack of a line at its quantity now, in paise: the lowest that applies.
+ * A business buyer has the prices kept for verified businesses as well as everybody's, and
+ * never pays more than everybody does.
+ */
+export function unitPriceOf(
+  source: Pick<LineSource, 'basePriceMinor' | 'bands' | 'businessBands'>,
+  quantity: number,
+): number {
+  return Math.min(
+    publicPriceOf(source, quantity),
+    packPriceFor(source.basePriceMinor, source.businessBands, quantity),
+  );
 }
 
 function issueOf(source: LineSource, options: PricingOptions): CartLineIssue | null {
@@ -100,6 +123,7 @@ export function priceLine(source: LineSource, options: PricingOptions): PricedLi
       unitPriceMinor: null,
       lineTotalMinor: null,
       quantityPrice: false,
+      businessPrice: false,
       priceWasMinor: null,
       issue: 'NO_LONGER_SOLD',
     };
@@ -110,6 +134,7 @@ export function priceLine(source: LineSource, options: PricingOptions): PricedLi
     unitPriceMinor,
     lineTotalMinor: unitPriceMinor * source.quantity,
     quantityPrice: unitPriceMinor < source.basePriceMinor,
+    businessPrice: unitPriceMinor < publicPriceOf(source, source.quantity),
     priceWasMinor: source.seenPriceMinor === unitPriceMinor ? null : source.seenPriceMinor,
     issue: issueOf(source, options),
   };
@@ -145,14 +170,18 @@ export function toCartLine(line: PricedLine): CartLine {
     unitPrice: inrOrNull(line.unitPriceMinor),
     lineTotal: inrOrNull(line.lineTotalMinor),
     quantityPrice: line.quantityPrice,
+    businessPrice: line.businessPrice,
     priceWas: inrOrNull(line.priceWasMinor),
     issue: line.issue,
   };
 }
 
+/** Nobody but the buyer: what every visitor and every private customer buys as. */
+export const BUYING_AS_EVERYBODY: BuyingAs = { audience: 'all', business: null };
+
 export function toCart(
   lines: readonly PricedLine[],
-  extras: { guestCartWaiting: boolean; openOrder: OpenOrder | null },
+  extras: { guestCartWaiting: boolean; openOrder: OpenOrder | null; buyingAs: BuyingAs },
 ): Cart {
   return {
     lines: lines.map(toCartLine),
@@ -160,7 +189,12 @@ export function toCart(
     canCheckOut: lines.length > 0 && lines.every((line) => line.issue === null),
     guestCartWaiting: extras.guestCartWaiting,
     openOrder: extras.openOrder,
+    buyingAs: extras.buyingAs,
   };
 }
 
-export const EMPTY_CART: Cart = toCart([], { guestCartWaiting: false, openOrder: null });
+export const EMPTY_CART: Cart = toCart([], {
+  guestCartWaiting: false,
+  openOrder: null,
+  buyingAs: BUYING_AS_EVERYBODY,
+});

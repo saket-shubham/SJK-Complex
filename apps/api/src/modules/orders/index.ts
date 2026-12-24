@@ -3,5 +3,8 @@ export { OrdersService, HOLD_GRACE_SECONDS } from './orders.service.js';
 export { OrdersAdminService } from './orders-admin.service.js';
 export { ReturnsService } from './returns.service.js';
 export { stockReferenceOf } from './order-transitions.js';
+export { OrderHooks, type UnpaidOrderClosed, type UnpaidOrderListener } from './order-hooks.js';
+export { OrderWriter, type NewOrder, type NewOrderLine } from './order-writer.js';
+export { toOrderAddress, type AddressFacts, type OrderAmounts } from './checkout.pricing.js';
 export { ORDER_EVENTS } from './order.events.js';
 export { OrderSweeper, type OrderSweepResult } from './orders.sweeper.js';

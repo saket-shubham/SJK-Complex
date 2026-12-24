@@ -1,9 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import { importUploadSchema } from '@app/contracts';
 import { AppException } from '../errors/app-exception.js';
 import { requestIdMiddleware, requestIdOf } from './request-id.js';
-import { createValidationPipe, toFieldError } from './validation.js';
+import { createValidationPipe, nulPathIn, toFieldError } from './validation.js';
 
 function run(headers: Record<string, string | string[]>): { id: unknown; header: unknown } {
   const request = { headers } as unknown as IncomingMessage;
@@ -94,6 +95,44 @@ describe('validation pipe', () => {
       ['sku', 'TOO_SMALL'],
       ['quantity', 'TOO_SMALL'],
     ]);
+  });
+
+  it('refuses a NUL character in any text, wherever it is, and says where', async () => {
+    expect(nulPathIn({ name: 'Hinge', lines: [{ note: 'fine' }], quantity: 2 })).toBeNull();
+    expect(nulPathIn({ lines: [{ note: 'fi\u0000ne' }] })).toBe('lines.0.note');
+    expect(nulPathIn('ab\u0000')).toBe('');
+
+    for (const [value, type, data, path] of [
+      [{ sku: 'HNG\u0000-01', quantity: 4 }, 'body', undefined, 'sku'],
+      [{ q: 'ab\u0000' }, 'query', undefined, 'q'],
+      ['ab\u0000', 'param', 'id', 'id'],
+      // Also where no schema is declared, and in a field no schema knows.
+      [{ other: { deep: '\u0000' } }, 'body', undefined, 'other.deep'],
+    ] as const) {
+      const error = (await createValidationPipe()
+        .transform(value, { type, data, ...(type === 'body' && 'sku' in value ? { schema } : {}) })
+        .catch((caught: unknown) => caught)) as AppException;
+      expect(error).toBeInstanceOf(AppException);
+      expect(error.status).toBe(422);
+      expect(error.errors).toEqual([
+        { path, code: 'INVALID', message: 'Text may not hold the NUL character' },
+      ]);
+    }
+  });
+
+  it('leaves the text of an uploaded file to the import, which reads it itself', async () => {
+    const upload = { fileName: 'products.csv', content: 'sku\nHK\u0000-1' };
+    await expect(
+      createValidationPipe().transform(upload, { type: 'body', schema: importUploadSchema }),
+    ).resolves.toEqual(upload);
+    // Its other field is checked like any text.
+    const error = (await createValidationPipe()
+      .transform(
+        { fileName: 'pro\u0000ducts.csv', content: 'sku' },
+        { type: 'body', schema: importUploadSchema },
+      )
+      .catch((caught: unknown) => caught)) as AppException;
+    expect(error.errors?.map((fieldError) => fieldError.path)).toEqual(['fileName']);
   });
 
   it('leaves a parameter without a schema untouched', async () => {

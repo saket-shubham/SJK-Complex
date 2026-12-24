@@ -1,6 +1,6 @@
 # Development guide
 
-How to set the project up, run it, test it and change it. Written after Phase 1 (18 December 2026) and brought up to date after Phases 2 to 5 (19 December 2026). The commands below were run on Windows 11 with Node 26.14.0: all of them when the guide was first written, and in Phase 2 again the ones that phase added or changed and the ones every change needs. Two have never been run: `npm run db:reset`, which deletes data, and `npx playwright show-report`, which opens a browser window. The CI workflow runs the same checks on Ubuntu, but it has not run yet because nothing has been pushed.
+How to set the project up, run it, test it and change it. Written after Phase 1 (18 December 2026) and brought up to date with each phase since, last on 23 December 2026. The commands below were run on Windows 11 with Node 26.14.0: all of them when the guide was first written, and in Phase 2 again the ones that phase added or changed and the ones every change needs. Two have never been run: `npm run db:reset`, which deletes data, and `npx playwright show-report`, which opens a browser window. The CI workflow runs the same checks on Ubuntu, but it has not run yet because nothing has been pushed.
 
 ## 1. What you need
 
@@ -40,18 +40,18 @@ Then open:
 
 ### Demo accounts
 
-`npm run db:seed` creates seven accounts and two businesses for trying the site out. They exist only where `APP_ENV` is `local` or `test`; the settings check refuses `DEMO_USER_PASSWORD` in staging and production. Every name says "Demo", and the addresses end in `.example`, a domain that is reserved for examples and reaches nobody. All seven share the password in `DEMO_USER_PASSWORD` (`local-demo-password-1` in `.env.example`).
+`npm run db:seed` creates nine accounts and two businesses for trying the site out. They exist only where `APP_ENV` is `local` or `test`; the settings check refuses `DEMO_USER_PASSWORD` in staging and production. Every name says "Demo", and the addresses end in `.example`, a domain that is reserved for examples and reaches nobody. All nine share the password in `DEMO_USER_PASSWORD` (`local-demo-password-1` in `.env.example`).
 
 | Account | What it is |
 |---|---|
 | `demo.customer@shop.example` | A customer with a personal account |
 | `demo.business@shop.example` | Owner of "Demo Fit-Out Contractors (demo)", a verified business: a business buyer |
 | `demo.applicant@shop.example` | Owner of "Demo Hardware Traders (demo)", whose application is waiting for review: not a business buyer |
-| `demo.sales@shop.example` | Staff with the sales role: reviews business applications |
-| `demo.catalogue@shop.example` | Staff with the catalogue role: products, sizes, prices, pictures, imports, brands and the wording of categories |
+| `demo.sales@shop.example` | Staff with the sales role: reviews business applications, writes and publishes quotations, looks customers up and writes support notes, and takes the quotations report |
+| `demo.catalogue@shop.example` | Staff with the catalogue role: products, sizes, prices, pictures, imports, brands, the wording of categories, and collections (an administrator shows and hides a collection) |
 | `demo.inventory@shop.example` | Staff with the inventory role: stock, warehouses, suppliers, delivery areas, methods and charges |
-| `demo.orders@shop.example` | Staff with the order role: packs, sends and delivers orders, cancels them, refunds a payment that waits for staff, decides returns and records returned goods |
-| `demo.support@shop.example` | Staff with the support role: reads orders, shipments and returns, and accepts or refuses a return. Cannot move an order on or refund |
+| `demo.orders@shop.example` | Staff with the order role: packs, sends and delivers orders, cancels them, refunds a payment that waits for staff, decides returns and records returned goods; follows shipments, looks customers up, writes notes, reads quotations and takes the order reports |
+| `demo.support@shop.example` | Staff with the support role: reads orders, shipments and returns, and accepts or refuses a return; looks customers up, writes support notes and reads quotations. Cannot move an order on or refund, and takes no report |
 | `demo.admin@shop.example` | Administrator: everything, including roles, the audit log and the approval of suppliers |
 
 Running the seed again puts these accounts back as they were: the password, the roles, and two-step sign-in switched off. It does not touch any other account.
@@ -63,6 +63,7 @@ The seed also writes the catalogue ([ADR 0017](adr/0017-catalogue-as-built.md)):
 - **The eight launch categories with their specifications**, in every environment. They are reference data: the store has nothing to show without them.
 - **Three demo brands and forty demo products with seventy-five sizes**, only where demo data is allowed (`APP_ENV` `local` or `test`). Every one is marked as sample data, its codes start with `DEMO-`, and its brand's name ends in "(demo brand)". They have no pictures: the store has no picture it may use. Their stock is in the next section. One size, `DEMO-FF-5004-M12` of the hex nut, is "shown as unavailable", so that the product page has an example of one.
 - **Nineteen groups of words that mean the same** ("castor" and "caster", "tap" and "faucet"), in every environment, for the search ([ADR 0018](adr/0018-discovery-as-built.md)). They are in `apps/api/src/modules/catalogue/launch-synonyms.ts`; there is no screen for them yet, so a new group is added there, or to the `search_synonyms` table.
+- **Three sample collections** ("Fit an internal door", "Fit out a kitchen cabinet", "Put up shelves"), only where demo data is allowed ([ADR 0024](adr/0024-saved-lists-brands-collections-and-search-as-built.md)). They are in `apps/api/src/modules/catalogue/demo-collections.ts`.
 - **Eleven sample PIN codes** for the delivery check, only where demo data is allowed: ten in Bengaluru that the store "delivers to" (560001 is one) and one that is paused (560100). Any other PIN code answers "we do not deliver there yet".
 
 ### The stock, suppliers and delivery data the seed creates
@@ -132,7 +133,7 @@ The account must already be registered and have confirmed its email address. The
 | Test database | `npm run db:up` | 127.0.0.1:5433, database `hardware_test`, held in memory and emptied when the container stops |
 | Mail catcher (Mailpit) | `npm run db:up` | Takes mail on 127.0.0.1:1025, shows it at http://127.0.0.1:8025. Keeps the last 500 messages in memory; they are gone when it stops |
 
-The browser tests start their own copies, so they never collide with `npm run dev`: the API and a worker on port 3100 and three web servers on ports 4173 to 4175 (the normal one, one whose API address leads nowhere, and one configured as a launched site that search engines may index).
+The browser tests start their own copies, so they never collide with `npm run dev`: the API and a worker on port 3100, a second API on port 3101 where staff type the carrier by hand (`CARRIER_PROVIDER=manual`; the first books parcels with the carrier simulator), and four web servers on ports 4173 to 4176 (the normal one, one whose API address leads nowhere, one configured as a launched site that search engines may index, and one in front of the second API).
 
 Everything listens on 127.0.0.1 only. Nothing is reachable from other machines.
 
@@ -143,8 +144,8 @@ Run these from the repository root.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Web, API, worker and contracts in watch mode. An edit to API code restarts the API and worker; an edit to a page shows on the next request; an edit to the contracts reaches both |
-| `npm run check` | Everything CI checks except the browser tests: formatting, generated assets, lint, typecheck, unit and integration tests, production build. About a minute and a half |
-| `npm run test:e2e` | Builds, then runs the browser tests against the production build: every test at desktop (1440 px) and phone (360 px) size, and the layout and accessibility pass also at 768 and 1024 px. Needs the test database and the mail catcher. About a quarter of an hour |
+| `npm run check` | Everything CI checks except the browser tests: formatting, generated assets, lint, typecheck, unit and integration tests, production build. About ten minutes |
+| `npm run test:e2e` | Builds, then runs the browser tests against the production build: every test at desktop (1440 px) and phone (360 px) size, and the layout and accessibility pass also at 768 and 1024 px. Needs the test database and the mail catcher. About 47 minutes on the development machine with two browsers at a time (`npm run test:e2e -- --workers=2`). Empty the test database first if it has been through full runs before (`docker restart hardware-commerce-db-test-1`; it keeps nothing): some tests do not hold on a full one (known issue 117 of [PROJECT_STATUS.md](PROJECT_STATUS.md)) |
 | `npm run test` | Unit and integration tests in all workspaces. Needs the test database |
 | `npm run lint` | ESLint, no warnings allowed |
 | `npm run format` | Rewrites files to the Prettier style. `npm run format:check` only reports |
@@ -163,7 +164,7 @@ Database:
 | `npm run db:deploy` | Applies migrations that have not been applied yet. Never changes or creates a migration |
 | `npm run db:status` | Shows which migrations are applied |
 | `npm run db:migrate -w @app/api -- --name what_changed` | After editing `schema.prisma`: creates a new migration and applies it. Development only |
-| `npm run db:seed` | Builds the API and runs the seeders: the launch categories, and the demo accounts, businesses, brands, products, stock, delivery methods and suppliers. Safe to run again: it adds what is missing and overwrites nothing in the catalogue |
+| `npm run db:seed` | Builds the API and runs the seeders: the launch categories, and the demo accounts, businesses, brands, products, collections, stock, delivery methods and suppliers. Safe to run again: it adds what is missing and overwrites nothing in the catalogue |
 | `npm run admin:create -- name@example.com` | Makes the first administrator of an installation that has none (section 2) |
 | `npm run db:reset` | Deletes everything in the development database and re-applies the migrations. Asks first |
 
@@ -219,6 +220,10 @@ Each service validates its settings at start-up and refuses to start if one is m
 | `PAYMENT_WEBHOOK_TOLERANCE_SECONDS` | API | `300` | How old, or how far ahead, the signature of a payment provider's message may be (30 seconds to an hour). Outside it the message is refused |
 | `PAYMENT_SIMULATOR_LATE_SECONDS` | API, worker | `20` | Simulator only: how long "reports it late" waits before the report is sent |
 | `RETURN_WINDOW_DAYS` | API | `7` | For how many days after delivery a buyer may ask to return goods (0 to 365; 0 switches returns off). A working value, not an approved policy |
+| `QUOTE_MAX_VALIDITY_DAYS` | API, worker | `30` | The most days, counted from the day it is written, that a quotation may stay open to acceptance (1 to 365). A working value, not an approved commercial term |
+| `QUOTE_MAX_LINES` | API | `50` | The most lines a request for a quotation, and a quotation, may have (1 to 200) |
+| `CARRIER_PROVIDER` | API, worker | `manual` | Who books a consignment when an order is handed over. `manual`: staff type the carrier and its reference and record what happened. `simulator`: a stand-in that contacts nobody, for demonstrations and the browser tests; production refuses it ([ADR 0023](adr/0023-back-office-and-dispatch-as-built.md)). No real carrier is built |
+| `EXPORT_MAX_ROWS` | API | `5000` | The most rows a back-office report may hold (1 to 50,000). A report with more is refused whole, never cut short |
 | `WEB_HOST`, `WEB_PORT` | Web | `127.0.0.1`, `5173` | Where the web server listens |
 | `API_ORIGIN` | Web | required | Where the web server reaches the API |
 | `WEB_TRUST_PROXY_HOPS` | Web | `0` | Proxies in front of the web server |
@@ -254,7 +259,7 @@ apps/web                  web app
     components/catalogue/ product and category cards, drawings, list filters and order, size chooser
     components/account/   address and business forms, business status
     components/checkout/  the lines and totals of a cart, a checkout and an order
-    site/                 navigation, the table of built and planned routes, policy drafts
+    site/                 navigation, the route table (built pages; no planned ones today), policy drafts
     lib/                  API access, sessions and access checks, forms, page metadata, formatting
     app.css, styles/      design tokens and fonts
     test/                 test setup and helpers
@@ -277,7 +282,7 @@ Rules, each enforced by a test or by lint:
 | Request and response shapes are defined once, in `packages/contracts`, and used for validation, for the API reference and by the web app | Code review; the OpenAPI test checks the reference is generated from them |
 | The Prisma schema and the migrations describe the same database | `apps/api/test/database.int-spec.ts` |
 | Code in `apps/web/server` uses only TypeScript syntax that Node can strip (no enums, no parameter properties) and imports with the `.ts` extension | `erasableSyntaxOnly` in `apps/web/tsconfig.json` |
-| Every address the site answers is either a built page or a planned page listed with its phase, and the router and that list agree | `apps/web/app/site/route-table.spec.ts` |
+| Every address the site answers is listed in the route table, and the router and that list agree. The table can also hold planned pages with their phase; it holds none today | `apps/web/app/site/route-table.spec.ts` |
 | Every link in the header, footer, account menu and staff menu leads to an address the router answers | Same test, and `e2e/links.spec.ts` for every link on every page |
 | There is no seller address, in the route table or in the router | Same test |
 | A product card, a page or a planned route claims nothing about stock, ratings, sales, discounts, delivery times or certifications | `apps/web/app/components/catalogue/catalogue.spec.tsx`, `e2e/links.spec.ts` |
@@ -319,15 +324,16 @@ The tests cannot touch development data. They read their database only from `TES
 
 After a browser test run, screenshots are in `test-results/screenshots/<project>/` and a report is in `playwright-report/` (open it with `npx playwright show-report`). Both folders are ignored by Git.
 
-The browser tests run as seven projects, all set up in `playwright.config.ts`, which also sets every environment variable the servers need (no `.env` is read):
+The browser tests run as nine projects, all set up in `playwright.config.ts`, which also sets every environment variable the servers need (no `.env` is read):
 
 | Project | Width | Runs |
 |---|---|---|
-| `desktop-1440` | 1440 px | Every test file except the two below |
+| `desktop-1440` | 1440 px | Every test file except the three that need a server of their own (`api-down`, `indexing-on`, `manual-carrier`) |
 | `phone-360` | 360 px, touch | The same files. A check that does not depend on the width (links, page metadata) is skipped here |
 | `laptop-1024`, `tablet-768` | 1024 and 768 px | `e2e/layout.spec.ts` only |
 | `api-down-1440`, `api-down-360` | 1440 and 360 px | `e2e/api-down.spec.ts`, against the web server whose API cannot be reached |
 | `indexing-on` | 1440 px | `e2e/indexing-on.spec.ts`, against the web server configured as a launched site |
+| `manual-carrier-1440`, `manual-carrier-360` | 1440 and 360 px | `e2e/manual-carrier.spec.ts`, against the web server whose API has no carrier connected, so that staff type the carrier by hand |
 
 When writing a browser test:
 
@@ -359,7 +365,7 @@ Logs contain the method, the path without its query string, the status and the d
 
 ## 11. Continuous integration
 
-`.github/workflows/ci.yml` runs on every push: install from the lockfile, format check, generated-assets check, lint, typecheck, migrations onto an empty database, unit and integration tests, production build, browser tests. It uses a throwaway PostgreSQL container, a throwaway mail catcher and no secrets.
+`.github/workflows/ci.yml` runs on every push: install from the lockfile, format check, generated-assets check, lint, typecheck, migrations onto an empty database, unit and integration tests, production build, browser tests. It uses a throwaway PostgreSQL container, a throwaway mail catcher and no secrets. A second job, `images`, builds the container images, starts the production-like stack and runs the smoke test. Neither job has ever run, because nothing has been pushed.
 
 ## 12. When something does not work
 
@@ -389,3 +395,7 @@ Logs contain the method, the path without its query string, the status and the d
 | The delivery check names the town but lists no method | No charge is set for the area of that PIN code: `/admin/delivery/methods`, then a charge for the area |
 | A port is already in use | Another copy is running. Stop it, or change `API_PORT`, `WEB_PORT` or the `POSTGRES_PORT` values in `.env` |
 | `npm ci` fails on an install script | See section 10, step 3 |
+
+## 13. Operations
+
+Images, the production-like stack on this machine, backup and restore, deployment and rollback, monitoring and the runbooks are in [docs/ops](ops/README.md), with what was proven on a developer's machine and what is only written down. The files are in `deploy/` and `scripts/ops/`; the scripts need Docker and Node, and no `npm install`. The stack is a Compose project of its own (`hardware-prodlike`, HTTPS on port 8443) and never touches the development or test database. Nothing in there deploys anything.

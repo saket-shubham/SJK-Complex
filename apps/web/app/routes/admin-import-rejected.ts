@@ -25,13 +25,13 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
 
   // The name came from an upload. Only plain characters go into the header.
   const name = report.data.fileName.replace(/[^A-Za-z0-9._-]+/g, '-').slice(-80);
-  // The mark at the start tells a spreadsheet that the text is UTF-8.
+  // The mark at the start tells a spreadsheet that the text is UTF-8. The web server adds
+  // `X-Content-Type-Options: nosniff` to every answer.
   return new Response(`\uFEFF${report.data.content}`, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="${name === '' ? 'rejected.csv' : name}"`,
       'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
     },
   });
 }

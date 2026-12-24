@@ -15,7 +15,14 @@ export const BUILT_PATHS = [
   'c/:category',
   'search',
   'p/:slug',
+  // Products side by side (Phase 11)
+  'compare',
   'solutions/:segment',
+  // Brands and collections (Phase 11)
+  'brands',
+  'brands/:slug',
+  'collections',
+  'collections/:slug',
   'help',
   'contact',
   'policy/:slug',
@@ -41,6 +48,9 @@ export const BUILT_PATHS = [
   'forgot-password',
   'reset-password',
   'business/apply',
+  // Buying as a business, and asking for a quotation (Phase 9)
+  'business',
+  'bulk-quote',
   // A customer's own pages
   'account',
   'account/profile',
@@ -54,11 +64,25 @@ export const BUILT_PATHS = [
   'account/orders/:id/summary',
   'account/returns',
   'account/returns/new',
+  // A customer's quotations (Phase 9)
+  'account/quotes',
+  'account/quotes/:id',
+  'account/quotes/:id/revisions/:revisionNo',
+  // What a customer keeps for later (Phase 11)
+  'account/wishlist',
+  'account/purchase-lists',
+  'account/purchase-lists/:id',
   // The staff back office
+  'admin',
+  'admin/customers',
+  'admin/customers/:id',
   'admin/businesses',
   'admin/businesses/:id',
   'admin/settings',
   'admin/audit',
+  // Reports as files (Phase 10)
+  'admin/reports',
+  'admin/reports/:report/file.csv',
   // The catalogue, as staff manage it (Phase 4)
   'admin/catalogue',
   'admin/catalogue/new',
@@ -71,6 +95,8 @@ export const BUILT_PATHS = [
   'admin/categories',
   'admin/categories/:id',
   'admin/brands',
+  'admin/collections',
+  'admin/collections/:id',
   'admin/inventory',
   'admin/inventory/untracked',
   'admin/inventory/warehouses',
@@ -86,6 +112,9 @@ export const BUILT_PATHS = [
   'admin/shipments',
   'admin/returns',
   'admin/returns/:id',
+  // Quotations, as staff answer them (Phase 9)
+  'admin/quotes',
+  'admin/quotes/:id',
 ] as const;
 
 /** store: public pages. account: a customer's own pages. admin: the staff back office. */
@@ -116,172 +145,10 @@ export interface PlannedRoute {
  */
 export const PLANNED_ROUTES: readonly PlannedRoute[] = [
   // --- Public store -----------------------------------------------------------------------
-  {
-    id: 'bulk-quote',
-    path: 'bulk-quote',
-    title: 'Request a bulk quote',
-    phase: 9,
-    area: 'store',
-    requirement: 'FR-17',
-    summary:
-      'For larger orders you will send one list of what you need and receive a quotation to review, instead of buying item by item.',
-    points: [
-      'List items from the catalogue, or describe items you cannot find.',
-      'Give a quantity for each item and the PIN code for delivery.',
-      'Follow the request in your account and accept or decline the quotation there.',
-    ],
-  },
-  {
-    id: 'business',
-    path: 'business',
-    title: 'Business purchasing',
-    phase: 9,
-    area: 'store',
-    requirement: 'FR-16',
-    summary:
-      'An overview of buying as a company: how a business account is verified, what it changes, and how quotations work.',
-    points: [
-      'See what a verified business account offers.',
-      'Start a business account application.',
-      'Start a bulk quote request.',
-    ],
-  },
-  {
-    id: 'brands',
-    path: 'brands',
-    title: 'Brands',
-    phase: 11,
-    area: 'store',
-    requirement: 'FR-01',
-    summary: 'A list of the approved brands whose products are in the catalogue.',
-    points: ['Browse the catalogue brand by brand.'],
-  },
-  {
-    id: 'brand',
-    path: 'brands/:slug',
-    title: 'Brand',
-    phase: 11,
-    area: 'store',
-    requirement: 'FR-01',
-    summary: 'The products of one brand, with the same filters as a category page.',
-    points: ['See every product of the brand that is on sale.'],
-  },
-  {
-    id: 'compare',
-    path: 'compare',
-    title: 'Compare products',
-    phase: 11,
-    area: 'store',
-    requirement: 'FR-08',
-    summary:
-      'A side-by-side table of the products you choose, lined up specification by specification.',
-    points: [
-      'Compare size, material, finish and pack quantity.',
-      'See a blank, not a guess, where a specification is unknown.',
-    ],
-  },
 
   // --- A customer's own pages -------------------------------------------------------------
-  {
-    id: 'account-quotes',
-    path: 'account/quotes',
-    title: 'Quotes',
-    phase: 9,
-    area: 'account',
-    requirement: 'FR-17',
-    summary: 'Your bulk quote requests and the quotations sent in reply.',
-    points: ['See which requests are waiting, quoted, accepted or expired.'],
-  },
-  {
-    id: 'account-quote',
-    path: 'account/quotes/:id',
-    title: 'Quote details',
-    phase: 9,
-    area: 'account',
-    requirement: 'FR-19',
-    summary:
-      'One quotation: its items and prices, how long it is valid for, and the order it became.',
-    points: [
-      'Review the current version of the quotation.',
-      'Accept or decline it while it is valid.',
-    ],
-  },
-  {
-    id: 'account-wishlist',
-    path: 'account/wishlist',
-    title: 'Wishlist',
-    phase: 11,
-    area: 'account',
-    requirement: 'FR-08',
-    summary: 'Products you have saved to look at again.',
-    points: ['Save a product from its page.', 'Move a saved product to the cart.'],
-  },
-  {
-    id: 'account-purchase-lists',
-    path: 'account/purchase-lists',
-    title: 'Purchase lists',
-    phase: 11,
-    area: 'account',
-    requirement: 'FR-20',
-    summary: 'Named lists of items you buy regularly, for ordering again in a few steps.',
-    points: [
-      'Build a list for a project or a regular order.',
-      'Order from a list at the current prices. Nothing is ever charged automatically.',
-    ],
-  },
 
   // --- Staff back office ------------------------------------------------------------------
-  {
-    id: 'admin',
-    path: 'admin',
-    title: 'Dashboard',
-    phase: 10,
-    area: 'admin',
-    requirement: 'FR-22',
-    roles: 'Any member of staff',
-    summary: 'Orders, stock, quotes and exceptions that need attention today.',
-    points: [
-      'See counts taken from the database, never estimates.',
-      'Open the queue behind each count.',
-    ],
-  },
-  {
-    id: 'admin-quotes',
-    path: 'admin/quotes',
-    title: 'Quotes',
-    phase: 9,
-    area: 'admin',
-    requirement: 'FR-18',
-    roles: 'Sales staff, administrators',
-    summary: 'Bulk quote requests waiting for a quotation, and quotations already sent.',
-    points: [
-      'Price a request and publish the quotation with a validity date.',
-      'Revise a quotation; earlier versions are kept.',
-    ],
-  },
-  {
-    id: 'admin-customers',
-    path: 'admin/customers',
-    title: 'Customers',
-    phase: 10,
-    area: 'admin',
-    requirement: 'FR-22',
-    roles: 'Order staff, support staff, administrators',
-    summary:
-      'Look up a customer to help with an order. Only the details needed for that are shown.',
-    points: ['Find a customer by name, email address or order reference.'],
-  },
-  {
-    id: 'admin-reports',
-    path: 'admin/reports',
-    title: 'Reports',
-    phase: 10,
-    area: 'admin',
-    requirement: 'FR-23',
-    roles: 'Each role, for its own area',
-    summary: 'Exports of orders, stock and quotations.',
-    points: ['Download a report for your own area of work.'],
-  },
 ];
 
 /**

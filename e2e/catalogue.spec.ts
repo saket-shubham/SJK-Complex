@@ -282,7 +282,9 @@ test.describe('a product, from draft to the store and out again', () => {
     await page.getByRole('button', { name: 'Find' }).click();
     await expect(page).toHaveURL(new RegExp(`q=${product.sku}`));
 
-    const table = page.getByRole('region', { name: /^1 product, matching/ });
+    // Since Phase 10 every staff list words its caption the same way: the count, then what
+    // narrows it.
+    const table = page.getByRole('region', { name: /^1 product: matching/ });
     const row = table.getByRole('row').filter({ hasText: product.title });
     await expect(row).toContainText('Draft');
     await expect(row).toContainText('Demo');

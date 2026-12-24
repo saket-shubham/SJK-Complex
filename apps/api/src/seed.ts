@@ -3,6 +3,7 @@ import { PrismaClient } from './generated/prisma/client.js';
 import { demoBusinessesSeeder } from './modules/business/index.js';
 import {
   demoCatalogueSeeder,
+  demoCollectionsSeeder,
   demoParcelSizesSeeder,
   launchCategoriesSeeder,
   searchSynonymsSeeder,
@@ -26,6 +27,7 @@ const seeders: readonly Seeder[] = [
   launchCategoriesSeeder,
   searchSynonymsSeeder,
   demoCatalogueSeeder,
+  demoCollectionsSeeder,
   demoParcelSizesSeeder,
   demoPincodesSeeder,
   demoDeliveryMethodsSeeder,

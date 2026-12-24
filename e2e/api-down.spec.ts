@@ -113,7 +113,7 @@ test.describe('when the API cannot be reached', () => {
       '/help',
       '/contact',
       '/policy/delivery',
-      '/bulk-quote',
+      '/business',
       '/design-system',
       '/search',
       '/robots.txt',
@@ -159,8 +159,13 @@ test.describe('when the API cannot be reached', () => {
       '/account',
       '/account/orders',
       '/checkout',
+      // Pages of Phases 9 and 11 that show one thing to a visitor and another to an account
+      '/bulk-quote',
+      '/account/quotes',
+      '/account/wishlist',
       '/admin',
       '/admin/audit',
+      '/admin/quotes',
     ]) {
       const response = await openPage(page, path);
 

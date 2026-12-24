@@ -147,7 +147,17 @@ export function ShipmentFacts({ shipment }: { shipment: Shipment }) {
         items={[
           ['Shipment', SHIPMENT_STATE_LABELS[shipment.state]],
           ['Packing began', formatDateTimeIST(shipment.createdAt)],
-          ['Carrier', shipment.carrier],
+          [
+            'Carrier',
+            // The carrier simulator made the name and the reference up.
+            shipment.simulated && shipment.carrier !== null ? (
+              <>
+                {shipment.carrier} <Badge tone="demo">Demo</Badge>
+              </>
+            ) : (
+              shipment.carrier
+            ),
+          ],
           [
             'Carrier’s reference',
             shipment.trackingRef === null ? null : (

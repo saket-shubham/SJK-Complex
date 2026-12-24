@@ -251,6 +251,10 @@ export type StaffMember = z.infer<typeof staffMemberSchema>;
 
 /** Query of `GET /admin/users`. */
 export const staffListQuerySchema = z.object({
+  /** Part of a name or of an email address, in any case. */
+  q: z.string().trim().min(1).max(120).optional(),
+  /** Only the members of staff who hold this role. */
+  role: staffRoleSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { AuditAction, AuditListQuery, AuditPage } from '@app/contracts';
+import {
+  endOfUtcDay,
+  startOfUtcDay,
+  type AuditAction,
+  type AuditListQuery,
+  type AuditPage,
+} from '@app/contracts';
 import { PrismaService, type Prisma } from '../../platform/database/index.js';
 
 export interface AuditEntry {
@@ -12,15 +18,18 @@ export interface AuditEntry {
     | 'product'
     | 'category'
     | 'brand'
+    | 'collection'
     | 'import'
     | 'warehouse'
     | 'inventory'
     | 'supplier'
     | 'pincode'
     | 'delivery_method'
+    | 'quote'
     | 'order'
     | 'payment'
-    | 'return';
+    | 'return'
+    | 'report';
   targetId: string | null;
   /** Reference of the request, to find its log lines. */
   requestId?: string | null | undefined;
@@ -55,7 +64,19 @@ export class AuditService {
 
   /** One page of the log, newest first. */
   async list(query: AuditListQuery): Promise<AuditPage> {
-    const where = query.action !== undefined ? { action: query.action } : {};
+    const where = {
+      ...(query.action === undefined ? {} : { action: query.action }),
+      ...(query.targetType === undefined ? {} : { targetType: query.targetType }),
+      ...(query.targetId === undefined ? {} : { targetId: query.targetId }),
+      ...(query.from === undefined && query.to === undefined
+        ? {}
+        : {
+            occurredAt: {
+              ...(query.from === undefined ? {} : { gte: startOfUtcDay(query.from) }),
+              ...(query.to === undefined ? {} : { lt: endOfUtcDay(query.to) }),
+            },
+          }),
+    } satisfies Prisma.AuditEventWhereInput;
     const [rows, total] = await Promise.all([
       this.prisma.auditEvent.findMany({
         where,

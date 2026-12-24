@@ -98,11 +98,25 @@ export class AppConfig {
     /** For how many days after delivery a return may be asked for. */
     readonly returnWindowDays: number;
   };
+  readonly quotes: {
+    /** The most days from the day it is written that a quotation may stay open to acceptance. */
+    readonly maxValidityDays: number;
+    /** The most lines a request for a quotation, and a quotation, may have. */
+    readonly maxLines: number;
+  };
   readonly payments: {
     /** `null`: no provider is set up, and nothing can be paid for. */
     readonly provider: 'simulator' | null;
     readonly webhookToleranceSeconds: number;
     readonly simulatorLateSeconds: number;
+  };
+  readonly shipping: {
+    /** Who books a consignment when an order is handed over. */
+    readonly provider: 'manual' | 'simulator';
+  };
+  readonly exports: {
+    /** The most rows a report may hold. */
+    readonly maxRows: number;
   };
 
   constructor(env: Env) {
@@ -165,11 +179,17 @@ export class AppConfig {
       sweepIntervalMs: env.ORDER_SWEEP_INTERVAL_MS,
       returnWindowDays: env.RETURN_WINDOW_DAYS,
     };
+    this.quotes = {
+      maxValidityDays: env.QUOTE_MAX_VALIDITY_DAYS,
+      maxLines: env.QUOTE_MAX_LINES,
+    };
     this.payments = {
       provider: paymentProviderOf(env),
       webhookToleranceSeconds: env.PAYMENT_WEBHOOK_TOLERANCE_SECONDS,
       simulatorLateSeconds: env.PAYMENT_SIMULATOR_LATE_SECONDS,
     };
+    this.shipping = { provider: env.CARRIER_PROVIDER };
+    this.exports = { maxRows: env.EXPORT_MAX_ROWS };
   }
 
   /** Staging and production: the environments that are reachable from outside. */

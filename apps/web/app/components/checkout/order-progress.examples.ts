@@ -43,6 +43,8 @@ export const EXAMPLE_SHIPMENT: Shipment = {
   createdAt: '2026-12-14T09:00:00.000Z',
   shippedAt: '2026-12-15T06:15:00.000Z',
   deliveredAt: null,
+  simulated: false,
+  events: [],
 };
 
 export const EXAMPLE_REFUNDS: readonly Refund[] = [

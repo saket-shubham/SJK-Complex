@@ -20,6 +20,9 @@ import {
   ShipmentStatePill,
   canBeRefundedByStaff,
 } from '~/components/admin/orders';
+import { orderQuoteFacts } from '~/components/admin/quotes';
+import { SupportNotes } from '~/components/admin/support-notes';
+import { SimulatedHandOver, TrackingSection } from '~/components/admin/tracking';
 import { OrderLines, Totals } from '~/components/checkout/order-parts';
 import { TEXT_LINK } from '~/components/ui/button';
 import { Alert, Badge, ErrorState } from '~/components/ui/feedback';
@@ -35,7 +38,9 @@ import { PageHeader } from '~/components/ui/page-header';
 import { DetailList, Section } from '~/components/ui/section';
 import { DataTable, type Column } from '~/components/ui/table';
 import { apiSend } from '~/lib/api.server';
+import { addSupportNote, getSupportNotes } from '~/lib/backoffice.server';
 import { idOf } from '~/lib/catalogue-admin.server';
+import { readNotesPage } from '~/lib/customer-lists';
 import {
   cancelOrderFormSchema,
   refundPaymentFormSchema,
@@ -49,7 +54,9 @@ import { notFound } from '~/lib/not-found';
 import { getAdminOrder, holdsOneOf } from '~/lib/orders-admin.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { requireStaff } from '~/lib/session.server';
+import { handleShippingForm } from '~/lib/shipping.server';
 import { serverContext } from '~/server-context';
+import { ADD_NOTE } from '~/site/backoffice';
 import { ADMIN_ROOT } from '~/site/navigation';
 import { rereadWhenRefused } from '~/site/navigation-state';
 import type { Route } from './+types/admin-order';
@@ -69,14 +76,17 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { csrfToken, user } = await requireStaff(server, request, ...ORDER_READ_ROLES);
   const order = await getAdminOrder(server, params.id);
   if (order.status === 'not_found') notFound();
+  const notesPage = readNotesPage(new URL(request.url).searchParams);
+  const notes = await getSupportNotes(server, 'orders', params.id, notesPage);
   return data(
     {
       csrfToken,
       order,
+      notes,
       // Whether to offer the controls at all. The action and the API check again.
       mayChange: holdsOneOf(user, ORDER_WRITE_ROLES),
     },
-    { status: order.status === 'ok' ? 200 : 503 },
+    { status: order.status === 'ok' && notes.status === 'ok' ? 200 : 503 },
   );
 }
 
@@ -90,15 +100,19 @@ const DONE = {
 } as const;
 
 /**
- * Every change this page makes needs a role that may change orders; support staff, who may
- * read the page, are refused here before the API is asked, and the API refuses as well.
+ * Whoever may read an order may write a note about it. Every other change needs a role that
+ * may change orders; support staff, who may read the page, are refused here before the API is
+ * asked, and the API refuses as well.
  * No form names an amount: a refund is what remains of the payment, as the server works out.
  */
 export async function action({ request, params, context }: Route.ActionArgs) {
   const server = context.get(serverContext);
-  await requireStaff(server, request, ...ORDER_WRITE_ROLES);
-  const base = `/admin/orders/${idOf(params.id)}`;
+  await requireStaff(server, request, ...ORDER_READ_ROLES);
+  const id = idOf(params.id);
+  const base = `/admin/orders/${id}`;
   const form = await readForm(request);
+  if (form.intent === ADD_NOTE) return addSupportNote(server, form, 'orders', id);
+  await requireStaff(server, request, ...ORDER_WRITE_ROLES);
   const { csrfToken } = form;
 
   switch (form.intent) {
@@ -163,8 +177,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       return success(form, DONE.refund);
     }
     default:
-      return rejected(
-        failure(form, { message: 'This form was not recognised. Nothing was changed.' }),
+      // The forms of the tracking section, or none that this page has.
+      return (
+        (await handleShippingForm(server, form, base)) ??
+        rejected(failure(form, { message: 'This form was not recognised. Nothing was changed.' }))
       );
   }
 }
@@ -205,7 +221,14 @@ function Standing({ order }: { order: AdminOrder }) {
           ],
           ['Payment received', moment(order.confirmedAt, 'Not received')],
           ['Closed', moment(order.closedAt, 'Still under way')],
-          ['Buyer', order.buyer.fullName],
+          [
+            'Buyer',
+            // Whoever may read an order may look its buyer up (`CUSTOMER_READ_ROLES`).
+            <Link key="buyer" to={`/admin/customers/${order.buyer.id}`} className={TEXT_LINK}>
+              {order.buyer.fullName}
+            </Link>,
+          ],
+          ...orderQuoteFacts(order),
           [
             'Order summary',
             order.summaryNumber === null ? (
@@ -236,8 +259,8 @@ function ShipForm({ csrfToken, outcome }: Omit<PartProps, 'order'>) {
     <div>
       <h3 className="text-lg">Hand to the carrier</h3>
       <p className="mt-1 mb-4 max-w-prose text-ink-muted">
-        This takes the goods out of stock: the packs held for the order leave the count of the
-        warehouse. It cannot be undone, and the order can no longer be cancelled.
+        The goods leave the stock: the packs held for the order leave the count of the warehouse. It
+        cannot be undone, and the order can no longer be cancelled.
       </p>
       <ValidatedForm kit={kit} csrfToken={csrfToken} intent="ship" labels={SHIP_LABELS}>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -270,6 +293,9 @@ function ShipForm({ csrfToken, outcome }: Omit<PartProps, 'order'>) {
 function nothingToDo(order: AdminOrder): string {
   if (order.status === 'pending_payment') {
     return 'There is nothing to do yet: the order waits for its payment. Only a payment that the provider confirms to the server moves it on.';
+  }
+  if (order.actions.resolveShipment) {
+    return 'The carrier reported a problem with the shipment. Whether to send it again or to give it up is decided under “Tracking”.';
   }
   if (order.closedAt !== null) {
     return `Nothing more can be done to this order: it is closed (${ORDER_STATUS_LABELS[order.status]}).`;
@@ -309,7 +335,13 @@ function NextStep({ order, csrfToken, outcome, mayChange }: PartProps & { mayCha
             </div>
           ) : null}
           {/* Keyed by what is stored, so that the boxes are empty again after a save. */}
-          {ship ? <ShipForm key={order.status} csrfToken={csrfToken} outcome={outcome} /> : null}
+          {ship ? (
+            order.dispatch.sandbox ? (
+              <SimulatedHandOver csrfToken={csrfToken} outcome={outcome} />
+            ) : (
+              <ShipForm key={order.status} csrfToken={csrfToken} outcome={outcome} />
+            )
+          ) : null}
           {deliver ? (
             <div>
               <p className="mb-3 max-w-prose">
@@ -475,7 +507,16 @@ function Delivery({ order }: { order: AdminOrder }) {
           <DetailList
             items={[
               ['State', <ShipmentStatePill key="state" state={shipment.state} />],
-              ['Carrier', shipment.carrier],
+              [
+                'Carrier',
+                shipment.simulated && shipment.carrier !== null ? (
+                  <span key="carrier">
+                    {shipment.carrier} <Badge tone="demo">Demo</Badge>
+                  </span>
+                ) : (
+                  shipment.carrier
+                ),
+              ],
               [
                 "Carrier's reference",
                 shipment.trackingRef === null ? null : (
@@ -524,7 +565,7 @@ const RETURN_COLUMNS: readonly Column<OrderReturn>[] = [
  * because the work needs them; no email address is sent to this page.
  */
 export default function AdminOrderPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { csrfToken, order, mayChange } = loaderData;
+  const { csrfToken, order, notes, mayChange } = loaderData;
 
   if (order.status !== 'ok') {
     return (
@@ -594,6 +635,13 @@ export default function AdminOrderPage({ loaderData, actionData }: Route.Compone
 
         <NextStep order={placed} csrfToken={csrfToken} outcome={actionData} mayChange={mayChange} />
 
+        <TrackingSection
+          order={placed}
+          csrfToken={csrfToken}
+          outcome={actionData}
+          mayChange={mayChange}
+        />
+
         <Section
           title="What was ordered"
           description="As it was when the order was placed: later changes to a product or a price do not reach it."
@@ -637,6 +685,14 @@ export default function AdminOrderPage({ loaderData, actionData }: Route.Compone
         {mayChange && placed.actions.cancel ? (
           <CancelForm key={placed.status} csrfToken={csrfToken} outcome={actionData} />
         ) : null}
+
+        <SupportNotes
+          about="order"
+          record={`/admin/orders/${placed.id}`}
+          notes={notes}
+          csrfToken={csrfToken}
+          outcome={actionData}
+        />
 
         <Section
           id="history"

@@ -6,21 +6,32 @@ import {
   type AdminOrderPage,
   type AdminShipmentListQuery,
   type AdminShipmentPage,
-  type ShipOrderRequest,
+  type HandOverRequest,
+  type RecordTrackingRequest,
+  type ResolveShipmentRequest,
 } from '@app/contracts';
 import { PrismaService, type Prisma } from '../../platform/database/index.js';
 import { AppException } from '../../platform/errors/app-exception.js';
 import { PaymentsService } from '../payments/index.js';
+import { Carriers } from '../shipping/index.js';
 import { OrderTransitions, type StaffActor } from './order-transitions.js';
 import {
   ORDER_VIEW,
   actorOf,
   inr,
   isDemoOrder,
+  originOf,
   toLine,
   toShipment,
   totalsOf,
 } from './order-view.js';
+import { ShipmentTracking } from './shipment-tracking.js';
+import {
+  SHIPMENT_VIEW,
+  problemOf,
+  recordableKinds,
+  toAdminTrackingEvent,
+} from './tracking-events.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -45,14 +56,24 @@ export class OrdersAdminService {
     private readonly prisma: PrismaService,
     private readonly payments: PaymentsService,
     private readonly transitions: OrderTransitions,
+    private readonly tracking: ShipmentTracking,
+    private readonly carriers: Carriers,
   ) {}
 
   async list(query: AdminOrderListQuery): Promise<AdminOrderPage> {
     const attention = await this.payments.ordersNeedingAttention(this.prisma);
     const flagged = new Set(attention);
+    // The two filters by reference are both conditions on the order's id.
+    const refused =
+      query.refund === undefined ? null : await this.payments.ordersWithRefusedRefund(this.prisma);
+    const chosen = [
+      ...(query.attention === undefined ? [] : [{ id: { in: attention } }]),
+      ...(refused === null ? [] : [{ id: { in: refused } }]),
+    ];
     const where = {
       ...(query.status === undefined ? {} : { status: query.status }),
-      ...(query.attention === undefined ? {} : { id: { in: attention } }),
+      ...(chosen.length === 0 ? {} : { AND: chosen }),
+      ...(query.buyerId === undefined ? {} : { buyerId: query.buyerId }),
       ...(query.q === undefined
         ? {}
         : { orderNumber: { contains: query.q.toUpperCase(), mode: 'insensitive' as const } }),
@@ -119,6 +140,10 @@ export class OrdersAdminService {
     for (const refund of money.refunds) {
       if (refund.requestedById !== null) staffIds.add(refund.requestedById);
     }
+    for (const event of row.shipment?.events ?? []) {
+      if (event.actorId !== null) staffIds.add(event.actorId);
+    }
+    const noteCount = await this.prisma.supportNote.count({ where: { orderId } });
     const staff = await this.prisma.user.findMany({
       where: { id: { in: [...staffIds] } },
       select: { id: true, fullName: true },
@@ -148,7 +173,16 @@ export class OrdersAdminService {
         ...refund,
         requestedBy: requestedById === null ? null : (nameOf.get(requestedById) ?? null),
       })),
-      shipment: row.shipment === null ? null : toShipment(row.shipment),
+      shipment:
+        row.shipment === null
+          ? null
+          : {
+              ...toShipment(row.shipment),
+              provider: row.shipment.provider,
+              events: row.shipment.events.map((event) => toAdminTrackingEvent(event, nameOf)),
+              problem: problemOf(row.shipment.state, row.shipment.events),
+            },
+      dispatch: this.carriers.info(),
       history: row.history.map((step) => {
         const by = actorOf(step.actorId, row.buyerId);
         return {
@@ -167,12 +201,21 @@ export class OrdersAdminService {
         createdAt: one.createdAt.toISOString(),
       })),
       summaryNumber: row.document?.number ?? null,
+      ...originOf(row),
       actions: {
         startPacking: row.status === 'confirmed',
         ship: row.status === 'processing',
-        deliver: row.status === 'shipped',
+        // A shipment under review is sent again or given up before anything else.
+        deliver: row.status === 'shipped' && row.shipment?.state !== 'exception',
         cancel: row.status === 'confirmed' || row.status === 'processing',
+        tracking: recordableKinds(
+          row.status,
+          row.shipment?.state ?? null,
+          row.shipment?.events ?? [],
+        ),
+        resolveShipment: row.status === 'shipped' && row.shipment?.state === 'exception',
       },
+      noteCount,
       demo: isDemoOrder(row),
     };
   }
@@ -183,9 +226,31 @@ export class OrdersAdminService {
     );
   }
 
-  ship(orderId: string, details: ShipOrderRequest, staff: StaffActor): Promise<AdminOrder> {
+  ship(orderId: string, details: HandOverRequest, staff: StaffActor): Promise<AdminOrder> {
     return this.change(orderId, (transaction, order, now) =>
       this.transitions.ship(transaction, order, details, staff, now),
+    );
+  }
+
+  /** Records what the carrier reported about the order's shipment. */
+  recordTracking(
+    orderId: string,
+    body: RecordTrackingRequest,
+    staff: StaffActor,
+  ): Promise<AdminOrder> {
+    return this.change(orderId, (transaction, order, now) =>
+      this.tracking.record(transaction, order, body, staff, now),
+    );
+  }
+
+  /** Decides about a shipment the carrier reported a problem with. */
+  resolveShipment(
+    orderId: string,
+    body: ResolveShipmentRequest,
+    staff: StaffActor,
+  ): Promise<AdminOrder> {
+    return this.change(orderId, (transaction, order, now) =>
+      this.tracking.resolve(transaction, order, body, staff, now),
     );
   }
 
@@ -215,7 +280,17 @@ export class OrdersAdminService {
 
   /** Shipments, the ones that began to be packed first at the top. */
   async shipments(query: AdminShipmentListQuery): Promise<AdminShipmentPage> {
-    const where = query.state === undefined ? {} : { state: query.state };
+    const where = {
+      ...(query.state === undefined ? {} : { state: query.state }),
+      ...(query.q === undefined
+        ? {}
+        : {
+            OR: [
+              { order: { orderNumber: { contains: query.q, mode: 'insensitive' as const } } },
+              { trackingRef: { contains: query.q, mode: 'insensitive' as const } },
+            ],
+          }),
+    } satisfies Prisma.ShipmentWhereInput;
     const [rows, total] = await Promise.all([
       this.prisma.shipment.findMany({
         where,
@@ -223,6 +298,7 @@ export class OrdersAdminService {
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
         include: {
+          ...SHIPMENT_VIEW,
           order: {
             select: {
               orderNumber: true,
@@ -247,6 +323,7 @@ export class OrdersAdminService {
           city: shipTo.city,
           pinCode: shipTo.pinCode,
           deliveryMethod: row.order.deliveryMethodName,
+          problem: problemOf(row.state, row.events),
           demo: isDemoOrder(row.order),
         };
       }),

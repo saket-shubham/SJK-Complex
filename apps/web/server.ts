@@ -6,12 +6,13 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import express, { type RequestHandler } from 'express';
+import type { RequestHandler } from 'express';
 import { createApp } from './server/create-app.ts';
 import { ConfigError, loadWebConfig, type WebConfig, type WebMode } from './server/env.ts';
 import { cspNonceOf, parseCookies, requestIdOf, singleHeader } from './server/http.ts';
 import { createLogger, type Logger } from './server/logger.ts';
 import type { RenderModule } from './server/render.ts';
+import { builtFiles } from './server/static-files.ts';
 
 const WEB_ROOT = import.meta.dirname;
 const BUILD_DIR = resolve(WEB_ROOT, 'build');
@@ -92,18 +93,8 @@ async function productionParts(config: WebConfig, log: Logger): Promise<Parts> {
   }
   const render = (await import(pathToFileURL(entry).href)) as RenderModule;
 
-  const assets = express.Router();
-  // File names under /assets contain a hash of their content, so they can be cached for good.
-  assets.use(
-    '/assets',
-    express.static(resolve(BUILD_DIR, 'client/assets'), { immutable: true, maxAge: '1y' }),
-  );
-  // A missing asset is answered here, cheaply, instead of rendering a whole "not found" page.
-  assets.use('/assets', (_request, response) => {
-    response.status(404).type('text/plain').send('Not found\n');
-  });
-  // Everything from `public/`, such as the favicon.
-  assets.use(express.static(resolve(BUILD_DIR, 'client'), { index: false, maxAge: '1h' }));
+  // The built files, each with the lifetime its name allows (server/static-files.ts).
+  const assets = builtFiles(resolve(BUILD_DIR, 'client'));
 
   return { assets, pages: pageHandlerFrom(render, config, log), close: () => Promise.resolve() };
 }

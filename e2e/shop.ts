@@ -184,7 +184,7 @@ export async function openShop(options: ShopOptions = {}): Promise<Shop> {
   });
 
   const zone = `e2e-${id.toLowerCase()}`;
-  const pincode = newPincode();
+  let pincode = newPincode();
   const methodName = `Zzq carrier ${id}`;
   const rest = await asInventoryStaff(async (context) => {
     const code = `E2E-${id}`;
@@ -200,12 +200,20 @@ export async function openShop(options: ShopOptions = {}): Promise<Shop> {
       openingQuantity: options.stock ?? 20,
       lowStockThreshold: 0,
     });
-    await sent(context, 'POST', '/admin/delivery/pincodes', {
-      pincodes: [pincode],
-      city: CITY,
-      state: STATE,
-      zone,
-    });
+    // The test database keeps the switched-off PIN codes of every earlier run, and the API
+    // leaves a code that is already listed as it is. So a code counts only once the answer
+    // says it was added; otherwise another one is drawn.
+    for (let attempt = 1; ; attempt += 1) {
+      const answer = await sent<{ added: string[] }>(context, 'POST', '/admin/delivery/pincodes', {
+        pincodes: [pincode],
+        city: CITY,
+        state: STATE,
+        zone,
+      });
+      if (answer.added.includes(pincode)) break;
+      if (attempt === 10) throw new Error('No unused PIN code was found for the test shop');
+      pincode = newPincode();
+    }
     const method = await sent<{ id: string }>(context, 'POST', '/admin/delivery/methods', {
       code: `E2E-${id}`,
       name: methodName,

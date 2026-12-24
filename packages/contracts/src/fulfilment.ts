@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { moneySchema, packSchema } from './catalogue.js';
 import { refundStatusSchema } from './payments.js';
+import { trackingEventSchema } from './tracking.js';
 
 // Shipments and returns.
 //
@@ -11,11 +12,22 @@ import { refundStatusSchema } from './payments.js';
 // --- Shipments ----------------------------------------------------------------------------
 
 /**
- *   preparing  the goods are being packed
- *   shipped    handed to the carrier
- *   delivered  the carrier, or the buyer, confirmed delivery
+ *   preparing    the goods are being packed
+ *   shipped      handed to the carrier
+ *   delivered    the carrier, or the buyer, confirmed delivery
+ *   exception    the carrier reported a problem; a member of staff must look (Phase 10)
+ *   undelivered  it never reached the buyer; staff gave it up and the order was cancelled
+ *
+ * A shipment goes from `preparing` to `shipped`, from `shipped` to `delivered` or
+ * `exception`, and from `exception` back to `shipped` (sent again) or to `undelivered`.
  */
-export const SHIPMENT_STATES = ['preparing', 'shipped', 'delivered'] as const;
+export const SHIPMENT_STATES = [
+  'preparing',
+  'shipped',
+  'delivered',
+  'exception',
+  'undelivered',
+] as const;
 export const shipmentStateSchema = z.enum(SHIPMENT_STATES);
 export type ShipmentState = z.infer<typeof shipmentStateSchema>;
 
@@ -23,6 +35,8 @@ export const SHIPMENT_STATE_LABELS: Record<ShipmentState, string> = {
   preparing: 'Being packed',
   shipped: 'Sent',
   delivered: 'Delivered',
+  exception: 'Delivery problem, being looked into',
+  undelivered: 'Not delivered',
 };
 
 /** The shipment of an order, as its buyer sees it. */
@@ -35,10 +49,20 @@ export const shipmentSchema = z.object({
   createdAt: z.iso.datetime(),
   shippedAt: z.iso.datetime().nullable(),
   deliveredAt: z.iso.datetime().nullable(),
+  /**
+   * True when the carrier simulator booked it: the carrier's name and the reference are
+   * sample data and nothing was really carried. A page that shows them says "Demo".
+   */
+  simulated: z.boolean(),
+  /** What happened to it since it was handed over, oldest first. Never a time to come. */
+  events: z.array(trackingEventSchema),
 });
 export type Shipment = z.infer<typeof shipmentSchema>;
 
-/** `POST /admin/orders/:id/ship` */
+/**
+ * `POST /admin/orders/:id/ship`, where staff enter the carrier by hand
+ * (`CARRIER_PROVIDER=manual`): who carries the order and, if there is one, its reference.
+ */
 export const shipOrderRequestSchema = z.object({
   carrier: z.string().trim().min(2, 'Name the carrier').max(80, 'Use at most 80 characters'),
   trackingRef: z
@@ -51,6 +75,38 @@ export const shipOrderRequestSchema = z.object({
     .default(null),
 });
 export type ShipOrderRequest = z.infer<typeof shipOrderRequestSchema>;
+
+const optionalCarrier = z
+  .string()
+  .trim()
+  .max(80, 'Use at most 80 characters')
+  .refine((value) => value === '' || value.length >= 2, 'Name the carrier')
+  .transform((value) => (value === '' ? null : value))
+  .nullable()
+  .default(null);
+const optionalTrackingRef = z
+  .string()
+  .trim()
+  .max(80, 'Use at most 80 characters')
+  .regex(/^[A-Za-z0-9 _/-]*$/, 'Use letters, digits, spaces, hyphens and slashes only')
+  .transform((value) => (value === '' ? null : value))
+  .nullable()
+  .default(null);
+
+/**
+ * What `POST /admin/orders/:id/ship` accepts, whichever carrier adapter is in use.
+ *
+ * Where staff enter the carrier by hand the body must also satisfy
+ * `shipOrderRequestSchema`: without a carrier the answer is 422 with the message on
+ * `carrier`. Where the carrier simulator books the consignment (`dispatch.sandbox` in the
+ * staff order answer), the body is empty and anything in it is ignored: the simulator names
+ * the carrier and makes up the reference.
+ */
+export const handOverRequestSchema = z.object({
+  carrier: optionalCarrier,
+  trackingRef: optionalTrackingRef,
+});
+export type HandOverRequest = z.infer<typeof handOverRequestSchema>;
 
 // --- Returns ------------------------------------------------------------------------------
 

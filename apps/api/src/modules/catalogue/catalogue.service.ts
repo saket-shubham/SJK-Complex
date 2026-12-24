@@ -360,4 +360,58 @@ export class CatalogueService {
       total: rows.length,
     };
   }
+
+  // --- Lists that other pages are built from (Phase 11) ----------------------------------
+
+  /**
+   * Product cards for these ids, in the order given. An id the public may not see is left
+   * out: whoever found the ids (a wish list, a comparison) does not decide what is public.
+   */
+  cards(ids: readonly string[]): Promise<ProductSummary[]> {
+    return this.summaries(ids);
+  }
+
+  /**
+   * The public products among those `where` selects, narrowed, sorted and paged as a
+   * category list and search results are. A brand's page and a collection's page are built
+   * from this, so that there is one listing and not three.
+   *
+   * `order` is the order the list has when none is asked for (a collection's own order);
+   * without it that is the order in which the products were added. `categoryFacet` gives
+   * the list a facet of categories, as search results have, and the specification filters
+   * of the category chosen.
+   */
+  async listingOf(
+    where: Prisma.ProductWhereInput,
+    query: {
+      category?: string | undefined;
+      sort?: ProductListQuery['sort'];
+      attr?: readonly string[] | undefined;
+      priceMin?: number | undefined;
+      priceMax?: number | undefined;
+      page: number;
+      pageSize: number;
+    },
+    options: { order?: readonly string[]; categoryFacet?: boolean } = {},
+  ): Promise<{ products: ProductPage; filters: ListingFilters }> {
+    let rows = await this.listingRows({ AND: [PUBLIC_PRODUCT, where] });
+    if (options.order !== undefined) {
+      const place = new Map(options.order.map((id, index) => [id, index]));
+      const last = options.order.length;
+      rows = [...rows].sort((a, b) => (place.get(a.id) ?? last) - (place.get(b.id) ?? last));
+    }
+    const withFacet = options.categoryFacet === true;
+    const definitions =
+      withFacet && query.category !== undefined ? await this.facetDefinitions(query.category) : [];
+    const listing = buildListing(
+      rows,
+      definitions,
+      { brand: [], attr: query.attr ?? [], priceMin: query.priceMin, priceMax: query.priceMax },
+      withFacet ? { categoryFacet: { chosen: query.category } } : {},
+    );
+    return {
+      products: await this.page(sortListing(listing.rows, query.sort), query),
+      filters: listing.filters,
+    };
+  }
 }

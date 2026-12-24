@@ -107,7 +107,7 @@ This is the inventory for the whole product. Section 10 lists which of these exi
 
 Rendering: SSR means server-rendered and indexable; CSR means client-rendered with `noindex`. See [adr/0002-react-vite-rendering.md](adr/0002-react-vite-rendering.md).
 
-As built, every page is rendered on the server, the ones marked CSR included, so each works before its scripts load. What the column still decides is whether a page may be indexed: only SSR pages can be, and only once the owner opens the site ([ADR 0015](adr/0015-search-engine-visibility.md)). Every route in these tables is registered: the ones not built yet answer with a labelled "Planned" page.
+As built, every page is rendered on the server, the ones marked CSR included, so each works before its scripts load. What the column still decides is whether a page may be indexed: only SSR pages can be, and only once the owner opens the site ([ADR 0015](adr/0015-search-engine-visibility.md)). Every route in these tables is registered, and since Phase 11 every one of them is a built page.
 
 ### Public store
 
@@ -119,10 +119,11 @@ As built, every page is rendered on the server, the ones marked CSR included, so
 | `/search` | Search results | P0 | 2 interim, 5 built | CSR | SearchBox, filters, EmptyState | FR-02, FR-03 |
 | `/p/:slug` | Product detail | P0 | 2 interim, 4 (sizes, specifications, pictures), 5 built (size chooser, delivery check, related products) | SSR | ImageGallery, VariantPicker, PriceBlock, TierPriceTable, PinCheck, SpecTable | FR-04, FR-06 |
 | `/solutions/:segment` | Shop by requirement | P0 minimal, P1 curated | 2, 11 | SSR | Category list for the segment | FR-01 |
-| `/brands`, `/brands/:slug` | Brands | P1 | 11 | SSR | Brand list, listing | FR-01 |
-| `/compare` | Compare | P1 | 11 | CSR | Comparison table | FR-08 |
-| `/bulk-quote` | Bulk quote request | P0 | 9 | CSR | QuoteItemEditor, PinCheck | FR-17 |
-| `/business` | Business purchasing overview | P0 | 9 | SSR | Explainer, entry points | FR-16 |
+| `/brands`, `/brands/:slug` | Brands | P1 | 11, built | SSR | Brand list, listing | FR-01 |
+| `/collections`, `/collections/:slug` | Collections staff put together | P1 | 11, built | SSR | Collection tiles, product list | FR-01 |
+| `/compare` | Compare | P1 | 11, built | CSR | Comparison table | FR-08 |
+| `/bulk-quote` | Bulk quote request | P0 | 9, built | CSR | QuoteItemEditor, PinCheck | FR-17 |
+| `/business` | Business purchasing overview | P0 | 9, built | SSR | Explainer, entry points | FR-16 |
 | `/business/apply` | Business application | P0 | 3 | CSR | Company form, document upload | FR-16 |
 | `/help`, `/contact` | Support | P0 | 2 | SSR | Contact details, complaint process | |
 | `/policy/:slug` | Policies | P0 | 2 | SSR | Policy text, marked draft until approved | |
@@ -156,9 +157,9 @@ Added in Phase 2, none of them for search engines:
 | `/account/orders/:id/summary` | Order summary (not a tax invoice) | P0 | 8, built | The document, "Print" | FR-13 |
 | `/account/returns`, `/account/returns/new` | Returns | P0 | 8, built | Return form, status list | FR-14 |
 | `/account/business` | Company profile | P0 | 3, built | Status, details, correction form | FR-16 |
-| `/account/quotes`, `/account/quotes/:id` | Quotes | P0 | 9 | QuoteRevisionView, accept and decline | FR-17, FR-19 |
-| `/account/wishlist` | Wishlist | P1 | 11 | ProductCard list | FR-08 |
-| `/account/purchase-lists` | Purchase lists, reorder | P1 | 11 | List editor | FR-20 |
+| `/account/quotes`, `/account/quotes/:id`, `/:id/revisions/:revisionNo` | Quotes and one revision to print | P0 | 9, built | QuoteRevisionView, accept and decline | FR-17, FR-19 |
+| `/account/wishlist` | Wishlist | P1 | 11, built | ProductCard list | FR-08 |
+| `/account/purchase-lists`, `/account/purchase-lists/:id` | Purchase lists, reorder | P1 | 11, built | List editor | FR-20 |
 
 All of these are `noindex`, and require sign-in except `/cart`, `/login`, `/register`, `/business/apply` (which explains the account to a visitor and shows the form once signed in) and the token pages. As built in Phase 3 they are rendered on the server like every other page, so each works with scripts switched off.
 
@@ -168,7 +169,7 @@ All under `/admin`, client-rendered, `noindex`, absent from public navigation an
 
 | Route | Screen | Phase | Roles | FR |
 |---|---|---|---|---|
-| `/admin` | Dashboard: orders, stock, quotes, exceptions | 10 | Any staff | FR-22 |
+| `/admin` | Dashboard: orders, stock, quotes, exceptions | 10, built | Any staff | FR-22 |
 | `/admin/catalogue`, `/new`, `/:id`, `/:id/variants/new`, `/:id/variants/:variantId` | Products, their sizes and prices, publication, pictures | 4, built | Catalogue, admin | FR-21 |
 | `/admin/catalogue/import`, `/import/:id`, `/import/:id/rejected.csv` | Import from a CSV file: check, result, report of rejected rows | 4, built | Catalogue, admin | FR-21 |
 | `/admin/categories`, `/admin/categories/:id`, `/admin/brands` | Categories with their specifications, and brands | 4, built | Catalogue, admin; adding, hiding and restricting a category: admin | FR-21 |
@@ -177,11 +178,12 @@ All under `/admin`, client-rendered, `noindex`, absent from public navigation an
 | `/admin/delivery`, `/admin/delivery/methods`, `/admin/delivery/methods/:id` | PIN codes and their areas, delivery methods, charges | 6, built | Inventory, admin | FR-06 |
 | `/admin/orders`, `/admin/orders/:id`, `/admin/shipments` | Orders: find, pack, send, deliver, cancel, refund a payment that waits for staff; shipments | 8, built | Orders, admin; support reads | FR-11, FR-22 |
 | `/admin/returns`, `/admin/returns/:id` | Returns: accept, refuse, record returned goods (which refunds them) | 8, built | Orders, admin; support reads, accepts and refuses | FR-14 |
-| `/admin/businesses`, `/admin/businesses/:id` | Business verification (built in Phase 3); credit terms in Phase 9 | 3, 9 | Sales, admin | FR-16 |
-| `/admin/quotes` | Quote queue and revisions | 9 | Sales, admin | FR-18 |
-| `/admin/customers` | Customer lookup (minimal fields) | 10 | Orders, support, admin | FR-22 |
-| `/admin/reports` | Exports | 10 | By area | FR-23 |
-| `/admin/audit`, `/admin/settings` | Audit log and staff roles (built in Phase 3); configuration in Phase 10 | 3, 10 | Admin | FR-23 |
+| `/admin/businesses`, `/admin/businesses/:id` | Business verification (built in Phase 3). Credit terms are not built | 3 | Sales, admin | FR-16 |
+| `/admin/quotes`, `/admin/quotes/:id` | Quote queue and revisions | 9, built | Sales, admin; orders and support read | FR-18 |
+| `/admin/customers`, `/admin/customers/:id` | Customer lookup (minimal fields) | 10, built | Support, orders, sales, admin; suspending: admin | FR-22 |
+| `/admin/reports`, `/admin/reports/:report/file.csv` | Exports | 10, built | By area | FR-23 |
+| `/admin/audit`, `/admin/settings` | Audit log and staff roles (built in Phase 3); a configuration screen is not built | 3 | Admin | FR-23 |
+| `/admin/collections`, `/admin/collections/:id` | Collections | 11, built | Catalogue, admin; showing and hiding: admin | FR-21 |
 
 ### Future routes
 
@@ -203,7 +205,7 @@ As built in Phase 2, three parts of the header wait for the feature behind them,
 | Delivery PIN | Not in the header. The check is on the product page (Phase 5), with methods and charges since Phase 6, and on the cart for the whole cart since Phase 7 | Not planned for the header: the two checks answer for a size and for a cart, which a header box could not |
 | Cart count | Built in Phase 7: the number of lines of the cart, absent while the cart is empty | Built |
 
-The header also carries a strip above it saying "Demo: sample products and prices. No payment is taken" (until Phase 7: "Orders are not taken"), with links to the three buyer types, help and contact from 1024 px. The footer has five headed groups (Shop, Categories, Business buyers, Support, About this site), states that this is a demonstration build under a placeholder name, and links to the font licences. The account area keeps the store's header and footer and adds its own menu of nine pages. The back office has a frame of its own, with no search and no cart, a menu of sixteen pages in five groups and a link back to the store.
+The header also carries a strip above it saying "Demo: sample products and prices. No payment is taken" (until Phase 7: "Orders are not taken"), with links to the three buyer types, help and contact from 1024 px. The footer has five headed groups (Shop, Categories, Business buyers, Support, About this site), states that this is a demonstration build under a placeholder name, and links to the font licences. The account area keeps the store's header and footer and adds its own menu of nine pages. The back office has a frame of its own, with no search and no cart, a menu of sixteen pages in five groups and a link back to the store. Since Phases 9 to 11 the back-office menu is in six groups: Overview, Orders, Catalogue, Stock and delivery, People and Records, and shows each person the pages their roles open.
 
 ## 6. Cross-screen states
 
@@ -851,3 +853,239 @@ How these behave:
 | A message to the payment webhook without the provider's signature is refused and confirms nothing | `e2e/payments.spec.ts` |
 | Without scripts, "Pay now", the simulator's button and "Check again" are an ordinary form and links, and the order is confirmed | `e2e/no-script.spec.ts` |
 | Eighteen more kinds of page in the four-width check (98 in all): the simulator's page, a failed payment, the confirmation, the order summary, a delivered order, the list of orders, the return form, the list of returns, the empty lists, the staff lists, an order and a return as order staff see them, an order as support staff see it, and the refusal | `e2e/layout.spec.ts` |
+
+## 17. Built in Phase 9
+
+Business buyers can ask for a quotation, staff can write it, and the buyer can accept it. A verified business sees its own prices. No credit and no payment terms: an accepted quotation ends in an order that is paid for like any other. Why it is built this way is in [ADR 0022](adr/0022-business-purchasing-and-quotations-as-built.md). Every page is rendered on the server and works with scripts switched off.
+
+### Components added
+
+| Component | File | What it is for |
+|---|---|---|
+| `QuoteRequestLink`, `BusinessPriceSection`, `BuyingForNote`, `QuoteFromCart`, `BusinessQuoteLinks` | `components/quotes/business-parts.tsx` | The way into a request from a product or a cart; the business price of a size; "Buying for …"; the links from the company profile |
+| `QuoteRequestForm` | `components/quotes/request-form.tsx` | The rows of a request: a product code or a description, packs and a note |
+| `OutcomeNote`, `AcceptForm`, `ChangesForm`, `DeclineForm` | `components/quotes/quote-actions.tsx` | What accepting would lead to, and the three steps a buyer can take |
+| `QuoteRequestLines`, `QuotedLines`, `QuoteAmounts`, `QuoteTermsText`, `QuoteHistory`, `QuoteRevisionList` | `components/quotes/quote-parts.tsx` | What was asked, what was quoted, the amounts, the terms and what happened |
+| `PrintButton` | `components/ui/print-button.tsx` | Prints a document page |
+| `QuoteStatusPill`, `FollowUpPill`, `QuoteQueue`, `RequestedLines`, `AcceptancePreview`, `RevisionContent`, `PublishedRevision`, `PublishedRevisions`, `AdminQuoteHistory` | `components/admin/quotes.tsx` | The staff queue and one request as staff see it |
+| `DraftEditor`, `SavedDraft` | `components/admin/quote-draft.tsx` | Writing a revision, and the draft as saved |
+
+Working examples are on `/design-system` under "Quotations and business prices".
+
+### Screens for the buyer
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/business` | Anyone; may be indexed | What the store does and does not offer a business, and the way on: the request form and, signed in, the quotations |
+| `/bulk-quote` | Anyone; never indexed | Signed out: how it works, with "Sign in" and "Create an account". Signed in: rows "Item 1" and on, each with "Product code" or "Or a description", "Packs" and "Note"; "Delivery PIN code", "Note for the whole request", "Send the request". `?sku=` fills a size in and `?from=cart` the cart |
+| `/account/quotes` | Signed in | The buyer's requests and quotations, ten a page, by state |
+| `/account/quotes/:id` | Its buyer | What was asked, the quotation in force and its history. "Accept the quotation" with "Deliver to", "Send the bill to", "Your purchase-order reference" and a box "I have read this quotation and its terms, and I accept them". "Ask for changes", "Decline", and withdrawing a request that has no quotation yet |
+| `/account/quotes/:id/revisions/:revisionNo` | Its buyer | One revision as a document, to print |
+| Product, cart and checkout | A verified business's member | The business price with the badge "Business price", and "Buying for …" |
+| Product and cart | Anyone | "Request a quotation for this size" and "Ask for a quotation for these items" |
+| Order pages | Its buyer | "Placed for", "Your purchase-order reference" and "Made from quotation" where they apply |
+| `/account`, `/account/business` | Signed in | A "Quotes" card, and a "Quotations" section on the company profile |
+
+Before the buyer agrees, the page says which of two things accepting does: "Accepting places an order that you then pay for", with the button "Accept and place the order", or "Accepting places no order yet: our team gets in touch", with "Accept the quotation". The terms are headed "Draft terms, not yet approved by the business owner" (decision D30).
+
+### Screens for staff
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/admin/quotes` | Sales, orders, support, admin | The queue, filtered by state with counts for what waits for staff; "Find by part of a quotation number" |
+| `/admin/quotes/:id` | The same; changing needs sales or admin | "Who asked, and where it goes", "What was asked for", "The acceptance" with "Mark as followed up", "Write revision N" with "Save draft" and "Publish revision N", "The draft as saved", "Published revisions", "Close the request", "History" |
+| `/admin/orders/:id` | As in Phase 8 | "Where it stands" also shows "Placed for the business", "Made from quotation" and "Buyer's purchase-order reference" |
+
+A draft names the price of one pack. No form names a total.
+
+### States
+
+| State | Where | What is shown |
+|---|---|---|
+| No requests | `/account/quotes` | "No requests yet" |
+| Signed out | `/bulk-quote` | How it works, and the way to sign in; account and staff pages ask for sign-in |
+| A newer revision exists (`QUOTE_REVISION_STALE`) | `/account/quotes/:id` | "The store sent a newer quotation after this page was opened. Nothing was done. The quotation below is the one in force now: read it, then decide." |
+| The date passed (`QUOTE_EXPIRED`) | The same | "The date until which this quotation could be accepted has passed. Nothing was done. Send a new request if you still need the goods." |
+| Already closed (`QUOTE_NOT_OPEN`) | The same | "This can no longer be done: the quotation was already accepted, declined, withdrawn or closed. The page now shows where it stands." |
+| Figures do not add up (`QUOTE_INVALID`) | The same | "The figures of this quotation do not add up, so it cannot be accepted. Nothing was accepted or charged. Ask for changes, so that the store sends a corrected quotation." |
+| The outcome changed (`QUOTE_CHANGED`) | The same | "What accepting leads to has changed since the page was shown to you. Nothing was accepted or charged. Read below what would happen now, and accept again if you agree." |
+| A size cannot be ordered (`QUOTE_LINE_UNAVAILABLE`) | The same | "A size on this quotation can no longer be ordered. Nothing was accepted or charged. Ask for changes, and the store can send a new quotation." |
+| Not enough stock (`INSUFFICIENT_STOCK`) | The same | "The store cannot supply everything on this quotation now. Nothing was accepted, set aside or charged. Ask for changes, for example a smaller quantity, or try again later." |
+| The business cannot be acted for (`QUOTE_COMPANY_ACCESS`) | The same | "This quotation was made for a business you can no longer act for, or that is no longer verified. Nothing was accepted or charged. Your company profile shows where the business stands." |
+| The address is gone (`NOT_FOUND`) | The same | "The address you chose is no longer in your address book. Nothing was accepted or charged. Choose another address and accept again." |
+| Staff, closed meanwhile | `/admin/quotes/:id` | "This can no longer be done: the quotation was accepted, declined, withdrawn, closed, followed up, or its date passed. Nothing was changed. The page now shows where it stands." |
+| Staff, the draft changed | The same | Saving or publishing is refused in words; nothing is overwritten and what was typed stays in the form |
+| Staff without the right to write | The same | Everything is shown and no control; a forced request: "Only sales staff and administrators can change a quotation. Nothing was changed. You can read everything on this page." |
+| Another buyer's quotation, or none | Buyer pages | 404, the same for both |
+| Data unavailable | Every page above | 503 with `ErrorState`, for example "This quotation could not be loaded"; the frame stays |
+
+### Wording changed elsewhere
+
+The help page has a topic on quotations. The account overview and the company profile link to the quotations.
+
+### Checks added to `npm run test:e2e`
+
+| Check | Where |
+|---|---|
+| From a business profile to an order: review, request, revised offer, acceptance and order | `e2e/quotes.spec.ts` |
+| An item described in words makes no order, and staff record the follow-up | `e2e/quotes.spec.ts` |
+| A visitor reads how it works, signs in and comes back with the size filled in; errors are said beside their rows | `e2e/quotes.spec.ts` |
+| Decline, withdraw and close; refused acceptance: stale, duplicate, goods gone, offer withdrawn, outcome changed, suspended business; another business sees nothing | `e2e/quotes.spec.ts` |
+| The staff desk is closed to customers and other roles and read-only for order and support staff; a draft a colleague changed is not overwritten | `e2e/quotes.spec.ts` |
+| A request is sent, found and accepted without scripts | `e2e/quotes.spec.ts` |
+| Business and ordinary buyers each see, order and pay their own price; a waiting or suspended business pays the ordinary price; the business page | `e2e/business-buying.spec.ts` |
+| The quotation pages at four widths (29 kinds of page with those of business buying); the private addresses; the link crawl | `e2e/layout.spec.ts`, `e2e/access.spec.ts`, `e2e/links.spec.ts` |
+
+A quotation whose date has passed is not shown in a browser test: the API tests move the stored date (`test/quotes.int-spec.ts`).
+
+## 18. Built in Phase 10
+
+Staff have a dashboard, customer records, support notes, reports, fuller lists and shipment tracking with a carrier simulator. Why it is built this way is in [ADR 0023](adr/0023-back-office-and-dispatch-as-built.md). Who may open each page comes from `packages/contracts`, the same lists the API uses. Every page works with scripts switched off.
+
+### Components added
+
+| Component | File | What it is for |
+|---|---|---|
+| `DashboardFigures` | `components/admin/dashboard.tsx` | Counted figures, each a link to its list |
+| `AccountStatusPill`, `CustomersTable`, `CustomerDetails`, `CustomerBusiness`, `CustomerRecords`, `AccountStateSection` | `components/admin/customers.tsx` | Finding a customer, one account, and suspending or reinstating it |
+| `SupportNoteList`, `SupportNotes` | `components/admin/support-notes.tsx` | Notes on a customer or an order |
+| `ReportSection` | `components/admin/reports.tsx` | One report: its choices, the row count and the download |
+| `CarrierSimulatorNote`, `SimulatedHandOver`, `StaffTrackingEvents`, `ShipmentReviewNotice`, `TrackingSection` | `components/admin/tracking.tsx` | Tracking a shipment and deciding a delivery problem |
+| `TrackingEvents` | `components/checkout/tracking-events.tsx` | What the carrier reported, as the buyer sees it |
+| `ListSearch`, `OneBuyer` | `components/admin/lists.tsx` | The search above a staff list, and a list narrowed to one buyer |
+
+Examples are on `/design-system` under "Cart and order": "The tracking of a shipment, for staff and for the buyer", "The search above a staff list", "The staff dashboard" and "How an account stands, and the support notes about it". There is no separate example of a report section.
+
+### Screens for the buyer
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/account/orders/:id` | Its buyer | "What the carrier reported", in fixed words. No time to come is stated |
+
+### Screens for staff
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/admin` | Any staff | The dashboard: figures counted when the page is read, each leading to its list, "Includes demo data" where sample records are counted, "Counted on …". A role sees the figures whose lists it may open. Staff land here after signing in |
+| `/admin/customers` | Support, orders, sales, admin | "Find a customer" by name, email address or order number. Nobody is listed until a search is made |
+| `/admin/customers/:id` | The same; suspending needs admin | The account, business, orders, returns, quotations and support notes. "Suspend the account" and "Reinstate the account", with a reason |
+| `/admin/orders/:id` | As in Phase 8 | Also "Tracking": "Hand to the carrier" or "Hand to the carrier simulator" (headed "This is a demonstration"), "Record it", "Advance the simulated consignment", "Simulate a delivery problem", "This shipment needs a decision". Support staff see the events and no control. Support notes on the order |
+| `/admin/reports` | Orders, inventory, sales, admin, each its own reports | "First day", "Last day", "Count the rows", "Download the file" |
+| `/admin/reports/:report/file.csv` | The report's roles | The CSV file, with a `demo` column; the download is audited |
+| Staff lists | As before | Search, filters and pages in the address. The order list has six columns, the shipment list five |
+
+The menu groups are Overview, Orders, Catalogue, Stock and delivery, People and Records.
+
+### States
+
+| State | Where | What is shown |
+|---|---|---|
+| Nothing looked up | `/admin/customers` | "Nobody has been looked up yet" |
+| No note | `/admin/orders/:id` | "Nobody has written a note about this order yet." |
+| No figures for the role | `/admin` | "There are no figures for your roles" |
+| No report for the role | `/admin/reports` | A sentence saying there is none |
+| No row fits, or too many | `/admin/reports` | "No row fits what is chosen"; "There are too many rows for one file". A file is never cut short |
+| Signed out, or a customer | Staff pages | The sign-in page, or 403 |
+| Without the role | Staff pages | 403 in the store's frame |
+| A staff account on the customers page | `/admin/customers/:id` | It is not suspended here; the page points to Settings |
+| No such customer | The same | 404 |
+| Data unavailable | Every page above | 503 with `ErrorState`: "The figures could not be loaded", "The customers could not be loaded", "This customer could not be loaded", "The reports could not be loaded" |
+
+Phase 10 added no new problem code.
+
+### Wording changed elsewhere
+
+Staff who sign in through the form arrive at `/admin`; a customer arrives at the account.
+
+### Checks added to `npm run test:e2e`
+
+| Check | Where |
+|---|---|
+| For each role: the menu, the pages and every staff route of the API; customers and visitors get nothing; read-only staff see no control and a forged post is refused | `e2e/backoffice.spec.ts` |
+| Every dashboard figure equals the total of its list, moves by one with an order, and is shown by role | `e2e/backoffice.spec.ts` |
+| Customers are found and shown by role; support notes stay in order and out of the customer's and the audit log's sight; suspend and reinstate with a reason | `e2e/backoffice.spec.ts` |
+| Reports by role, counted, downloaded and audited; the rejected rows of an import as a file; a choice that makes no sense is said beside its box; a formula is disarmed | `e2e/backoffice.spec.ts` |
+| Staff lists search, filter and page without scripts; the audit log narrowed to days and to one record; no unused control; where staff land after signing in | `e2e/backoffice.spec.ts` |
+| An order is sent through the carrier simulator to delivery; a delivery problem is decided; two staff at once; support decides nothing; refunds are audited | `e2e/dispatch.spec.ts` |
+| With no carrier connected: staff name the carrier, record its reports by hand and mark the delivery; a problem is recorded and resolved by hand. Runs against a second API with `CARRIER_PROVIDER=manual` | `e2e/manual-carrier.spec.ts` |
+| The staff pages of this phase at four widths (46 kinds of page with the order pages); the private addresses; the link crawl | `e2e/layout.spec.ts`, `e2e/access.spec.ts`, `e2e/links.spec.ts` |
+
+Not shown in a browser test: a report above the 5,000-row limit (`test/exports.int-spec.ts` covers the refusal), and giving a shipment up where the carrier is typed by hand (shown with the simulator).
+
+## 19. Built in Phase 11
+
+Wish lists, purchase lists, reordering, brand pages, collections, a comparison and a better order of search results. Why it is built this way is in [ADR 0024](adr/0024-saved-lists-brands-collections-and-search-as-built.md). A saved list holds a product, a size and a number of packs, never a price. Every page works with scripts switched off.
+
+### Components added
+
+| Component | File | What it is for |
+|---|---|---|
+| `KeepForLater` | `components/catalogue/save-controls.tsx` | Saving a product to the wish list or a purchase list |
+| `CompareLink`, `ComparisonUnderWay`, `CompareTable` | `components/catalogue/compare.tsx` | Choosing products and setting them side by side |
+| `BrandTile`, `BrandGrid`, `CollectionTile`, `CollectionGrid`, `CollectionsSection` | `components/catalogue/browse-cards.tsx` | Brands and collections |
+| `ProductList` | `components/catalogue/product-list.tsx` | A list of products with its paging |
+| Structured data | `components/catalogue/structured-data.tsx` | What a search engine is told, only when the site is open to them |
+| `RefusedAlert`, `CartAdditionsAnswer`, `OrderAgain`, `PurchaseListLineFacts`, `PurchaseListLineCard` | `components/account/lists.tsx` | Lists, and what happened to each line put into the cart |
+| `CollectionWordingFields` | `components/admin/collection-fields.tsx` | The title and words of a collection |
+
+Examples are on `/design-system` under "Comparing, keeping and ordering again" and "Brands and collections" (the second appears only where the store has a brand or a collection). There is no separate example of the collection fields.
+
+### Screens for the buyer
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/compare` | Anyone; never indexed | Up to four products in the address, side by side with the specification values the API sent. Compare links are on lists and product pages |
+| `/p/:slug` | Anyone | "Keep for later": "Save to wish list", "Add to the list"; a visitor sees "Sign in to save this product" |
+| `/account/wishlist` | Signed in | Saved products at today's price, "Move to cart" and "Remove". At most 100 |
+| `/account/purchase-lists` | Signed in | The lists, "Create the list" with "Name of the list". At most 20 |
+| `/account/purchase-lists/:id` | Its owner | The lines and their state, "Add the whole list to the cart", and deleting after "Yes, delete the list". At most 50 lines; no total |
+| `/account/orders/:id` | Its buyer | "Order again": "Put these in my cart", then "What happened to each line" and "Go to your cart". Nothing is ordered or charged |
+| `/brands`, `/brands/:slug` | Anyone | Brands with a product on sale; one brand's products with filters |
+| `/collections`, `/collections/:slug` | Anyone | Collections staff made, in their order, with "The store's staff chose the products shown here." |
+| `/` and the footer | Anyone | "Shop by job" on the home page; "Collections" and "Brands" in the footer's "Shop" group |
+
+### Screens for staff
+
+| Address | Who | What it shows and does |
+|---|---|---|
+| `/admin/collections` | Catalogue, admin | The collections and "Add a collection". A new one is hidden |
+| `/admin/collections/:id` | The same; showing and hiding need admin | Save the words, add a product by its code, move it up or down, remove it. "Show this collection" and "Hide this collection" take a reason. At most 60 products |
+
+### States
+
+| State | Where | What is shown |
+|---|---|---|
+| Nothing to compare | `/compare` | "Nothing to compare yet", with "Browse categories" |
+| A fifth product | `/compare` | "No more than 4 products fit side by side. Remove one to add another." |
+| Something left the store | `/compare`, lists | "Some of what you chose is not shown", or the line stays and says why |
+| No brand, no collection | `/brands`, `/collections` | "No brands yet", "No collections yet" |
+| Filters match nothing | `/brands/:slug` | "No products match these filters", with "Clear filters" |
+| A page past the last | `/brands/:slug` | "There is no page N of this list", with "Go to the first page" |
+| A full wish list or too many lists | Product and list pages | The limit in words |
+| A name already used | `/account/purchase-lists` | "You already have a list with this name." |
+| A size sold on quotation only | Product page | "This size is sold on quotation only, so it cannot be put on a purchase list." |
+| The chosen list is gone | Product page | "That list is no longer there. Choose another." |
+| The collection changed meanwhile | `/admin/collections/:id` | "The products of this collection have changed. Reload the page and try again." |
+| Catalogue staff and visibility | The same | "Only an administrator can show or hide a collection." |
+| Signed out | Account pages; saving | The sign-in page; a `GET` saves nothing |
+| Another account's list, a hidden collection, an unknown brand | Their pages | 404 |
+| Data unavailable | Every page above | 503 with `ErrorState`, for example "Your wish list could not be loaded" or "The brands could not be loaded" |
+
+Phase 11 added no new problem code.
+
+### Wording changed elsewhere
+
+The account menu's "Wishlist" and "Purchase lists" and the drawer's "Collections" and "Brands" lead to built pages.
+
+### Checks added to `npm run test:e2e`
+
+| Check | Where |
+|---|---|
+| Wish list: sign-in, no `GET` saves, move to cart, a refused or withdrawn product, owner only | `e2e/saved.spec.ts` |
+| Purchase lists: made, filled, changed, put in the cart, deleted; lines that cannot be ordered; limits; another account | `e2e/saved.spec.ts` |
+| Ordering again only fills the cart; another account's order cannot be; lists work without scripts | `e2e/saved.spec.ts` |
+| Comparison: attributes, the fifth product, the address only, never indexed, without scripts | `e2e/browse.spec.ts` |
+| Brand pages; collections in public and for staff, a long one a page at a time, a changed order not overwritten; order of search results | `e2e/browse.spec.ts` |
+| The HTML the server sends for public, private and arranged pages; the sitemap; how built files are kept | `e2e/rendered-seo.spec.ts` |
+| With indexing switched on: a category describes its place in the store; samples, choices and searches name no address; the browser accepts the structured data under the content policy | `e2e/indexing-on.spec.ts` |
+| The pages of this phase at four widths; the private addresses; the link crawl | `e2e/layout.spec.ts`, `e2e/access.spec.ts`, `e2e/links.spec.ts` |

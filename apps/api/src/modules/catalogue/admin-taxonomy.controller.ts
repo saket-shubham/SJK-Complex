@@ -8,14 +8,19 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import {
+  adminBrandListQuerySchema,
   adminBrandListSchema,
   adminBrandSchema,
+  adminCategoryListQuerySchema,
   adminCategoryListSchema,
+  type AdminBrandListQuery,
+  type AdminCategoryListQuery,
   adminCategorySchema,
   brandCreateSchema,
   brandUpdateSchema,
@@ -56,10 +61,15 @@ export class AdminCategoryController {
 
   @Get('categories')
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Every category, with its specifications' })
+  @ApiOperation({
+    summary: 'Every category, with its specifications',
+    description: 'Or those a search (name, address) and a status pick out, in the same order.',
+  })
   @ApiOkResponse({ description: 'The categories.', standardSchema: adminCategoryListSchema })
-  async list(): Promise<AdminCategoryList> {
-    return { items: await this.taxonomy.listCategories() };
+  async list(
+    @Query({ schema: adminCategoryListQuerySchema }) query: AdminCategoryListQuery,
+  ): Promise<AdminCategoryList> {
+    return { items: await this.taxonomy.listCategories(query) };
   }
 
   @Get('categories/:id')
@@ -174,10 +184,17 @@ export class AdminBrandController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Every brand, by name' })
+  @ApiOperation({
+    summary: 'Every brand, by name',
+    description:
+      'Or those a search and a status pick out. With "page" the answer is one page and ' +
+      'says how many there are; without, it holds all of them.',
+  })
   @ApiOkResponse({ description: 'The brands.', standardSchema: adminBrandListSchema })
-  async list(): Promise<AdminBrandList> {
-    return { items: await this.taxonomy.listBrands() };
+  list(
+    @Query({ schema: adminBrandListQuerySchema }) query: AdminBrandListQuery,
+  ): Promise<AdminBrandList> {
+    return this.taxonomy.listBrands(query);
   }
 
   @Post()

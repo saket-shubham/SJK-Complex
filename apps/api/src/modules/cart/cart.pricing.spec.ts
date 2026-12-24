@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cartSchema } from '@app/contracts';
 import {
+  BUYING_AS_EVERYBODY,
   EMPTY_CART,
   priceLine,
   subtotalOf,
@@ -24,6 +25,7 @@ function source(more: Partial<LineSource> = {}): LineSource {
     minQuantity: 1,
     quantityStep: 1,
     bands: [],
+    businessBands: [],
     stock: [{ onHand: 10, reserved: 0, warehouse: inUse }],
     sku: 'TEST-A',
     variantName: 'Pack of 2',
@@ -63,7 +65,7 @@ describe('priceLine', () => {
       { minQuantity: 10, maxQuantity: null, priceMinor: 12_000 },
     ];
     const at = (quantity: number): number =>
-      unitPriceOf({ basePriceMinor: 18_000, bands }, quantity);
+      unitPriceOf({ basePriceMinor: 18_000, bands, businessBands: [] }, quantity);
 
     expect([1, 4, 5, 9, 10, 500].map(at)).toEqual([18_000, 18_000, 15_000, 15_000, 12_000, 12_000]);
     expect(
@@ -125,6 +127,61 @@ describe('priceLine', () => {
   });
 });
 
+describe('prices kept for verified businesses', () => {
+  const bands = [{ minQuantity: 10, maxQuantity: null, priceMinor: 16_000 }];
+  const businessBands = [
+    { minQuantity: 5, maxQuantity: 19, priceMinor: 15_000 },
+    { minQuantity: 20, maxQuantity: null, priceMinor: 17_000 },
+  ];
+
+  it('cost a business buyer the lowest price that applies at the quantity', () => {
+    const at = (quantity: number): number =>
+      unitPriceOf({ basePriceMinor: 18_000, bands, businessBands }, quantity);
+
+    // Below both bands; the business band alone; both, the business one lower; both, with
+    // everybody's price lower: a business buyer never pays more than everybody does.
+    expect([1, 5, 10, 20].map(at)).toEqual([18_000, 15_000, 15_000, 16_000]);
+  });
+
+  it('are marked on the line, and only where they are what is charged', () => {
+    const business = (quantity: number) =>
+      priceLine(source({ quantity, bands, businessBands, seenPriceMinor: 0 }), checked);
+
+    expect(business(5)).toMatchObject({ unitPriceMinor: 15_000, businessPrice: true });
+    expect(business(20)).toMatchObject({ unitPriceMinor: 16_000, businessPrice: false });
+    expect(business(1)).toMatchObject({ unitPriceMinor: 18_000, businessPrice: false });
+    expect(toCartLine(business(5))).toMatchObject({ businessPrice: true, quantityPrice: true });
+  });
+
+  it('reach nobody else: without them a line costs what everybody pays', () => {
+    const line = priceLine(source({ quantity: 5, bands, seenPriceMinor: 15_000 }), checked);
+
+    expect(line).toMatchObject({
+      unitPriceMinor: 18_000,
+      businessPrice: false,
+      // The buyer was last shown the business price: they are told that it changed.
+      priceWasMinor: 15_000,
+    });
+  });
+
+  it('say for whom the cart was priced', () => {
+    const buyingAs = {
+      audience: 'business' as const,
+      business: { id: '0193a5b0-0000-7000-8000-00000000000c', name: 'Rao Interiors LLP' },
+    };
+    const cart = toCart([priceLine(source({ quantity: 5, businessBands }), checked)], {
+      guestCartWaiting: false,
+      openOrder: null,
+      buyingAs,
+    });
+
+    expect(cart.buyingAs).toEqual(buyingAs);
+    expect(() => cartSchema.parse(cart)).not.toThrow();
+  });
+});
+
+const everybody = { guestCartWaiting: false, openOrder: null, buyingAs: BUYING_AS_EVERYBODY };
+
 describe('a cart', () => {
   it('adds up only the lines that can be ordered, and can be checked out only when all can', () => {
     const fine = priceLine(source({ quantity: 3 }), checked);
@@ -132,24 +189,26 @@ describe('a cart', () => {
     const gone = priceLine(source({ sold: false, sku: 'TEST-C' }), checked);
 
     expect(subtotalOf([fine, short, gone])).toBe(54_000);
-    const cart = toCart([fine, short, gone], { guestCartWaiting: false, openOrder: null });
+    const cart = toCart([fine, short, gone], everybody);
     expect(cart).toMatchObject({
       subtotal: { amountMinor: 54_000, currency: 'INR' },
       canCheckOut: false,
     });
-    expect(toCart([fine], { guestCartWaiting: false, openOrder: null }).canCheckOut).toBe(true);
-    expect(EMPTY_CART).toMatchObject({ lines: [], canCheckOut: false });
+    expect(toCart([fine], everybody).canCheckOut).toBe(true);
+    expect(EMPTY_CART).toMatchObject({
+      lines: [],
+      canCheckOut: false,
+      buyingAs: { audience: 'all', business: null },
+    });
   });
 
   it('tells a buyer nothing about stock figures, the seller or what a pack weighs', () => {
-    const cart = toCart([priceLine(source(), checked)], {
-      guestCartWaiting: false,
-      openOrder: null,
-    });
+    const cart = toCart([priceLine(source(), checked)], everybody);
 
     expect(() => cartSchema.parse(cart)).not.toThrow();
     expect(Object.keys(cart.lines[0] ?? {}).sort()).toEqual(
       [
+        'businessPrice',
         'demo',
         'id',
         'issue',

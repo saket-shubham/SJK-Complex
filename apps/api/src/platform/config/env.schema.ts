@@ -168,6 +168,20 @@ export const envSchema = z
     PAYMENT_SIMULATOR_LATE_SECONDS: integer(1, 86_400).default(20),
     /** For how many days after delivery a buyer may ask to return goods. */
     RETURN_WINDOW_DAYS: integer(0, 365).default(7),
+    /** The most days from the day it is written that a quotation may stay open to acceptance. */
+    QUOTE_MAX_VALIDITY_DAYS: integer(1, 365).default(30),
+    /** The most lines a request for a quotation, and a quotation, may have. */
+    QUOTE_MAX_LINES: integer(1, 200).default(50),
+
+    /**
+     * Who books a consignment when an order is handed over. `manual`: staff type the
+     * carrier and its reference, and record what happened by hand. `simulator`: a stand-in
+     * that contacts nobody and makes up a reference, for demonstrations; production refuses
+     * it. A real carrier is added as a new value here, with its own adapter.
+     */
+    CARRIER_PROVIDER: z.enum(['manual', 'simulator']).default('manual'),
+    /** The most rows a report may hold. A report with more is refused, never cut short. */
+    EXPORT_MAX_ROWS: integer(1, 50_000).default(5_000),
   })
   .superRefine((env, context) => {
     const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
@@ -240,6 +254,13 @@ export const envSchema = z
         code: 'custom',
         path: ['PAYMENT_PROVIDER'],
         message: 'must not be "simulator" in production: the simulator moves no money',
+      });
+    }
+    if (env.APP_ENV === 'production' && env.CARRIER_PROVIDER === 'simulator') {
+      context.addIssue({
+        code: 'custom',
+        path: ['CARRIER_PROVIDER'],
+        message: 'must not be "simulator" in production: the simulator contacts no carrier',
       });
     }
     if (deployed && env.DEMO_USER_PASSWORD !== undefined) {

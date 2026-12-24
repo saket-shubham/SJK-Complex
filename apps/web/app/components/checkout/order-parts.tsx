@@ -23,6 +23,8 @@ export interface LineFacts {
   /** `null` for a size that is no longer sold: the store states no price for it. */
   unitPrice: Money | null;
   lineTotal: Money | null;
+  /** The line is charged at a price kept for verified businesses. */
+  businessPrice?: boolean;
 }
 
 /** "3 packs" or "1 pack". */
@@ -49,6 +51,7 @@ export function LineIdentity({ line, title }: { line: LineFacts; title?: ReactNo
         <span className="text-ink-muted">Product code</span>
         <span className="font-mono wrap-anywhere">{line.sku}</span>
         {line.demo ? <Badge tone="demo">Demo product</Badge> : null}
+        {line.businessPrice === true ? <Badge>Business price</Badge> : null}
       </p>
     </div>
   );
