@@ -217,6 +217,8 @@ export interface Story {
   unlit: Readonly<Record<StoryChoiceCode, Unlit>>;
   /** The store's name of each kind's category, for the scene's labels. `null`: no label. */
   kindNames: Readonly<Record<FittingKind, string | null>>;
+  /** The short names of the same categories, as in the menu: for the labels on a phone. */
+  kindShortNames: Readonly<Record<FittingKind, string | null>>;
 }
 
 function samePack(pack: Pack, other: Pack): boolean {
@@ -294,6 +296,7 @@ export function assembleStory(categories: Sent<Category>, products: Sent<Product
       (code) => unlitFor(segmentOf(code)),
     ),
     kindNames: recordOf(FITTING_KINDS, (kind) => categoryOfKind(kind)?.name ?? null),
+    kindShortNames: recordOf(FITTING_KINDS, (kind) => categoryOfKind(kind)?.navLabel ?? null),
   };
 }
 

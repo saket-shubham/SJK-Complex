@@ -74,7 +74,7 @@
   --kps-s: clamp(13.5rem, calc(0.42 * var(--kps-view)), 28rem);
   /* One em of the scene. */
   --kps-unit: max(min(6.154vw, calc(var(--kps-s) / 12.8)), calc(100vw / 48));
-  --kps-rail: 4.125rem;
+  --kps-rail: 3.5rem;
   --kps-unit-full: var(--kps-unit);
   /* The line under which the words of a chapter come to stand. */
   --kps-line: calc(var(--kps-hd) + var(--kps-s));
@@ -85,8 +85,8 @@
    */
   --kps-tuck: 2px;
   /* From one chapter to the next, and the part of it that stays empty for the cabinet to move. */
-  --kps-step: calc(0.9 * var(--kps-view));
-  --kps-gap: calc(0.3 * var(--kps-view));
+  --kps-step: calc(0.72 * var(--kps-view));
+  --kps-gap: calc(0.12 * var(--kps-view));
 
   position: relative;
   /* The layers inside are ordered among themselves only. */
@@ -141,6 +141,11 @@
   padding: calc(3px / var(--kps-zoom, 1)) calc(9px / var(--kps-zoom, 1));
   font-size: calc(0.9375rem / var(--kps-zoom, 1));
   line-height: calc(1.25rem / var(--kps-zoom, 1));
+}
+
+/* The scene of a phone is small: a category goes by its short name there. */
+.kps-lb-long {
+  display: none;
 }
 
 /* Lengths for the script to read. */
@@ -294,13 +299,13 @@
   margin-top: 1rem;
 }
 
-/* Narrow enough for both in one row at 360 px. */
+/* Narrow enough for both in one row at 360 px, and smaller on a phone narrower than that. */
 .kps-button {
   display: inline-flex;
   align-items: center;
   min-height: 2.875rem;
-  padding: 0.5rem 0.4375rem;
-  font-size: 0.9375rem;
+  padding: 0.5rem min(0.4375rem, 1.6vw);
+  font-size: clamp(0.8125rem, 4.1667vw, 0.9375rem);
   font-weight: 750;
   letter-spacing: -0.01em;
 }
@@ -455,11 +460,11 @@
 
 .kps-choice {
   min-height: 3rem;
-  padding-inline: 0.3125rem;
+  padding-inline: min(0.3125rem, 1vw);
   border: 2px solid var(--kps-steel);
   background-color: transparent;
   color: #ffffff;
-  font-size: 0.9375rem;
+  font-size: clamp(0.8125rem, 4.1667vw, 0.9375rem);
   font-weight: 700;
   cursor: pointer;
 }
@@ -497,7 +502,6 @@
   z-index: 1;
   order: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   min-height: var(--kps-rail);
@@ -505,21 +509,96 @@
   background-color: var(--kps-rail-bg);
 }
 
-.kps-steps {
-  display: none;
-}
-
+.kps-steps,
 .kps-rail-now {
-  flex: 1 0 100%;
-  min-height: 1.125rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.125rem;
-  text-align: center;
+  display: none;
 }
 
 .kps-marks {
   display: flex;
+}
+
+/*
+ * On a phone, while the story runs: Back, the name of the chapter over a bar of its parts, Next
+ * and Skip. The marks, which work without a script, give them their place; the bar keeps its
+ * height, so nothing moves.
+ */
+.kps[data-story] .kps-steps {
+  display: contents;
+}
+
+.kps[data-story] .kps-rail-now {
+  display: grid;
+  flex: 1;
+  gap: 0.375rem;
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+
+.kps[data-story] .kps-marks {
+  display: none;
+}
+
+.kps-now-name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kps-now-bar {
+  display: flex;
+  gap: 0.1875rem;
+}
+
+.kps-now-part {
+  flex: 1;
+  height: 0.1875rem;
+  background-color: var(--kps-steel);
+  opacity: 0.55;
+}
+
+.kps-now-part[data-done] {
+  background-color: #ffffff;
+  opacity: 1;
+}
+
+.kps-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+  border: 2px solid var(--kps-steel);
+  background-color: transparent;
+  color: #ffffff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.kps-step:last-child {
+  order: 1;
+}
+
+.kps-step:hover {
+  border-color: #ffffff;
+}
+
+.kps-step[aria-disabled] {
+  border-color: var(--kps-steel);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kps-chevron {
+  flex: none;
+  width: 0.625rem;
+  height: 1rem;
 }
 
 .kps-mark {
@@ -546,6 +625,7 @@
 
 /* Read out, and not shown: a phone has no room for them. */
 .kps-mark-name,
+.kps-step-back,
 .kps-skip-rest {
   position: absolute;
   width: 1px;
@@ -557,6 +637,7 @@
 
 .kps-skip {
   position: relative;
+  order: 2;
   justify-content: center;
   margin-left: 0.25rem;
 }
@@ -626,6 +707,14 @@
   }
 
   .kps-scrim-b {
+    display: none;
+  }
+
+  .kps-lb-long {
+    display: inline;
+  }
+
+  .kps-lb-short {
     display: none;
   }
 
@@ -719,10 +808,14 @@
   }
 
   /* Their place is kept; they are shown once their script is there. */
-  .kps-steps {
+  .kps-steps,
+  .kps[data-story] .kps-steps {
     display: flex;
     flex: none;
     gap: 0.5rem;
+  }
+
+  .kps-steps {
     visibility: hidden;
   }
 
@@ -731,40 +824,17 @@
   }
 
   .kps-step {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
     min-height: 2.875rem;
     padding-inline: 0.75rem;
-    border: 2px solid var(--kps-steel);
-    background-color: transparent;
-    color: #ffffff;
-    font-weight: 650;
-    cursor: pointer;
   }
 
-  .kps-step:hover {
-    border-color: #ffffff;
-  }
-
-  .kps-step[aria-disabled] {
-    border-color: var(--kps-steel);
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  .kps-chevron {
-    flex: none;
-    width: 0.625rem;
-    height: 1rem;
-  }
-
-  .kps-rail-now {
+  .kps[data-story] .kps-rail-now {
     display: none;
   }
 
-  .kps-marks {
+  .kps-marks,
+  .kps[data-story] .kps-marks {
+    display: flex;
     flex: 1 1 0;
     align-self: stretch;
     gap: 0.25rem;
@@ -792,6 +862,7 @@
   }
 
   .kps-mark-name,
+  .kps-step-back,
   .kps-skip-rest {
     position: static;
     width: auto;

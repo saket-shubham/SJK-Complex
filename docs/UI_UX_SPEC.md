@@ -1119,7 +1119,7 @@ All in `apps/web/app/components/landing/`.
 |---|---|---|
 | `CabinetStory` | `cabinet-story.tsx`, `use-story.ts` | The six chapters, and the script that moves the cabinet |
 | `CabinetScene` | `cabinet-scene.tsx`, `scene/` | The cabinet |
-| `StoryRail` | `story-rail.tsx` | The bar under the story: a mark for each chapter; Back and Next on wide screens; a way past the story |
+| `StoryRail` | `story-rail.tsx` | The bar under the story: Back and Next, and a way past the story. Wide: a mark for each chapter. On a phone, while the story runs: the name of the chapter over a bar of six parts; without scripts, the marks |
 | `ProductRow` | `product-row.tsx` | A product in a chapter: "Demo", name, pack, price |
 | `ShopSections`, `CategoryStrip`, `PackTile`, `BulkBand`, `HelpColumns` | Files of the same names | The sections below |
 | `PackSymbol` | `pack-symbols.tsx` | The drawings of single pieces |
@@ -1133,6 +1133,8 @@ All in `apps/web/app/components/landing/`.
 | Wide: at least 1024 px wide, 480 px high and five to four in shape | The cabinet fills the stage, the words stand on the left |
 | Everything else, tablets held upright included | The cabinet in a band under the header, the words below it, the bar at the bottom |
 | Less than 480 px high | Plain page: nothing pinned, nothing moves |
+
+In the layout with the cabinet above the words, the parts are named in every chapter but the opening. The six kinds of fitting go by the short names of the menu (`navLabel`) there. Below 360 px the text of the buttons gets smaller, down to 13 px, so that they keep to one row.
 
 On the home page the header's band stays at the top of the window: 68 px from 768 px wide, 60 px below that, one row at every width. The demo strip and the category bar scroll away.
 

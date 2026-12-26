@@ -26,12 +26,23 @@ function drawn(node: SceneNode, key: number): ReactNode {
 const TREE = SCENE.map(drawn);
 
 /** The words of the labels that the store supplies: the pack, and the kinds of fitting. */
-export type SceneWords = Pick<Story, 'bolts' | 'kindNames'>;
+export type SceneWords = Pick<Story, 'bolts' | 'kindNames' | 'kindShortNames'>;
 
-function wordsOf(id: string, words: string | undefined, store: SceneWords): string | null {
+/** A category by its name, and by its short name where the scene is small. */
+function kindWords(name: string | null, short: string | null): ReactNode {
+  if (name === null || short === null || short === name) return name;
+  return (
+    <>
+      <span className="kps-lb-long">{name}</span>
+      <span className="kps-lb-short">{short}</span>
+    </>
+  );
+}
+
+function wordsOf(id: string, words: string | undefined, store: SceneWords): ReactNode {
   if (words !== undefined) return words;
   const kind = LABELS.find((label) => label.id === id)?.kind;
-  if (kind !== undefined) return store.kindNames[kind];
+  if (kind !== undefined) return kindWords(store.kindNames[kind], store.kindShortNames[kind]);
   return store.bolts.variant === 'counted' ? store.bolts.packLabel : null;
 }
 

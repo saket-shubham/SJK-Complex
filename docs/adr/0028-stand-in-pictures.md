@@ -19,9 +19,12 @@ Those pictures belong to the makers and the shops. Nobody has given permission t
 7. **Search engines are told nothing of them.** Structured data leaves them out.
 8. **Cards show a product's first picture.** The public product summary has an optional `image`. A product without one keeps the category's drawing.
 
+9. **A third source, for what the two sites lack.** The owner asked on 26 December 2026 for pictures of the eleven products that had none. Eight come from Wikimedia Commons, under open licences (public domain, CC0, CC BY, CC BY-SA). They are filed as stand-ins like the others, because they do not show the product sold. The author and the licence are in the picture's source.
+
 ## Consequences
 
 - The store cannot be opened to the public with these pictures. That is a condition in [PRODUCTION_APPROVAL.md](../PRODUCTION_APPROVAL.md).
 - A stand-in may show another maker, finish or size than the one the store sells.
-- A product for which neither site had a fitting picture keeps its drawing.
+- A product for which no source had a fitting picture keeps its drawing.
+- The page does not name the author of a picture from Wikimedia Commons. CC BY and CC BY-SA ask for that where a picture is published, so such a picture is credited or replaced before the store opens.
 - The better way for the plywood pictures is to ask CenturyPly, whose products the store lists, for pictures it may use.

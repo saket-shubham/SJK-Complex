@@ -36,5 +36,14 @@ On 24 December 2026 the owner approved a design for the home page ([docs/design/
 
 - A home page view asks the API five times instead of three.
 - Changing the cabinet means editing `scene-def.ts` or `pose.ts` and running `npm run assets`, never editing a generated file.
-- Not built: Back and Next buttons on a phone, part names on a phone outside the hinge chapter, a story on a phone held sideways, scroll snapping, the cabinet as an example on `/design-system`.
-- Not proven when this was written: smoothness on a real phone, and the look in Safari and Firefox (known issues 118 and 119 of [PROJECT_STATUS.md](../PROJECT_STATUS.md)).
+- Not built: a story on a phone held sideways, scroll snapping, the cabinet as an example on `/design-system`.
+- Not proven: smoothness on a real phone, and the look in Safari (known issues 118 and 119 of [PROJECT_STATUS.md](../PROJECT_STATUS.md)).
+
+## Amended on 26 December 2026: the phone layout
+
+The owner asked for the remaining problems of the phone layout to be put right.
+
+- **Back and Next on a phone.** While the story runs they take the place of the number marks, with the name of the chapter and a bar of six parts between them. Without scripts the marks are shown, because they are plain links.
+- **Parts are named on a phone in the chapters 1 to 5.** Their places are the `compact` offsets of `LABELS` in `pose.ts`, a listed deviation from the design (`compact-labels` in `pose.reference.spec.ts`).
+- **Less empty room between chapters.** `--kps-gap` is 0.12 of the view instead of 0.3 and `--kps-step` 0.72 instead of 0.9, in the compact layout only.
+- **The drawing order of the cabinet's parts is fixed by the generator** (`CABINET_ORDER` in `scripts/make-landing-scene.mjs`). Firefox hid the handles of the drawers in the old order.

@@ -102,6 +102,12 @@ export interface Deviation {
    * Only one camera may be entered: `REFIT`.
    */
   readonly camera?: { readonly name: CameraName; readonly chapter: number };
+  /**
+   * For labels the build shows in the compact framing and the design does not: their ids. The
+   * spec gives them the build's place in the designer's table. A label that the design does
+   * place there cannot be entered.
+   */
+  readonly compactLabels?: readonly string[];
 }
 
 /** The only differences between `pose.ts` and the design that this spec lets through. */
@@ -122,13 +128,19 @@ export const DEVIATIONS: readonly Deviation[] = [
     what: "The compact camera of the last chapter is [24, 34, 0.56, 4.6, 5, 6, -0.68, -0.1]. The design has [24, 34, 0.8, 4.6, 5, 6, -0.37, 1.72]. Yaw, pitch and the point looked at are the designer's; the zoom is 0.56 instead of 0.8, and the pan follows it. Everything in that key frame is drawn at seven tenths of the size the design draws it at.",
     why: 'On a phone the design cuts the sheet of counted bolts off: through its camera, in a scene window of 16.25 em by 12.8 em, 36 of the 50 bolts reach below the lower edge and 25 of them stand wholly below it (plan, section D, "Bolt sheet cut in chapter 5"). With this row the cabinet, the shelf and rail above it, the whole sheet and the pack are inside a window of 16.25 em by 12.8 em, each corner at least 0.3 em from its edge, and the last row of bolts ends above the fade at the foot of the window. scene-def.spec.ts projects the corners and holds that.',
   },
+  {
+    id: 'compact-labels',
+    compactLabels: ['c1', 'c2', 'd0', 'd2', 'e0', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5'],
+    what: 'The compact framing names parts in the chapters 2 to 5 as well: the tray and the handle, the elbow and the bracket, the pack, and the six kinds of fitting. The design names parts there in the first chapter only.',
+    why: 'Without names a phone showed little of what a chapter is about, and the choice of a room in the last chapter only changed the colour of small parts. The owner asked for the problems of the phone layout to be put right (26 December 2026).',
+  },
 ];
 
 /**
  * The entries this spec knows how to let through. Beside them it lets through one entry with a
  * `camera`, whatever its name, and only for the camera of `REFIT`.
  */
-const KNOWN_DEVIATIONS = ['label-units', 'idle-float'];
+const KNOWN_DEVIATIONS = ['label-units', 'idle-float', 'compact-labels'];
 
 /**
  * The one camera the plan lets the build fit again: the compact one of the last chapter, where
@@ -153,6 +165,11 @@ const designer = loadDesigner();
 const designed = structuredClone(designer.tables.cameras);
 for (const { name, chapter } of refitted) {
   designer.setCamera(name, chapter, CAMERAS[name][chapter] ?? []);
+}
+
+const namedOnPhones = DEVIATIONS.flatMap((deviation) => deviation.compactLabels ?? []);
+for (const id of namedOnPhones) {
+  designer.setCompactLabel(id, LABELS.find((label) => label.id === id)?.compact ?? []);
 }
 
 /** The chip of a label as drawn: a 20 px line of text with 3 px above and below it. */
@@ -1036,7 +1053,7 @@ describe('the tables of the port', () => {
         k: label.chapter,
         at: label.at,
         d: label.wide,
-        dc: label.compact,
+        dc: namedOnPhones.includes(label.id) ? undefined : label.compact,
         kind: label.kind,
       })),
     ).toEqual(

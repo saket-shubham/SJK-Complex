@@ -447,6 +447,37 @@ const camera = (name, nodes) => ({
   children: nodes.flatMap((node) => elementsOf(node, undefined)),
 });
 
+/** The part of the cabinet that hangs in a wrapper of the pose: its name, or undefined. */
+const wrapperOf = (node) =>
+  /transform:\{\{ v\.(\w+)\.t \}\}/.exec((node.decl ?? []).join(';'))?.[1];
+
+/**
+ * The order of the cabinet's parts in the document. Where every part has its own depth the
+ * order should mean nothing, and in Chrome it does not. Firefox sorts faces that are cut by
+ * others in the order it is given them, and in the design's order it drew the fronts of the
+ * upper two drawers over their own handles. With this order, found by comparing Firefox with
+ * Chrome picture by picture, it draws them all.
+ */
+const CABINET_ORDER = 'sl sr bt bk wt dr hp1 el dv hp2 d2 s1 s2 d1 sm s3 d3'.split(' ');
+
+/** The same node with its parts in `CABINET_ORDER`, and a drawer's top edge before its front. */
+function sortable(node) {
+  if (wrapperOf(node) !== 'cab') return node;
+  const parts = new Map(node.children.map((part) => [wrapperOf(part), part]));
+  if (parts.size !== CABINET_ORDER.length || !CABINET_ORDER.every((name) => parts.has(name))) {
+    throw new Error(`The cabinet is made of ${[...parts.keys()].join(' ')}`);
+  }
+  return {
+    ...node,
+    children: CABINET_ORDER.map((name) => {
+      const part = parts.get(name);
+      if (name !== 'd2') return part;
+      const [front, top, ...rest] = part.children;
+      return { ...part, children: [top, front, ...rest] };
+    }),
+  };
+}
+
 /**
  * What stands in `.kps-scene`, in the order it is drawn: the room, the first scrim, the
  * cabinet and the wall's things, what stands in front, the second scrim. The labels come
@@ -455,7 +486,7 @@ const camera = (name, nodes) => ({
 const SCENE = [
   camera('room', SCENE_DEF.room),
   { tag: 'div', classes: 'kps-scrim-a' },
-  camera('objects', SCENE_DEF.objects),
+  camera('objects', SCENE_DEF.objects.map(sortable)),
   camera('front', SCENE_DEF.front),
   { tag: 'div', classes: 'kps-scrim-b' },
 ];

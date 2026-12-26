@@ -41,6 +41,7 @@ export interface DesignerInstance {
   root: unknown;
   CAM_WIDE: number[][];
   CAM_COMPACT: number[][];
+  LABELS: unknown;
   renderVals(): unknown;
   scene(p: number, amb: number, cam: number[]): unknown;
   pOf(y: number): number;
@@ -159,6 +160,8 @@ export interface Designer {
    * deviation: everything else is then compared under the same camera.
    */
   setCamera(camera: 'wide' | 'compact', chapter: number, row: readonly number[]): void;
+  /** The same for a label the design does not draw in its compact framing: where it stands. */
+  setCompactLabel(id: string, offset: readonly unknown[]): void;
 }
 
 function fail(what: string): never {
@@ -392,5 +395,16 @@ export function loadDesigner(directory: string = DESIGN_DIR): Designer {
     }
   };
 
-  return { doorOpen, clock, tables, make, frame, setCamera };
+  const setCompactLabel: Designer['setCompactLabel'] = (id, offset) => {
+    for (const { instance } of [layouts.wide, layouts.compact]) {
+      const named = list(instance.LABELS, 'LABELS')
+        .map((entry) => record(entry, 'a label'))
+        .find((entry) => entry.id === id);
+      if (named === undefined) fail(`there is no label ${id}`);
+      if (named.dc !== undefined) fail(`the label ${id} has a place in the compact framing`);
+      named.dc = [...offset];
+    }
+  };
+
+  return { doorOpen, clock, tables, make, frame, setCamera, setCompactLabel };
 }

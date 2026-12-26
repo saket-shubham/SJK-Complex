@@ -163,7 +163,8 @@ export async function expectChapterAtRest(page: Page, k: number): Promise<void> 
   expect(outsideSlot([sight.title]), `heading of chapter ${k}`).toEqual([]);
   expect(sight.titleOnTop, `nothing covers the heading of chapter ${k}`).toBe(true);
 
-  expect(sight.railControls.length).toBeGreaterThanOrEqual(CHAPTERS.length + 1);
+  // Back, Next and Skip; where there is room, a link to every chapter as well.
+  expect(sight.railControls).toHaveLength(sight.wide ? CHAPTERS.length + 3 : 3);
   for (const box of sight.railControls) {
     expect(box.right - box.left, `width of ${box.label}`).toBeGreaterThanOrEqual(43.9);
     expect(box.bottom - box.top, `height of ${box.label}`).toBeGreaterThanOrEqual(43.9);
@@ -173,6 +174,8 @@ export async function expectChapterAtRest(page: Page, k: number): Promise<void> 
   }
   expect(overlapsIn(sight.railControls), 'controls of the rail').toEqual([]);
 
+  // Every chapter names the parts it is about; the opening of a phone has no room for it.
+  if (sight.wide || k > 0) expect(sight.labels.length, `labels of ${k}`).toBeGreaterThan(0);
   expect(overlapsIn(sight.labels), `labels of chapter ${k}`).toEqual([]);
   if (sight.wide) {
     const covered = sight.labels.flatMap((label) =>

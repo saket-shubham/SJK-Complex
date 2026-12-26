@@ -611,6 +611,14 @@ describe('the choices of the last chapter', () => {
     });
   });
 
+  it('have the short name of the menu as well, for the labels on a phone', () => {
+    for (const kind of FITTING_KINDS) {
+      const sent = CATEGORIES.find((entry) => entry.name === story.kindNames[kind]);
+      expect(sent, kind).toBeDefined();
+      expect(story.kindShortNames[kind]).toBe(sent?.navLabel);
+    }
+  });
+
   it('are all offered as soon as the store sent one category of the cabinet', () => {
     for (const kind of FITTING_KINDS) {
       const alone = CATEGORIES.filter((entry) => entry.slug === KIND_CATEGORY[kind]);

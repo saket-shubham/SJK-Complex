@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan has been worked and has its gate result below. The work of Phases 9 to 14 is not committed; nothing is pushed and nothing is deployed. Phase 15, the new home page, was added on 25 December 2026, and after it the one-row phone header and the store's own products.
+Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan has been worked and has its gate result below. Phase 15, the new home page, was added on 25 December 2026, and after it the one-row phone header, the store's own products, their stand-in pictures and the corrections of the phone layout. All of it is committed and pushed to GitHub, on `main`, at the owner's request (26 December 2026). Nothing is deployed.
 
 ## Phase summary
 
@@ -89,7 +89,7 @@ The products and prices in the story are the demo catalogue's and say "Demo". A 
 - The words of a chapter slide in and out instead of fading in one place.
 - The parts float for 4.5 seconds at the start, not 8.
 - The store's own header is kept, in the new colours, instead of the design's slim one.
-- On a phone the bar has number marks and no Back and Next.
+- On a phone the bar had number marks and no Back and Next. It has had both buttons since 26 December (see "the phone layout put right" below).
 - Not built: scroll snapping, the cabinet as an example on `/design-system`, and scripts that measure the story's frames and its drawing order.
 
 ### Files
@@ -102,7 +102,7 @@ Playwright's Firefox and WebKit were downloaded to this machine, with the owner'
 
 ## After Phase 15: the phone header in one row, and the store's own products
 
-Two requests of the owner on 25 December 2026, after the gate of Phase 15. Neither is a phase of the plan. Nothing is committed.
+Two requests of the owner on 25 December 2026, after the gate of Phase 15. Neither is a phase of the plan.
 
 ### What exists now
 
@@ -134,12 +134,12 @@ Two requests of the owner on 25 December 2026, after the gate of Phase 15. Neith
 
 ## After Phase 15: stand-in pictures of the products
 
-A request of the owner on 26 December 2026: pictures from centuryply.com and moglix.com for now, the owner's own later. Not a phase of the plan. Nothing is committed.
+A request of the owner on 26 December 2026: pictures from centuryply.com and moglix.com for now, the owner's own later. Not a phase of the plan.
 
 ### What exists now
 
 - **Cards and product pages show a picture where the product has one** ([ADR 0028](adr/0028-stand-in-pictures.md)). The new kind of picture "Sample from another site, without permission" is taken, sent and served only where demo data is allowed, is marked "Sample picture", and gives way to the product's own pictures by itself.
-- **106 of the 117 products show a stand-in** in the development database, put in through the store's own upload and approval with the catalogue staff's demo account. The files are in the media folder, which Git ignores. Eleven keep their drawing, because neither site had a fitting picture: the minifix connector, the waste bin for a cabinet, felt pads, uPVC pipe, flexible plywood, blockboard, plain MDF, edge band, slotted angle, the slotted wall channel and its bracket.
+- **106 of the 117 products show a stand-in** in the development database, put in through the store's own upload and approval with the catalogue staff's demo account. The files are in the media folder, which Git ignores. Eleven had none, because neither site had a fitting picture (eight of them have one since, see the next section): the minifix connector, the waste bin for a cabinet, felt pads, uPVC pipe, flexible plywood, blockboard, plain MDF, edge band, slotted angle, the slotted wall channel and its bracket.
 - **The API no longer restarts just after `npm run dev` starts** (it was known issue 10), and `npm run site` runs the built site without watching files.
 
 ### Checks that ran
@@ -160,6 +160,34 @@ A request of the owner on 26 December 2026: pictures from centuryply.com and mog
 
 - **The pictures belong to the makers and the shops, and nobody has given permission.** They must be replaced before the store is opened (decision D50). Staging and production refuse them.
 - A stand-in may show another maker, finish or size than the one the store sells.
+
+## After Phase 15: the phone layout put right, and more pictures
+
+A request of the owner on 26 December 2026: fix the remaining problems of the home page on a phone, and find pictures for the last eleven products. Not a phase of the plan.
+
+### What exists now
+
+- **The bar of the story has Back and Next on a phone**, with the name of the chapter between them. It is lower than before.
+- **The parts have names on a phone in every chapter but the opening.** In the last chapter the six kinds of fitting are named, and a choice of room strikes out those that do not matter for it.
+- **Less empty room between two chapters**, and buttons that keep to one row on a phone 320 px wide.
+- **Firefox shows the handles of the drawers.** It hid them before ([ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md), amendment).
+- **114 of the 117 products show a picture** in the development database. The eight new ones are from Wikimedia Commons, under open licences, and are marked "Sample picture" like the others ([ADR 0028](adr/0028-stand-in-pictures.md), point 9). Flexible plywood, the PVC edge band tape and the waste bin for a cabinet keep their drawing: no source had a picture of the right thing.
+- The layout of a wide screen is as it was.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| Looking at every chapter, 26 December 2026 | Chromium at 320, 360, 412, 768 and 1366 px wide, Firefox at 360 px |
+| `npm run check`, on an emptied test database | Passed on 26 December 2026: 408 contract tests, 1,356 API tests, 1,736 web tests, production build |
+| `npm run test:e2e -- --workers=2`, the whole suite, on an emptied test database | 26 December 2026, 1.5 hours: 1,523 tests, 1,469 passed, 53 skipped (tests written for one width only), **one failed**: the staff list of shipments in `e2e/backoffice.spec.ts`. The browser reported `ERR_NETWORK_CHANGED` for two files of the page: the network of the computer changed at that moment |
+| `e2e/backoffice.spec.ts` again, on an emptied test database | Passed: 64 tests. The whole suite was not run a second time |
+| `npm run site`, the home page at 360 px in Chromium | Every chapter shown, no script error |
+
+### Checks that did not run
+
+- No real phone, no iPhone, no Safari.
+- The command that put the pictures in is not part of the repository and has no test. The upload and the approval it went through have.
 
 ## Phase 14
 
@@ -1825,11 +1853,11 @@ Made on this machine during Phase 3:
 | 115 | Once in the browser test runs of 22 December, the web server answered a request it forwards to the API with 502 (`read ECONNRESET` in its log, for `GET /api/v1/auth/csrf`). The likely cause, not proven: the web server keeps idle connections to the API open for reuse, the API closes an idle connection after about 5 seconds, and a request can be sent on a connection that is just being closed | Rare: once in several thousand forwarded requests. A visitor would see one failed request, which a reload puts right; a form sent at that moment would have to be sent again | Give the API a longer `keepAliveTimeout` than the web server keeps idle connections for, or give the proxy in `apps/web/server/api-proxy.ts` an agent of its own; then count the forwarding warnings in a long run |
 | 116 | Many browser tests prepare something between opening their own shop and the `try` whose `finally` closes it (an order, a second browser). When that preparation fails, the shop stays open, and its sample product stays in the store of the shared test database until the container restarts. It happened once, on 23 December: the product left behind made an API test fail that counted the sample products by their codes | A failed browser run can make a later `npm run check` fail for a reason that is not in the code. The API test now finds the samples by their addresses; the browser tests are as they were | Open the shop inside the `try`, or close shops in an `afterEach`, in `e2e/backoffice.spec.ts`, `dispatch.spec.ts`, `manual-carrier.spec.ts`, `payments.spec.ts`, `cart.spec.ts` and `layout.spec.ts` |
 | 117 | The browser suite passes on a test database that was emptied before it, and fails once the same database has been through about two full runs. On 24 December seven tests failed in the third run on one database, none of them for a fault of a page: a brand just added and an account just given a role were no longer on the first page of their staff lists (`e2e/catalogue.spec.ts`, `e2e/staff.spec.ts`, each at two widths); the warehouses page, which has no paging and where the warehouses of the tests are switched off and never deleted, had grown too tall at 360 px for a full-page screenshot (`e2e/inventory.spec.ts`, `e2e/layout.spec.ts`); and the link crawl met more than its limit of 600 addresses (`e2e/links.spec.ts`) | Someone who runs the suite several times without emptying the test database sees failures that are not in the code. CI starts with an empty database every time | Before a full run, restart the test database container (`docker restart hardware-commerce-db-test-1`): it keeps nothing. Better: let those tests search for their own record, let the screenshot helper fall back to the visible part of a very tall page, and keep later pages of a list out of the crawl |
-| 118 | The new home page has been seen only in Chromium on a computer: not on a real phone, not in Safari and not in Firefox | It leans on CSS 3D, which browsers draw differently. A fault there would be on the first page a visitor sees | Look once on an iPhone, an Android phone and in Firefox (D46) |
+| 118 | The new home page has been seen in Chromium and, since 26 December, in Firefox, both on a computer: not on a real phone and not in Safari. The WebKit that the tests bring for Windows draws no CSS 3D at all, so it says nothing about an iPhone. In Firefox one of the three drawer slides was missing for a moment while they fly in | It leans on CSS 3D, which browsers draw differently. A fault there would be on the first page a visitor sees | Look once on an iPhone and an Android phone (D46) |
 | 119 | How smoothly the cabinet moves on a slow phone was not measured. The guard that falls back to still pictures (`GUARD_MS`, 40 ms a frame) is an estimate, and was never seen to act | It may stutter on a low-cost phone before the guard acts, or the guard may act too early | Try it on a low-cost phone and set `GUARD_MS` from that |
-| 120 | On a phone of 360 x 740 the pinned header (60 px since the owner chose one row, D47; 116 px before), the cabinet and the bar (66 px) still leave less than half of the window for words. No chapter fits, so the words scroll under the cabinet, and between two chapters that space is mostly empty for a moment. At 1366 x 625 the same holds for the chapters "Sink and wall" and "Your room" | The words are read as normal scrolling text. Nothing is cut off | Shorter chapters |
-| 121 | On a phone the parts are named only in the hinge chapter, the bar has no Back and Next, and a choice in the last chapter changes little in the picture | Less help on a phone than on a computer | Names for one or two parts in each chapter, if the owner wants them |
-| 122 | A visitor who opens the home page in the middle, for example by going back from a product, sees the opening cabinet until the script starts. On a phone held sideways, and without scripts, the cabinet never moves | A short jump; no story sideways | None planned |
+| 120 | On a phone of 360 x 740 the header (60 px), the cabinet and the bar (56 px) leave less than half of the window for words, so longer chapters scroll under the cabinet. The empty room between two chapters was cut on 26 December. At 1366 x 625 the same holds for the chapters "Sink and wall" and "Your room" | The words are read as normal scrolling text. Nothing is cut off | Shorter chapters |
+| 121 | On a phone a fast swipe can pass a chapter by: the page does not stop at chapters by itself | A chapter is missed; Back brings it | Scroll snapping, which would take the scrolling out of the visitor's hand |
+| 122 | A visitor who reloads the home page in the middle sees the opening cabinet until the script starts (about 0.3 s on the development computer). Going back from a product shows it for one frame at most. On a phone held sideways, and without scripts, the cabinet never moves | A short jump on a reload; no story sideways | None planned |
 | 123 | On every page the validation library (Zod) tries once whether it may make code from text. The content policy refuses it, silently: the page works and the console shows nothing. It was so before Phase 15 | None for visitors. A report collector for the policy would receive one entry for each page | Leave it; `e2e/landing.spec.ts` leaves out exactly this one refusal |
 | 124 | `use-story.ts`, which joins the scroll, the cabinet and the bar, has no unit test of its own; the browser tests cover it. The drawing order of the parts and the contrast of words over the moving picture have no test (axe cannot judge text over a gradient) | A wrong overlap or a pale line would be found only by eye | Carry over `sortcheck.cjs` of the design; sample the picture behind the words |
 | 125 | `npm run lint` needs more memory than Node gives by default on this machine, so the script asks for 4 GB | A machine with little free memory may fail with "JavaScript heap out of memory" | Lint the workspaces one by one if it grows further |
@@ -1896,7 +1924,7 @@ None of these is needed for more building. Each is needed before the store is sh
 1. **D5, the payment provider.** Phase 8 is built against a simulator of its own, which moves no money. Say whether a real provider's test mode (Razorpay's, or another's) should follow. That needs test keys from a merchant account that the business owner, or a responsible adult, has opened and approved; no live key, no real money and no public address is involved. Until then nothing can be paid for outside the simulator.
 2. **Five decisions were taken at their defaults in Phase 8. Confirm or change each.** **D8**: goods can be sent back within 7 days of delivery; staff decide each request; the refund is the value of the goods at the order's prices, without the delivery charge. **D9**: one member of order staff (or an administrator) refunds, with a reason and an audit entry; there is no second approver. **D27**: the buyer may cancel a paid order until packing begins, staff until it is handed to the carrier, and the whole amount is refunded; there is no part-cancellation. **D28**: a payment that could not be used (another amount, or received after the order was closed) never confirms an order and waits for staff to refund it; nothing refunds it automatically. **D29**: stock leaves the count when an order is handed to the carrier, not when it is paid for; returned goods are put back by a person.
 3. **Review ADR 0021 and look at the new pages.** Follow "Seeing payments, the order desk and a return work" below, on a phone-sized window as well. Say what should change, in particular the wording of the emails, of the order summary (which is not a tax invoice until D6 is decided) and of what a buyer is told while a payment is being checked.
-4. **The push to GitHub.** Phases 0 to 8 are committed on the branch `phases-0-8`; the later work is not committed. A push was refused for lack of access and waits for the owner. The first push also gives CI its first real run; CI runs on every push and uses GitHub Actions minutes.
+4. **The push to GitHub.** Done on 26 December 2026 at the owner's request: everything up to the phone layout is on `main`. What CI made of the push was not looked at; CI runs on every push and uses GitHub Actions minutes.
 5. **Two decisions were taken at their defaults in Phase 7, because the phase could not be built without them. Confirm or change each.** **D24**: a size the store keeps no stock record of cannot be ordered; its page says so. The other choice is to sell such sizes without a hold, as made to order. **D6**: no tax is charged or shown; every total says "Tax: Not shown" and that it is not a tax invoice. Real orders need the GST treatment, the HSN codes and the invoice fields from the owner's adviser.
 6. **Review ADR 0020**, which records how the cart, the checkout and orders were built. Two new decisions come out of it. **D25**: an order waits 15 minutes for payment, a visitor's cart is kept 30 days, and a buyer may have one order waiting at a time (default: as built; the first two are settings). **D26**: the terms of sale and the returns policy a buyer accepts when placing an order are the draft pages (default: drafts, marked as drafts, until the owner supplies the real ones; D8 and D12 belong with it).
 7. **Look at the pages of Phase 7.** Follow "Seeing the cart, the checkout and an order work" below, on a phone-sized window as well. Say what should change, in particular the wording when a price or the stock changes under the buyer, and what the order page says while nothing can be paid for.

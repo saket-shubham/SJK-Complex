@@ -257,6 +257,7 @@ Asked for by the owner on 25 December 2026. The decision for the products is [AD
 | Putting the list into a database and withdrawing the samples | None automated. Run by hand twice on a database of its own and once on the development database, and read back | Run on 25 December 2026 |
 | The phone header is one row, and the search box takes it while in use (NFR-01) | `layout.spec.tsx`, `e2e/navigation.spec.ts`, `e2e/discovery.spec.ts`, `e2e/layout.spec.ts` | Passed on 25 December 2026, the two search files again after a correction |
 | A picture from another site is marked, gives way to the product's own, and is refused, not sent and not served outside development and test (FR-02, FR-04) | `catalogue-admin.int-spec.ts`, `catalogue.spec.tsx`, `structured-data.spec.ts`, `e2e/catalogue.spec.ts` | Passed on 26 December 2026 |
+| On a phone the story has Back and Next, and names parts in every chapter but the opening (NFR-01) | `e2e/landing.spec.ts`, `e2e/story.ts`, `pose.reference.spec.ts`, `lib/landing.spec.ts` | Passed on 26 December 2026 |
 
 ## Future items (not implemented at launch)
 

@@ -567,32 +567,30 @@ test.describe('the cabinet story', () => {
     await openPage(page, '/');
     await storyReady(page);
 
-    if (isPhone()) {
-      for (const k of [3, 1, 5]) {
-        await markOf(page, k).click();
-        await expectProgress(page, k);
-        await expect(markOf(page, k)).toHaveAttribute('aria-current', 'step');
-        await expect(page.locator('.kps-rail-now')).toHaveText(CHAPTERS[k]?.mark ?? '');
-      }
-    } else {
-      const rail = page.getByRole('navigation', { name: 'Chapters' });
-      const next = rail.getByRole('button', { name: 'Next chapter' });
-      const back = rail.getByRole('button', { name: 'Back one chapter' });
-      await next.dblclick();
-      await expectProgress(page, 2);
-      await back.click();
-      await expectProgress(page, 1);
-      for (const k of [2, 3, 4, 5]) {
-        await next.click();
-        await expectProgress(page, k);
-        await expect(markOf(page, k)).toHaveAttribute('aria-current', 'step');
-      }
-      await rail.getByRole('button', { name: /^Shop/ }).click();
-      await expect(page.locator('#categories').getByRole('heading', { level: 2 })).toBeFocused();
-      await settled(page);
-      await markOf(page, 4).click();
-      await expectProgress(page, 4);
+    const rail = page.getByRole('navigation', { name: 'Chapters' });
+    const next = rail.getByRole('button', { name: 'Next chapter' });
+    const back = rail.getByRole('button', { name: 'Back one chapter' });
+    // A phone names the chapter between the two buttons; a wide screen marks its link.
+    const expectNamed = (k: number) =>
+      isPhone()
+        ? expect(page.locator('.kps-now-name')).toHaveText(CHAPTERS[k]?.mark ?? '')
+        : expect(markOf(page, k)).toHaveAttribute('aria-current', 'step');
+    await next.dblclick();
+    await expectProgress(page, 2);
+    await back.click();
+    await expectProgress(page, 1);
+    for (const k of [2, 3, 4, 5]) {
+      await next.click();
+      await expectProgress(page, k);
+      await expectNamed(k);
     }
+    await rail.getByRole('button', { name: /^Shop/ }).click();
+    await expect(page.locator('#categories').getByRole('heading', { level: 2 })).toBeFocused();
+    await settled(page);
+    if (isPhone()) await back.click();
+    else await markOf(page, 4).click();
+    await expectProgress(page, 4);
+    await expectNamed(4);
     // One mark at a time says where the visitor is.
     await expect(page.locator('.kps-mark[aria-current]')).toHaveCount(1);
     expect(problems).toEqual([]);
@@ -641,9 +639,10 @@ test.describe('the cabinet story', () => {
       expect([1, 2]).toContain((await storyNumbers(page))?.p);
     }
 
-    // A jump is instant: there two frames after the press.
-    const jumped = await markOf(page, 3).evaluate(async (mark) => {
-      (mark as HTMLElement).click();
+    // A jump is instant: there two frames after the press. The scrolling ended in chapter 2.
+    const lead = isPhone() ? page.getByRole('button', { name: 'Next chapter' }) : markOf(page, 3);
+    const jumped = await lead.evaluate(async (control) => {
+      (control as HTMLElement).click();
       const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       await frame();
       const first = window.scrollY;

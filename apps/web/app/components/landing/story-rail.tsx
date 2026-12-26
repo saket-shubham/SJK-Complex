@@ -36,8 +36,11 @@ function Chevron({ d }: { d: string }) {
  * The bar under the story: a link to each chapter and one past them all. It stands second in
  * the document, so a keyboard reaches it before the chapters, and is laid out last.
  *
- * Back and Next (`kps-steps`) work by script: until it runs their place is kept. At the start
- * Back is dimmed and does nothing, but keeps the focus of someone who has just pressed it.
+ * Back and Next (`kps-steps`) work by script. On a wide screen their place is kept until it
+ * runs. A phone has no room for them beside the marks: there they take the place of the marks
+ * once the story runs, with the name of the chapter and how far along it is between them. At
+ * the start Back is dimmed and does nothing, but keeps the focus of someone who has just
+ * pressed it.
  */
 export function StoryRail({ chapters, current = null, onOpen, onBack, onNext }: StoryRailProps) {
   const atEnd = current === LAST_CHAPTER;
@@ -53,7 +56,7 @@ export function StoryRail({ chapters, current = null, onOpen, onBack, onNext }: 
           className="kps-step"
         >
           <Chevron d={LEFT} />
-          Back
+          <span className="kps-step-back">Back</span>
         </button>
         <button
           type="button"
@@ -65,9 +68,20 @@ export function StoryRail({ chapters, current = null, onOpen, onBack, onNext }: 
           <Chevron d={atEnd ? DOWN : RIGHT} />
         </button>
       </div>
-      <p aria-hidden="true" className="kps-rail-now">
-        {now === undefined ? null : `${now.number} ${now.name}`}
-      </p>
+      <div aria-hidden="true" className="kps-rail-now">
+        <span className="kps-now-name">
+          {now === undefined ? null : `${now.number} ${now.name}`}
+        </span>
+        <span className="kps-now-bar">
+          {chapters.map((chapter) => (
+            <span
+              key={chapter.id}
+              className="kps-now-part"
+              data-done={current !== null && chapter.index <= current ? '' : undefined}
+            />
+          ))}
+        </span>
+      </div>
       <ol className="kps-marks">
         {chapters.map((chapter) => (
           <li key={chapter.id} className="kps-mark-item">
