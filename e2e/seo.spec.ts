@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CATEGORIES, HOME_HEADING, isPhone, openPage, PRODUCT, SITE_NAME } from './support.js';
+import { CATEGORIES, isPhone, openPage, PRODUCT, SITE_NAME } from './support.js';
 
 // Phase 2: what the site tells search engines and share previews. This server is the
 // demonstration build: SEARCH_INDEXING is off, so every page is kept out of search engines.
@@ -63,12 +63,9 @@ test.describe('page head', () => {
   }
 
   test('says what language the page is in and suits small screens', async ({ page }) => {
-    // The colour a phone gives its own bars is the colour of the header's band: the peacock
-    // of the home page (Phase 15), and the store's navy on every other page.
-    for (const [path, band] of [
-      ['/', '#00464e'],
-      ['/categories', '#14213d'],
-    ] as const) {
+    // The colour a phone gives its own bars is the colour of the header's band.
+    const band = '#00464e';
+    for (const path of ['/', '/categories']) {
       await openPage(page, path);
       await expect(page.locator('html'), path).toHaveAttribute('lang', 'en-IN');
       expect(await meta(page, 'viewport'), path).toBe('width=device-width, initial-scale=1');
@@ -76,24 +73,6 @@ test.describe('page head', () => {
       expect(await meta(page, 'theme-color'), path).toBe(band);
       await expect(page.locator('meta[charset]'), path).toHaveAttribute('charset', 'utf-8');
     }
-  });
-
-  test('names the colour of the page that is shown, also after a move without a reload', async ({
-    page,
-  }) => {
-    await openPage(page, '/');
-    expect(await meta(page, 'theme-color')).toBe('#00464e');
-
-    // By links of the header, so that the test does not hang on what the home page holds.
-    await page.getByRole('banner').getByRole('link', { name: 'All categories' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All categories');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14213d');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
-
-    await page.getByRole('banner').getByRole('link', { name: 'KP' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#00464e');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
   });
 
   test('gives a different description to each kind of page', async ({ request }) => {
@@ -178,7 +157,7 @@ test.describe('share picture and icon', () => {
     expect(href).toBe('/favicon.svg');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/svg+xml');
-    expect(await response.text()).toContain('#f59e0b');
+    expect(await response.text()).toContain('#ff6b42');
   });
 });
 

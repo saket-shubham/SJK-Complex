@@ -94,7 +94,7 @@ const BROWSE = (
 function SearchAgain({ query }: { query: string }) {
   return (
     <div className="mx-auto mt-5 max-w-xl text-left text-ink">
-      <SearchForm defaultQuery={query} tone="plain" label="Search again" compact />
+      <SearchForm defaultQuery={query} tone="plain" label="Search again" />
     </div>
   );
 }

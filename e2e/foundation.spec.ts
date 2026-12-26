@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAsDemo } from './accounts.js';
+import { DEMO } from './settings.js';
 import {
   CATEGORIES,
   expectNoAccessibilityViolations,
   HOME_HEADING,
   isPhone,
   openPage,
+  openProducts,
   PRODUCT,
   SITE_NAME,
 } from './support.js';
@@ -110,7 +113,7 @@ test.describe('the web server as the single origin', () => {
     const requested: string[] = [];
     page.on('request', (request) => requested.push(request.url()));
 
-    // A product page uses all three typefaces: text, headings and the product code.
+    // A product page uses both typefaces of the store: Archivo, and the one of the product code.
     await openPage(page, `/p/${PRODUCT.slug}`);
     await page.evaluate(() => document.fonts.ready);
 
@@ -125,13 +128,14 @@ test.describe('the web server as the single origin', () => {
     for (const url of fonts) expect(new URL(url).pathname).toMatch(/^\/assets\//);
 
     const loaded = await page.evaluate(() =>
-      ['Inter', 'Barlow Semi Condensed', 'JetBrains Mono'].filter((family) =>
+      ['Archivo', 'JetBrains Mono', 'Inter', 'Barlow Semi Condensed'].filter((family) =>
         [...document.fonts].some(
           (font) => font.family.includes(family) && font.status === 'loaded',
         ),
       ),
     );
-    expect(loaded).toEqual(['Inter', 'Barlow Semi Condensed', 'JetBrains Mono']);
+    // The other two are the back office's, and a page of the store does not fetch them.
+    expect(loaded).toEqual(['Archivo', 'JetBrains Mono']);
   });
 
   test('sets the home page in Archivo, which it serves itself as well', async ({ page }) => {
@@ -154,8 +158,8 @@ test.describe('the web server as the single origin', () => {
     expect(
       fonts.filter((path) => /\/archivo-latin-wdth-normal-[^/]+\.woff2$/.test(path)),
     ).toHaveLength(1);
-    // The page asks early for the one file of its own typeface, and not for the files of the
-    // typefaces the other pages are set in: it would fetch them for nothing.
+    // The page asks early for the one file of the store's typeface, and not for the files of
+    // the typefaces the back office is set in: it would fetch them for nothing.
     expect(await preloadedFonts(page)).toEqual(['archivo-latin-wdth-normal']);
     expect(fonts.filter((path) => /\/(inter|barlow)-/.test(path))).toEqual([]);
 
@@ -176,9 +180,10 @@ test.describe('the web server as the single origin', () => {
     }
   });
 
-  test('keeps Archivo for the home page: no other page asks for it', async ({ page }) => {
+  test('sets every page of the store in Archivo', async ({ page }) => {
     const requested: string[] = [];
     page.on('request', (request) => requested.push(request.url()));
+    const typeface = () => page.evaluate(() => getComputedStyle(document.body).fontFamily);
 
     for (const path of ['/categories', `/c/${PRODUCT.category}`, '/help', '/login']) {
       requested.length = 0;
@@ -186,25 +191,32 @@ test.describe('the web server as the single origin', () => {
       await page.evaluate(() => document.fonts.ready);
 
       expect(
-        requested.filter((url) => /archivo/i.test(url)),
+        requested.filter((url) => /\/(inter|barlow)-/.test(url)),
         path,
       ).toEqual([]);
-      const used = await page.evaluate(() =>
-        [...document.fonts]
-          .filter((font) => font.family.includes('Archivo') && font.status !== 'unloaded')
-          .map((font) => `${font.family} is ${font.status}`),
-      );
-      expect(used, path).toEqual([]);
-      // These pages ask early for the three files nearly every page needs, as they always did.
-      expect(await preloadedFonts(page), path).toEqual([
-        'inter-latin-400-normal',
-        'inter-latin-600-normal',
-        'barlow-semi-condensed-latin-600-normal',
-      ]);
-      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily), path).toMatch(
-        /^"?Inter"?, /,
-      );
+      expect(await preloadedFonts(page), path).toEqual(['archivo-latin-wdth-normal']);
+      expect(await typeface(), path).toMatch(/^"?Archivo"?, /);
     }
+  });
+
+  // On its own: a browser that has a font at hand from an earlier page counts it again.
+  test('sets the back office in its own typefaces, without the store’s', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+
+    await signInAsDemo(page, DEMO.catalogue);
+    await openPage(page, '/admin');
+    await page.evaluate(() => document.fonts.ready);
+
+    expect(requested.filter((url) => /archivo/i.test(url))).toEqual([]);
+    expect(await preloadedFonts(page)).toEqual([
+      'inter-latin-400-normal',
+      'inter-latin-600-normal',
+      'barlow-semi-condensed-latin-600-normal',
+    ]);
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      /^"?Inter"?, /,
+    );
   });
 });
 
@@ -252,9 +264,8 @@ test.describe('an address that does not exist', () => {
     await expect(footerCategories).toHaveText(CATEGORIES.map((category) => category.name));
 
     if (!isPhone()) {
-      await expect(
-        page.getByRole('navigation', { name: 'Categories' }).getByRole('link'),
-      ).toHaveCount(CATEGORIES.length + 1);
+      const products = await openProducts(page);
+      await expect(products.getByRole('link')).toHaveCount(CATEGORIES.length + 1);
     }
     await expect(page.getByRole('banner').getByRole('search')).toBeVisible();
   });

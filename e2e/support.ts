@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type Response } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
 
 // Helpers shared by the browser tests.
 
@@ -175,4 +175,14 @@ export function unfoundedClaimsIn(text: string, options: { stockStated?: boolean
     }
   }
   return found;
+}
+
+/** Opens "Products" in the header (from 1024 px) and answers with the list of categories. */
+export async function openProducts(page: Page): Promise<Locator> {
+  const list = page.getByRole('navigation', { name: 'Categories' });
+  if (!(await list.isVisible())) {
+    await page.getByRole('banner').locator('summary', { hasText: 'Products' }).click();
+  }
+  await expect(list).toBeVisible();
+  return list;
 }

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
 /**
- * primary    the one main action of a view: amber with dark text
+ * primary    the one main action of a view: the accent with dark text
  * secondary  any other action on a light background: dark outline
  * inverse    an action on the dark header, footer or band: white outline
  */

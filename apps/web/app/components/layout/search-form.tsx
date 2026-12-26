@@ -15,21 +15,17 @@ import { useHydrated } from '~/lib/use-hydrated';
 interface SearchFormProps {
   /** What the box starts with: the current search, on the results page. */
   defaultQuery?: string;
-  /** `inverse` sits on the dark header band; `plain` on a light page. */
-  tone?: 'inverse' | 'plain';
+  /**
+   * `shelf` is the header's: a short field (on a phone a magnifier) that opens into a panel
+   * under the header while it is in use. app.css does that, so it needs no script.
+   * `plain` stands in a page.
+   */
+  tone?: 'shelf' | 'plain';
   /**
    * A name for the form, needed when a page shows a second search form next to the header's
    * so that the two can be told apart by a screen reader: "Search again".
    */
   label?: string;
-  /** A shorter hint inside the box, for where the box is narrow at some screen width. */
-  compact?: boolean;
-  /**
-   * For the header's row on a phone: no hint, because the box may be too short for a word
-   * until it is in use (its label and the magnifier beside it say what it is), and a list of suggestions as wide as
-   * the row and not as the box. The row has to be the positioned element around the form.
-   */
-  narrow?: boolean;
 }
 
 /**
@@ -74,15 +70,10 @@ function useSuggestions(typed: string): Suggestion[] {
  * The suggestions follow the combobox pattern: the arrow keys move through the list, Enter
  * opens the one that is marked (or searches, if none is), Escape closes the list.
  *
- * The button is neutral, not amber: amber is kept for the main action of the page itself.
+ * The button is neutral, not orange: the accent is kept for the main action of the page itself.
  */
-export function SearchForm({
-  defaultQuery = '',
-  tone = 'inverse',
-  label,
-  compact = false,
-  narrow = false,
-}: SearchFormProps) {
+export function SearchForm({ defaultQuery = '', tone = 'shelf', label }: SearchFormProps) {
+  const shelf = tone === 'shelf';
   const inputId = useId();
   const listId = useId();
   const hydrated = useHydrated();
@@ -114,7 +105,11 @@ export function SearchForm({
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === 'Escape') {
-      if (!open) return;
+      if (!open) {
+        // Nothing to close but the header's panel, which is open while the box is in use.
+        if (shelf) event.currentTarget.blur();
+        return;
+      }
       // Closes the list and keeps what was typed; the browser's own Escape would clear it.
       event.preventDefault();
       setClosedFor(typed);
@@ -145,9 +140,13 @@ export function SearchForm({
       action="/search"
       role="search"
       aria-label={label}
-      className={`flex w-full ${narrow ? '' : 'relative'}`}
+      className={shelf ? 'group shelf-search-form' : 'relative flex w-full'}
     >
-      <label htmlFor={inputId} className="sr-only">
+      {/* In the header the label is read out only, until the box is in use and its panel opens. */}
+      <label
+        htmlFor={inputId}
+        className={shelf ? 'shelf-search-label sr-only group-focus-within:not-sr-only' : 'sr-only'}
+      >
         Search products and categories
       </label>
       <input
@@ -159,9 +158,7 @@ export function SearchForm({
         required
         maxLength={SEARCH_QUERY_MAX_LENGTH}
         defaultValue={defaultQuery}
-        placeholder={
-          narrow ? undefined : compact ? 'Search products' : 'Search by name, code or category'
-        }
+        placeholder={shelf ? 'Search' : 'Search products'}
         autoComplete="off"
         enterKeyHint="search"
         onChange={(event) => {
@@ -185,20 +182,27 @@ export function SearchForm({
                 activeSuggestion === undefined ? undefined : `${listId}-${String(active)}`,
             }
           : {})}
-        className={`min-h-11 min-w-0 flex-1 rounded-l-sm border border-r-0 bg-surface text-base text-ink placeholder:text-ink-muted ${
-          narrow ? 'px-2' : 'px-3'
-        } ${tone === 'inverse' ? 'border-white' : 'border-border-strong'}`}
+        className={
+          shelf
+            ? 'shelf-search-box'
+            : 'min-h-11 min-w-0 flex-1 rounded-l-sm border border-r-0 border-border-strong bg-surface px-3 text-base text-ink placeholder:text-ink-muted'
+        }
       />
       <button
         type="submit"
-        className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-r-sm border px-3 font-semibold ${
-          tone === 'inverse'
-            ? 'border-white bg-sunken text-ink hover:bg-white'
-            : 'border-ink bg-ink text-white hover:bg-ink/85'
-        }`}
+        // Keeps the box in use while the button is pressed: a browser that does not give a
+        // pressed button the focus would close the header's panel before the click arrives.
+        onMouseDown={(event) => {
+          if (shelf) event.preventDefault();
+        }}
+        className={
+          shelf
+            ? 'shelf-search-go'
+            : 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-r-sm border border-ink bg-ink px-3 font-semibold text-white hover:bg-ink/85'
+        }
       >
         <Icon name="search" className="size-5" />
-        <span className={tone === 'inverse' ? 'sr-only' : 'sr-only sm:not-sr-only'}>Search</span>
+        <span className="sr-only sm:not-sr-only">Search</span>
       </button>
 
       {hydrated ? (
@@ -208,8 +212,8 @@ export function SearchForm({
             role="listbox"
             aria-label="Suggestions"
             hidden={!open}
-            className={`absolute top-full z-40 max-h-[70vh] overflow-y-auto rounded-sm border border-border-strong bg-surface py-1 text-left text-ink shadow-lg ${
-              narrow ? 'right-4 left-4' : 'right-0 left-0 mt-1'
+            className={`absolute top-full right-0 left-0 z-40 max-h-[60vh] overflow-y-auto rounded-sm border border-border-strong bg-surface py-1 text-left text-ink shadow-lg ${
+              shelf ? '' : 'mt-1'
             }`}
           >
             {suggestions.map((suggestion, index) => (

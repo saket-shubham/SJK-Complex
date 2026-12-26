@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BAND_COLOUR, paletteOf } from './palette';
+import { BAND_COLOUR, isBandPinned, paletteOf } from './palette';
 
 const APP = join(import.meta.dirname, '..');
 const stylesheet = readFileSync(join(APP, 'app.css'), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//g, '');
@@ -51,29 +51,26 @@ function colour(name: string): string {
 }
 
 describe('paletteOf', () => {
-  it('is the store’s own palette unless a matched route asks for another', () => {
-    expect(paletteOf([])).toBe('default');
-    expect(paletteOf([{}, { handle: undefined }, { handle: null }])).toBe('default');
-    // the back office says which frame it has, and nothing about colours
-    expect(paletteOf([{ handle: { chrome: 'admin' } }])).toBe('default');
-    expect(paletteOf([{ handle: 'peacock' }, { handle: { palette: 'navy' } }])).toBe('default');
-    expect(paletteOf([{ handle: { palette: true } }])).toBe('default');
-  });
-
-  it('is the peacock palette when a matched route asks for it, wherever it stands', () => {
-    const asks = { handle: { palette: 'peacock' } };
-    expect(paletteOf([asks])).toBe('peacock');
-    expect(paletteOf([{ handle: undefined }, asks])).toBe('peacock');
-    expect(paletteOf([asks, { handle: { chrome: 'admin' } }])).toBe('peacock');
+  it('is peacock for the store and the theme’s own for the back office', () => {
+    expect(paletteOf('store')).toBe('peacock');
+    expect(paletteOf('admin')).toBe('default');
   });
 });
 
-describe('which pages ask', () => {
-  it('is the home page and no other', () => {
+describe('isBandPinned', () => {
+  it('is true only where a matched route asks for it', () => {
+    expect(isBandPinned([])).toBe(false);
+    expect(isBandPinned([{}, { handle: undefined }, { handle: null }])).toBe(false);
+    expect(isBandPinned([{ handle: { chrome: 'admin' } }, { handle: 'pinned' }])).toBe(false);
+    expect(isBandPinned([{ handle: { band: true } }])).toBe(false);
+    expect(isBandPinned([{ handle: undefined }, { handle: { band: 'pinned' } }])).toBe(true);
+  });
+
+  it('is asked for by the home page and no other', () => {
     const routes = join(APP, 'routes');
     const asking = readdirSync(routes)
       .filter((file) => /\.tsx?$/.test(file) && !/\.spec\./.test(file))
-      .filter((file) => /\bpalette\s*:/.test(readFileSync(join(routes, file), 'utf8')));
+      .filter((file) => /\bband: 'pinned'/.test(readFileSync(join(routes, file), 'utf8')));
     expect(asking).toEqual(['home.tsx']);
   });
 });
@@ -162,35 +159,19 @@ describe('the peacock palette in the stylesheet', () => {
     }
   });
 
-  it('draws the search button on the band in the deep ink, and white under the pointer', () => {
-    // The one rule of the palette that names an element: the tokens alone would make the
-    // button the pale mist. White on the ink and the ink on white are in the list above.
-    const button = String.raw`\.palette-peacock \.on-inverse form\[role='search'\] > button\[type='submit'\]`;
-    const declarationsOf = (block: string | undefined): Record<string, string> => {
-      const found: Record<string, string> = {};
-      for (const [, name, value] of (block ?? '').matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) {
-        if (name !== undefined && value !== undefined) found[name] = value.trim();
+  it('keeps the words of the header readable on its plywood, in both palettes', () => {
+    for (const ink of [colour('ink'), theme.get('--color-ink') ?? '']) {
+      for (const ground of ['--color-ply', '--color-ply-pale']) {
+        expect(contrast(ink, theme.get(ground) ?? ''), `${ink} on ${ground}`).toBeGreaterThan(7);
       }
-      return found;
-    };
-    const atRest = new RegExp(String.raw`${button} \{([^{}]*)\}`).exec(stylesheet)?.[1];
-    const pointedAt = new RegExp(
-      String.raw`@media \(hover: hover\) \{\s*${button}:hover \{([^{}]*)\}\s*\}`,
-    ).exec(stylesheet)?.[1];
-
-    expect(declarationsOf(atRest)).toEqual({
-      'background-color': 'var(--color-ink)',
-      color: 'var(--color-white)',
-    });
-    expect(declarationsOf(pointedAt)).toEqual({
-      'background-color': 'var(--color-white)',
-      color: 'var(--color-ink)',
-    });
-    // Outside the layers, or the button's own utilities would win.
-    const before = stylesheet.slice(0, stylesheet.search(new RegExp(String.raw`${button} \{`)));
-    const opened = (before.match(/\{/g) ?? []).length;
-    const closed = (before.match(/\}/g) ?? []).length;
-    expect(opened).toBe(closed);
+    }
+    // the drawings and the focus ring
+    for (const mark of ['--color-link', '--color-focus']) {
+      for (const palette of [theme, peacock]) {
+        const drawn = contrast(palette.get(mark) ?? '', theme.get('--color-ply') ?? '');
+        expect(drawn, mark).toBeGreaterThan(3);
+      }
+    }
   });
 
   it('keeps the focus ring and the edge of a field visible against every light ground', () => {

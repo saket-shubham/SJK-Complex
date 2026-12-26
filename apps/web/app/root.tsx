@@ -30,12 +30,12 @@ import { getCategories } from './lib/catalogue.server';
 import { pageMeta } from './lib/seo';
 import { getViewer } from './lib/session.server';
 import { serverContext } from './server-context';
-import { BAND_COLOUR, paletteOf, type Palette } from './site/palette';
+import { BAND_COLOUR, isBandPinned, paletteOf, type Palette } from './site/palette';
 import './styles/fonts.css';
 import './app.css';
 
-// The font files a page needs straight away, by the palette it is drawn in: the three that
-// nearly every page uses, or the one file of the home page's typeface. Asking for them early
+// The font files a page needs straight away, by the palette it is drawn in: the one file of
+// the store's typeface, or the three that nearly every page of the back office uses. Asking for them early
 // lets text appear in its final shape; the other files are fetched only by pages that use
 // them. The document's head asks (see Layout), because a `links` export cannot tell which
 // page is being shown.
@@ -133,19 +133,12 @@ function useChrome(): 'store' | 'admin' {
   return admin && data?.viewer?.isStaff === true ? 'admin' : 'store';
 }
 
-/**
- * Which colours and typeface the current page is drawn in. A page says so with
- * `handle.palette` on its route (routes/home.tsx); every other page has the store's own.
- */
-function usePalette(): Palette {
-  return paletteOf(useMatches());
-}
-
 /** The document around every page, including the error pages below. */
 export function Layout({ children }: { children: ReactNode }) {
   const data = useRouteLoaderData<typeof loader>('root');
   const chrome = useChrome();
-  const palette = usePalette();
+  const palette = paletteOf(chrome);
+  const bandPinned = isBandPinned(useMatches());
   const categories = dataOr(data?.categories, []);
   const viewer = data?.viewer ?? null;
 
@@ -183,11 +176,13 @@ export function Layout({ children }: { children: ReactNode }) {
         </noscript>
       </head>
       <body
-        className={
-          palette === 'peacock'
-            ? 'flex min-h-screen flex-col palette-peacock'
-            : 'flex min-h-screen flex-col'
-        }
+        className={[
+          'flex min-h-screen flex-col',
+          palette === 'peacock' ? 'palette-peacock' : '',
+          bandPinned ? 'band-pinned' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
         <a
           href="#main"

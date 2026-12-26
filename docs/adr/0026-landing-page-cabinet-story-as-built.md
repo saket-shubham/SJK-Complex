@@ -30,7 +30,7 @@ On 24 December 2026 the owner approved a design for the home page ([docs/design/
 
 - **Paused CSS keyframes, or scroll-driven animations.** The site's reduced-motion rule collides with both, both need several hundred kB of keyframes, and scroll timelines do not work in every browser.
 - **A 3D library or a film.** A large download, and a film cannot show the store's present products and prices.
-- **The new palette on the whole site.** Not asked for. It would mean moving the values into the theme and deleting the class (decision D45).
+- **The new palette on the whole site.** Not asked for at the time. Asked for on 26 December 2026 and done in [ADR 0030](0030-peacock-palette-for-the-store.md), which changes point 7 above.
 
 ## Consequences
 

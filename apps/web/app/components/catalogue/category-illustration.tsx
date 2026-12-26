@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 // and pages that use them say that they are drawings, not pictures of the goods.
 //
 // All share one 120 by 90 frame and one style: a 2 px ink outline, white bodies and a single
-// amber part. Colours come from the design tokens through classes.
+// orange part. Colours come from the design tokens through classes.
 
 const BODY = 'fill-surface stroke-ink';
 const ACCENT = 'fill-accent stroke-ink';

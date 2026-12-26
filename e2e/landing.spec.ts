@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAsDemo } from './accounts.js';
+import { DEMO } from './settings.js';
 import {
   CHAPTERS,
   expectChapterAtRest,
@@ -749,46 +751,38 @@ test.describe('the header of the home page', () => {
   });
 });
 
-// The colours and the typeface of the home page (Phase 15): the document of that page, and of
-// no other, carries the class `palette-peacock`, which gives the tokens of the theme other
-// values. The header is the same component on every page, so its band shows which palette a
-// page is drawn in.
+// The colours of the store (ADR 0030): every page in the store's frame is drawn in the peacock
+// palette, and the back office in the theme's own. Only the home page pins the header's band.
 
 /** What tells the two palettes apart, as the browser worked it out. */
 interface Look {
-  /** Whether `<body>` carries the palette's class. */
+  /** The classes of `<body>` that this is about. */
   palette: boolean;
+  pinned: boolean;
   ground: string;
-  /** The band of the header, and the hole of the brand mark on it. */
+  /** The wall behind the header's board. */
   band: string;
-  hole: string;
-  /** The search button on the band: its ground and its mark. */
-  searchButton: string;
-  searchMark: string;
+  /** The brand mark and the cart, on the accent. */
+  mark: string;
+  cart: string;
 }
 
-const PEACOCK: Look = {
+const HOME: Look = {
   palette: true,
+  pinned: true,
   ground: 'rgb(234, 241, 240)',
-  band: 'rgb(0, 70, 78)',
-  hole: 'rgb(0, 70, 78)',
-  searchButton: 'rgb(6, 40, 45)',
-  searchMark: 'rgb(255, 255, 255)',
+  // the colour of the story's stage, so that no line shows between the two
+  band: 'rgb(0, 82, 91)',
+  mark: 'rgb(255, 107, 66)',
+  cart: 'rgb(255, 107, 66)',
 };
 
-const STORE: Look = {
-  palette: false,
-  ground: 'rgb(250, 248, 245)',
-  band: 'rgb(20, 33, 61)',
-  hole: 'rgb(20, 33, 61)',
-  searchButton: 'rgb(241, 237, 230)',
-  searchMark: 'rgb(20, 33, 61)',
-};
+const STORE: Look = { ...HOME, pinned: false, band: 'rgb(0, 70, 78)' };
 
 function lookOf(page: Page): Promise<Look> {
   return page.evaluate(() => {
     /** A style of the first element matching the selector that is laid out. */
-    const styleOf = (selector: string, property: 'backgroundColor' | 'color' | 'fill'): string => {
+    const styleOf = (selector: string, property: 'backgroundColor' | 'fill'): string => {
       const shown = [...document.querySelectorAll(selector)].find(
         (element) => element.getClientRects().length > 0,
       );
@@ -796,40 +790,32 @@ function lookOf(page: Page): Promise<Look> {
         ? `nothing shown matches ${selector}`
         : getComputedStyle(shown)[property];
     };
-    // The header has two search forms, one for wide windows and one for narrow ones.
-    const searchButton = "header .on-inverse form[role='search'] button[type='submit']";
     return {
       palette: document.body.classList.contains('palette-peacock'),
+      pinned: document.body.classList.contains('band-pinned'),
       ground: getComputedStyle(document.body).backgroundColor,
-      band: styleOf('header .on-inverse', 'backgroundColor'),
-      hole: styleOf('header .on-inverse a svg circle', 'fill'),
-      searchButton: styleOf(searchButton, 'backgroundColor'),
-      searchMark: styleOf(searchButton, 'color'),
+      band: styleOf('header .store-band', 'backgroundColor'),
+      mark: styleOf('header .shelf-board a svg path', 'fill'),
+      cart: styleOf('header .shelf-board a[href="/cart"]', 'backgroundColor'),
     };
   });
 }
 
-test.describe('the palette of the home page', () => {
-  test('is on the home page as the server sends it, and on no other page', async ({ page }) => {
+test.describe('the colours of the store', () => {
+  test('are on every page as the server sends it', async ({ page }) => {
     const problems = watchForProblems(page);
 
-    const home = await openPage(page, '/');
-    // In the HTML already: nothing is recoloured when the scripts start.
-    expect(await home?.text()).toMatch(/<body class="[^"]*\bpalette-peacock\b[^"]*"/);
-    expect(await lookOf(page)).toEqual(PEACOCK);
-
-    for (const path of ['/categories', '/help', '/cart', '/login']) {
-      const other = await openPage(page, path);
-      const html = (await other?.text()) ?? '';
-      expect(html, path).toMatch(/<body class="[^"]*"/);
-      expect(html, path).not.toContain('palette-peacock');
-      expect(await lookOf(page), path).toEqual(STORE);
+    for (const path of ['/', '/categories', '/help', '/cart', '/login']) {
+      const response = await openPage(page, path);
+      // In the HTML already: nothing is recoloured when the scripts start.
+      expect(await response?.text(), path).toMatch(/<body class="[^"]*\bpalette-peacock\b[^"]*"/);
+      expect(await lookOf(page), path).toEqual(path === '/' ? HOME : STORE);
     }
 
     expect(problems).toEqual([]);
   });
 
-  test('comes and goes with the home page when the visitor moves without a full load', async ({
+  test('stay, and the band is let go, when the visitor leaves the home page without a full load', async ({
     page,
   }) => {
     const problems = watchForProblems(page);
@@ -842,12 +828,12 @@ test.describe('the palette of the home page', () => {
       (window as MarkedWindow).kpsSameDocument = true;
     });
 
-    // Onto the home page by the store's name in the header: the class arrives with the page.
+    // Onto the home page by the store's name in the header.
     await page.getByRole('banner').getByRole('link', { name: 'KP', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
-    await expect.poll(() => lookOf(page)).toEqual(PEACOCK);
+    await expect.poll(() => lookOf(page)).toEqual(HOME);
 
-    // Off it again by a link of the footer: the class leaves, and the band is the navy.
+    // Off it again by a link of the footer.
     await page.getByRole('contentinfo').getByRole('link', { name: 'Help', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
     await expect.poll(() => lookOf(page)).toEqual(STORE);
@@ -855,23 +841,27 @@ test.describe('the palette of the home page', () => {
     // And back through the browser's history.
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
-    await expect.poll(() => lookOf(page)).toEqual(PEACOCK);
+    await expect.poll(() => lookOf(page)).toEqual(HOME);
 
     // All of it in the one document that was loaded first.
     expect(await sameDocument()).toBe(true);
     expect(problems).toEqual([]);
   });
 
-  test('turns the search button of the header white under the pointer', async ({ page }) => {
-    // A phone has no pointer that rests on a button.
-    test.skip(isPhone(), 'needs a pointer that can rest on a control');
-    await openPage(page, '/');
-    const button = page.getByRole('banner').getByRole('button', { name: 'Search' });
-    await expect(button).toHaveCSS('background-color', PEACOCK.searchButton);
-    await expect(button).toHaveCSS('color', PEACOCK.searchMark);
+  test('leave the back office in its own, also after a move without a full load', async ({
+    page,
+  }) => {
+    const themeColour = page.locator('meta[name="theme-color"]');
+    await signInAsDemo(page, DEMO.catalogue);
+    await openPage(page, '/admin');
+    await expect(page.locator('body')).not.toHaveClass(/palette-peacock|band-pinned/);
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(250, 248, 245)');
+    await expect(themeColour).toHaveAttribute('content', '#14213d');
 
-    await button.hover();
-    await expect(button).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(button).toHaveCSS('color', PEACOCK.searchButton);
+    await page.getByRole('banner').getByRole('link', { name: 'View store' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
+    await expect.poll(() => lookOf(page)).toEqual(HOME);
+    await expect(themeColour).toHaveAttribute('content', '#00464e');
+    await expect(themeColour).toHaveCount(1);
   });
 });

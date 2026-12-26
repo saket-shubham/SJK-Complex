@@ -16,7 +16,7 @@ Principles:
 
 Brand: "KP", short for "Krishna Ply", chosen by the owner and shown with a placeholder mark (a hexagonal nut drawn for this project) and with a "Demo" label on every page. Titles and share previews say "KP (demo)". The mark is replaced when the owner has a logo (decision D1).
 
-Since Phase 15 the home page has a look of its own, in peacock blue and orange (section 20). Every other page keeps the look described here.
+Since 26 December 2026 every page of the store is drawn in peacock blue and orange, in Archivo and with square corners (section 22, [ADR 0030](adr/0030-peacock-palette-for-the-store.md)). The navy, the amber and the typefaces described here and in section 2 are those of the back office. The principles hold for both.
 
 ## 2. Design tokens
 
@@ -63,7 +63,7 @@ Self-hosted open-licence fonts (SIL Open Font License), loaded with `font-displa
 
 Running text is never below 14 px; 12 px is for labels, captions and the code on a card. Line height is 1.5 for body and 1.2 for headings. The scale as built is 12, 14, 16, 18, 20, 24, 32 and 40 px: Phase 2 added 18 px and dropped the 13 px step the baseline gave to codes.
 
-The home page is set in Archivo, with values of its own for the colour tokens and square corners (section 20).
+The store is set in Archivo, with values of its own for the colour tokens and square corners (section 22).
 
 ### Spacing, shape and motion
 
@@ -83,12 +83,12 @@ Layouts are checked at 360, 768, 1024 and 1440 CSS pixels.
 
 | Width | Product grid | Category grid | Navigation |
 |---|---|---|---|
-| 360 | 2 columns | 2 columns | Menu drawer, search box in the header row, filter drawer |
+| 360 | 2 columns | 2 columns | Menu drawer, search behind a magnifier in the header, filter drawer |
 | 768 | 3 columns | 4 columns | Menu drawer, inline search |
-| 1024 | 3 columns with filter sidebar | 4 columns | Full header with category bar |
-| 1440 | 4 columns with filter sidebar | 4 columns | Full header with category bar |
+| 1024 | 3 columns with filter sidebar | 4 columns | Header with its own menus |
+| 1440 | 4 columns with filter sidebar | 4 columns | Header with its own menus |
 
-As built in Phase 2: search moves into the header row from 768 px; the menu button gives way to the category bar, the buyer-type links and the "Bulk quote" button from 1024 px; the product grid goes to four columns from 1280 px. Filters, and so the filter drawer and sidebar, are Phase 5.
+The header was redrawn on 26 December 2026 (section 21); what this paragraph says of it was so until then. As built in Phase 2: search moves into the header row from 768 px; the menu button gives way to the category bar, the buyer-type links and the "Bulk quote" button from 1024 px; the product grid goes to four columns from 1280 px. Filters, and so the filter drawer and sidebar, are Phase 5.
 
 ## 3. Component inventory
 
@@ -355,7 +355,7 @@ Unauthorised and forbidden were built in Phase 3 (section 11); a size out of sto
 
 ### Search
 
-The search box is in the header on every store page: in the header row at every width. Below 768 px the box is short, and while it is in use the name, the account and the cart fold away and leave it the row (since 25 December 2026; before that it had a row of its own). It submits to `/search?q=`. An empty search is stopped by the browser. Text longer than 100 characters is refused. Typed text is shown as text, whatever it contains, and is never written to a log.
+Until 26 December 2026 (see section 21 for the header since): the search box is in the header on every store page: in the header row at every width. Below 768 px the box is short, and while it is in use the name, the account and the cart fold away and leave it the row (since 25 December 2026; before that it had a row of its own). It submits to `/search?q=`. An empty search is stopped by the browser. Text longer than 100 characters is refused. Typed text is shown as text, whatever it contains, and is never written to a log.
 
 Until Phase 5 matching was a plain word match against the sample catalogue ([ADR 0014](adr/0014-interim-catalogue-in-the-api.md)). Since Phase 5 it is search proper, with suggestions, filters and orders: see section 13. The results page lists matching categories and products, says how many of each matched and labels the products as demo.
 
@@ -1136,19 +1136,11 @@ All in `apps/web/app/components/landing/`.
 
 In the layout with the cabinet above the words, the parts are named in every chapter but the opening. The six kinds of fitting go by the short names of the menu (`navLabel`) there. Below 360 px the text of the buttons gets smaller, down to 13 px, so that they keep to one row.
 
-On the home page the header's band stays at the top of the window: 68 px from 768 px wide, 60 px below that, one row at every width. The demo strip and the category bar scroll away.
+On the home page the header's board stays at the top of the window: 72 px with the wall above it from 768 px wide, 60 px below that, one row at every width. The demo strip scrolls away.
 
 ### Palette and type
 
-| Token | Value | Token | Value |
-|---|---|---|---|
-| `canvas` | #eaf1f0 | `band` | #00464e |
-| `surface` | #ffffff | `accent` | #ff6b42 |
-| `sunken` | #cfe1df | `accent-hover` | #ff8f6d |
-| `ink` | #06282d | `link`, `focus` | #00525b |
-| `ink-muted` | #36565a | `border`, `border-strong` | #9fb4b6, #5d7275 |
-
-Archivo for headings (weight 750, width 112 %) and text. Corners are square. The status colours and the "Demo" badge are unchanged.
+Peacock blue and orange, Archivo, square corners. Made for this page, and since 26 December 2026 the look of the whole store: the values are in section 22. The status colours and the "Demo" badge are unchanged.
 
 Contrast, worked out with the WCAG formula:
 
@@ -1181,3 +1173,55 @@ Orange is never used for text, and white is never set on orange (2.82).
 | The technique under the production content policy; chapters, controls, choices, less motion; the pinned band; the palette | `e2e/landing.spec.ts` |
 | The page at four widths, and chapters at rest | `e2e/layout.spec.ts`, `e2e/story.ts` |
 | Without scripts; without the API; the new headings and names | `e2e/no-script.spec.ts`, `api-down.spec.ts`, `storefront.spec.ts` |
+
+## 21. The plywood header (26 December 2026)
+
+Chosen by the owner from three drawings. The decision is [ADR 0029](adr/0029-the-plywood-header.md). It is the header of every store page; the back office keeps its own.
+
+| Width | On the board, from the left |
+|---|---|
+| From 1024 px | Name, Products, Shop by need, Brands, Bulk quote, a short search field, Sign in or Account, Cart |
+| 768 to 1023 px | Name, a short search field, account, Menu, cart |
+| Below 768 px | Name, search (magnifier), account, Menu, cart |
+
+| Part | Behaviour |
+|---|---|
+| Products | A panel with the categories, each with its drawing and short name, then "All categories". The one being viewed is underlined |
+| Shop by need | A panel with the three kinds of buyer and what each covers, then "Collections" |
+| Closing a panel | Escape (the focus goes back to the word), a press or the focus elsewhere, the other menu, a link that was followed |
+| Search | While in use, a panel under the board: what it searches, a large box, the button, the suggestions under it. Escape closes the list, then the panel |
+| Cart | On the accent, with the number of lines on its icon |
+| No scripts | Both menus and the search open; "Menu" leads to all categories |
+| The categories could not be loaded | Products holds "All categories" only |
+
+| Token | Value | Use |
+|---|---|---|
+| `ply` | #f0deba | The board; a link of a panel under the pointer |
+| `ply-pale` | #fffaf0 | The panels |
+| `ply-mid`, `ply-line` | #dcb77c, #8d6233 | The plies at the edge, the lines of a panel |
+
+`palette.spec.ts` holds the contrast of the text (more than 7 to 1) and of the drawings and the focus ring (more than 3 to 1) on the board, in both palettes.
+
+## 22. The colours of the store
+
+Decided by the owner on 26 December 2026; why is in [ADR 0030](adr/0030-peacock-palette-for-the-store.md). The class `palette-peacock` of `app.css`, on `<body>` of every page in the store's frame, gives the tokens of section 2 these values.
+
+| Token | Value | Contrast |
+|---|---|---|
+| `canvas` | `#EAF1F0` | |
+| `surface` | `#FFFFFF` | |
+| `sunken` | `#CFE1DF` | |
+| `ink` | `#06282D` | 13.59 on canvas, 15.57 on surface, 11.48 on sunken |
+| `ink-muted` | `#36565A` | 6.96 on canvas, 7.97 on surface, 5.88 on sunken |
+| `band` | `#00464E` | White on it: 10.57 |
+| `border` | `#9FB4B6` | Decorative only |
+| `border-strong` | `#5D7275` | At least 3 on canvas and surface |
+| `accent` | `#FF6B42` | `ink` on it: 5.51 |
+| `accent-hover` | `#FF8F6D` | `ink` on it: 6.97 |
+| `link`, `focus` | `#00525B` | 7.78 on canvas, 8.91 on surface, 6.57 on sunken |
+
+- Text and headings are Archivo. A heading of the page is at weight 750 and 112 % width.
+- Corners are square. Pills stay round.
+- The status pairs, the code typeface, the type scale, the spacing and the shadows are those of section 2.
+- The back office keeps the values of section 2.
+- Only the home page pins the header's band (`handle = { band: 'pinned' }`).

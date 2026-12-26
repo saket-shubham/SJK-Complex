@@ -26,14 +26,18 @@ const SHARE_IMAGE = { width: 1200, height: 630 };
 
 /** The fonts in apps/web/app/styles/fonts.css, in the order the licence file lists them. */
 const FONTS = [
-  { name: 'Inter', packageName: '@fontsource/inter', use: 'body text and controls' },
+  {
+    name: 'Inter',
+    packageName: '@fontsource/inter',
+    use: 'body text and controls of the back office',
+  },
   {
     name: 'Barlow Semi Condensed',
     packageName: '@fontsource/barlow-semi-condensed',
-    use: 'headings',
+    use: 'headings of the back office',
   },
   { name: 'JetBrains Mono', packageName: '@fontsource/jetbrains-mono', use: 'product codes' },
-  { name: 'Archivo', packageName: '@fontsource-variable/archivo', use: 'the home page' },
+  { name: 'Archivo', packageName: '@fontsource-variable/archivo', use: 'the store' },
 ];
 
 /** Where npm installed a package: in the web workspace, or hoisted to the repository root. */
@@ -101,17 +105,18 @@ function escapeXml(text) {
 
 /**
  * The share picture as a page: the store's name, the site's one-line promise, and a drawing
- * of a butt hinge with its dimensions, in the colours of the theme of apps/web/app/app.css.
+ * of a butt hinge with its dimensions, in the colours of the store: the peacock palette of apps/web/app/app.css.
  * The drawing is written out below and depends on no file of the web app. All of it is
  * original; there is no photograph and nothing borrowed.
  */
 function shareImageHtml() {
-  const ink = '#14213d';
-  const accent = '#f59e0b';
-  const sunken = '#f1ede6';
-  const border = '#ddd6cb';
-  const borderStrong = '#7d8694';
-  const inkMuted = '#556070';
+  const wall = '#00464e';
+  const ink = '#06282d';
+  const accent = '#ff6b42';
+  const sunken = '#cfe1df';
+  const border = '#9fb4b6';
+  const borderStrong = '#5d7275';
+  const inkMuted = '#36565a';
 
   // The ruler along the bottom edge, as under every page heading: a mark every 8, a longer
   // one every 40.
@@ -143,28 +148,27 @@ function shareImageHtml() {
 <head>
 <meta charset="utf-8">
 <style>
-${face('Barlow Semi Condensed', 600, '@fontsource/barlow-semi-condensed', 'barlow-semi-condensed-latin-600-normal.woff2')}
-${face('Inter', 400, '@fontsource/inter', 'inter-latin-400-normal.woff2')}
+${face('Archivo', '100 900; font-stretch: 62% 125%', '@fontsource-variable/archivo', 'archivo-latin-wdth-normal.woff2')}
 ${face('JetBrains Mono', 500, '@fontsource/jetbrains-mono', 'jetbrains-mono-latin-500-normal.woff2')}
-html, body { margin: 0; background: ${ink}; }
+html, body { margin: 0; background: ${wall}; }
 svg { display: block; }
-.heading { font-family: 'Barlow Semi Condensed'; font-weight: 600; }
-.body { font-family: 'Inter'; font-weight: 400; }
+.heading { font-family: 'Archivo'; font-weight: 750; font-stretch: 112%; letter-spacing: -0.02em; }
+.body { font-family: 'Archivo'; font-weight: 400; }
 .mono { font-family: 'JetBrains Mono'; font-weight: 500; }
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="${SHARE_IMAGE.width}" height="${SHARE_IMAGE.height}" viewBox="0 0 ${SHARE_IMAGE.width} ${SHARE_IMAGE.height}">
-  <rect width="${SHARE_IMAGE.width}" height="${SHARE_IMAGE.height}" fill="${ink}"/>
+  <rect width="${SHARE_IMAGE.width}" height="${SHARE_IMAGE.height}" fill="${wall}"/>
 
   <!-- The placeholder mark, a hexagonal nut, and the store's name -->
   <g transform="translate(72 64) scale(2)">
     <path d="M29 16l-6.5 11.26h-13L3 16 9.5 4.740h13z" fill="${accent}"/>
-    <circle cx="16" cy="16" r="5.5" fill="${ink}"/>
+    <circle cx="16" cy="16" r="5.5" fill="${wall}"/>
   </g>
   <text x="150" y="114" class="heading" font-size="50" fill="#ffffff">${escapeXml(brandName())}</text>
 
-  <text class="heading" font-size="62" fill="#ffffff">
+  <text class="heading" font-size="58" fill="#ffffff">
     <tspan x="72" y="262">The right fitting,</tspan>
     <tspan x="72" y="332">in the quantity</tspan>
     <tspan x="72" y="402">the job needs</tspan>
@@ -214,7 +218,7 @@ async function makeShareImage() {
     await page.evaluate(() => document.fonts.ready);
     // A font that did not load would be drawn in a fallback face without any error.
     const missing = await page.evaluate(() =>
-      ["600 62px 'Barlow Semi Condensed'", "400 24px 'Inter'", "500 16px 'JetBrains Mono'"].filter(
+      ["750 58px 'Archivo'", "400 24px 'Archivo'", "500 16px 'JetBrains Mono'"].filter(
         (font) => !document.fonts.check(font),
       ),
     );

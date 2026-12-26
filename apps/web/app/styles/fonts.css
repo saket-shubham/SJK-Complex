@@ -5,7 +5,7 @@
  * under the SIL Open Font License 1.1; the licence texts are served at /font-licences.txt.
  * Only the Latin ranges are bundled. The browser downloads a file when a page uses a character
  * in its range, so the "extended" files (which hold the rupee sign) are fetched only where a
- * price is shown, and the Archivo files only by a page drawn in the peacock palette.
+ * price is shown, and the Archivo files only by the store, which is drawn in the peacock palette.
  */
 
 /* Inter: body text and controls */
@@ -94,7 +94,7 @@
 }
 
 /*
- * Archivo: the home page, which is drawn in the peacock palette (app.css). One variable file
+ * Archivo: the store, which is drawn in the peacock palette (app.css). One variable file
  * holds every weight from 100 to 900 and every width from 62 % to 125 %, so the wide, heavy
  * headings and the plain text come from the same download.
  */

@@ -149,47 +149,38 @@ const SAMPLE_IMAGE = {
   standIn: true,
 };
 
+// The store's colours: the peacock palette of app.css. The back office keeps the values of the
+// theme, which no page of the store can show.
 const COLOURS = [
-  { name: 'canvas', hex: '#FAF8F5', use: 'Page background', swatch: 'bg-canvas' },
+  { name: 'canvas', hex: '#EAF1F0', use: 'Page background', swatch: 'bg-canvas' },
   { name: 'surface', hex: '#FFFFFF', use: 'Cards, forms, bars', swatch: 'bg-surface' },
-  { name: 'sunken', hex: '#F1EDE6', use: 'Picture wells, table heads, hover', swatch: 'bg-sunken' },
-  { name: 'ink', hex: '#14213D', use: 'Text; the footer and other dark bands', swatch: 'bg-ink' },
-  { name: 'ink-muted', hex: '#556070', use: 'Secondary text', swatch: 'bg-ink-muted' },
-  { name: 'band', hex: '#14213D', use: 'The band of the header; the ink here', swatch: 'bg-band' },
-  { name: 'border', hex: '#DDD6CB', use: 'Dividers and card edges', swatch: 'bg-border' },
+  { name: 'sunken', hex: '#CFE1DF', use: 'Picture wells, table heads, hover', swatch: 'bg-sunken' },
+  { name: 'ink', hex: '#06282D', use: 'Text; the footer and other dark bands', swatch: 'bg-ink' },
+  { name: 'ink-muted', hex: '#36565A', use: 'Secondary text', swatch: 'bg-ink-muted' },
+  {
+    name: 'band',
+    hex: '#00464E',
+    use: 'The wall behind the header',
+    swatch: 'bg-band',
+  },
+  { name: 'ply', hex: '#F0DEBA', use: 'The board of the header', swatch: 'bg-ply' },
+  { name: 'ply-pale', hex: '#FFFAF0', use: 'The panels under it', swatch: 'bg-ply-pale' },
+  { name: 'border', hex: '#9FB4B6', use: 'Dividers and card edges', swatch: 'bg-border' },
   {
     name: 'border-strong',
-    hex: '#7D8694',
+    hex: '#5D7275',
     use: 'Edges of form controls',
     swatch: 'bg-border-strong',
   },
-  { name: 'accent', hex: '#F59E0B', use: 'The main action of a view', swatch: 'bg-accent' },
+  { name: 'accent', hex: '#FF6B42', use: 'The main action of a view', swatch: 'bg-accent' },
   {
     name: 'accent-hover',
-    hex: '#E08A00',
+    hex: '#FF8F6D',
     use: 'The main action, pointed at',
     swatch: 'bg-accent-hover',
   },
-  { name: 'link', hex: '#9A4B00', use: 'Links in text', swatch: 'bg-link' },
-  { name: 'focus', hex: '#1D4ED8', use: 'Focus ring', swatch: 'bg-focus' },
-] as const;
-
-// The peacock palette of the home page: the class `palette-peacock` of app.css gives the
-// tokens above these values. The swatches stand in a box that carries the class, so each of
-// them shows the palette's colour through the same class name as above.
-const PEACOCK_TOKENS = [
-  { name: 'canvas', hex: '#EAF1F0', swatch: 'bg-canvas' },
-  { name: 'surface', hex: '#FFFFFF', swatch: 'bg-surface' },
-  { name: 'sunken', hex: '#CFE1DF', swatch: 'bg-sunken' },
-  { name: 'ink', hex: '#06282D', swatch: 'bg-ink' },
-  { name: 'ink-muted', hex: '#36565A', swatch: 'bg-ink-muted' },
-  { name: 'band', hex: '#00464E', swatch: 'bg-band' },
-  { name: 'border', hex: '#9FB4B6', swatch: 'bg-border' },
-  { name: 'border-strong', hex: '#5D7275', swatch: 'bg-border-strong' },
-  { name: 'accent', hex: '#FF6B42', swatch: 'bg-accent' },
-  { name: 'accent-hover', hex: '#FF8F6D', swatch: 'bg-accent-hover' },
-  { name: 'link', hex: '#00525B', swatch: 'bg-link' },
-  { name: 'focus', hex: '#00525B', swatch: 'bg-focus' },
+  { name: 'link', hex: '#00525B', use: 'Links in text', swatch: 'bg-link' },
+  { name: 'focus', hex: '#00525B', use: 'Focus ring', swatch: 'bg-focus' },
 ] as const;
 
 // The colours that only the cabinet story uses are STORY_COLOURS of components/landing: they
@@ -215,30 +206,30 @@ const TYPE_SCALE = [
     name: '4xl',
     size: '40 px',
     classes: 'font-heading text-4xl font-semibold',
-    font: 'Barlow Semi Condensed 600',
+    font: 'Archivo 600; 750 in a heading',
   },
   {
     name: '3xl',
     size: '32 px',
     classes: 'font-heading text-3xl font-semibold',
-    font: 'Barlow Semi Condensed 600',
+    font: 'Archivo 600; 750 in a heading',
   },
   {
     name: '2xl',
     size: '24 px',
     classes: 'font-heading text-2xl font-semibold',
-    font: 'Barlow Semi Condensed 600',
+    font: 'Archivo 600; 750 in a heading',
   },
   {
     name: 'xl',
     size: '20 px',
     classes: 'font-heading text-xl font-semibold',
-    font: 'Barlow Semi Condensed 600',
+    font: 'Archivo 600; 750 in a heading',
   },
-  { name: 'lg', size: '18 px', classes: 'text-lg', font: 'Inter 400' },
-  { name: 'base', size: '16 px', classes: 'text-base', font: 'Inter 400' },
-  { name: 'sm', size: '14 px', classes: 'text-sm', font: 'Inter 400' },
-  { name: 'xs', size: '12 px', classes: 'text-xs', font: 'Inter 400' },
+  { name: 'lg', size: '18 px', classes: 'text-lg', font: 'Archivo 400' },
+  { name: 'base', size: '16 px', classes: 'text-base', font: 'Archivo 400' },
+  { name: 'sm', size: '14 px', classes: 'text-sm', font: 'Archivo 400' },
+  { name: 'xs', size: '12 px', classes: 'text-xs', font: 'Archivo 400' },
   { name: 'mono', size: '14 px', classes: 'font-mono text-sm', font: 'JetBrains Mono 500' },
 ] as const;
 
@@ -1231,7 +1222,7 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
               The third chapter is marked as the current one. On the home page each number leads to
               its chapter; here they all lead to this example.
             </p>
-            <div className="palette-peacock mt-3">
+            <div className="mt-3">
               {RAIL_CHAPTERS.map((chapter) => (
                 <span key={chapter.id} id={chapter.id} />
               ))}
@@ -1244,38 +1235,21 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
           {products[0] !== undefined ? (
             <>
               <Example title="A product in a chapter">
-                <div className="palette-peacock">
-                  <div className="kps on-inverse p-4">
-                    <ul className="kps-rows max-w-xl">
-                      <ProductRow row={storyRow(products[0])} />
-                    </ul>
-                  </div>
+                <div className="kps on-inverse p-4">
+                  <ul className="kps-rows max-w-xl">
+                    <ProductRow row={storyRow(products[0])} />
+                  </ul>
                 </div>
               </Example>
               <Example title="A pack on the pegboard">
-                <div className="palette-peacock">
-                  <div className="kps-shop max-w-xs p-4">
-                    <PackTile product={products[0]} />
-                  </div>
+                <div className="kps-shop max-w-xs p-4">
+                  <PackTile product={products[0]} />
                 </div>
               </Example>
             </>
           ) : null}
-          <Example title="The palette of the home page">
-            <p className="max-w-prose">
-              The colours and the typeface of the home page. The box carries the class that page’s
-              document has, so only what is in it takes them.
-            </p>
-            <div className="palette-peacock mt-3 border border-border p-3 sm:p-4">
-              <h4 className="text-xl">Peacock palette</h4>
-              <p className="text-sm text-ink-muted">
-                Headings are heavy and wide, corners are square, and a price reads{' '}
-                {formatMoney({ amountMinor: 18_000, currency: 'INR' })}.
-              </p>
-              <SwatchList colours={PEACOCK_TOKENS} />
-              <p className="mt-2 text-sm text-ink-muted">Colours of the cabinet story alone:</p>
-              <SwatchList colours={STORY_COLOURS} />
-            </div>
+          <Example title="Colours of the cabinet story alone">
+            <SwatchList colours={STORY_COLOURS} />
           </Example>
         </Section>
       </div>

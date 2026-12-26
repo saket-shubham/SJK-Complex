@@ -16,9 +16,14 @@
   --color-sunken: #f1ede6;
   --color-ink: #14213d;
   --color-ink-muted: #556070;
-  /* The header's band and the hole of the brand mark on it. The ink, except in a palette
-     that gives the band a colour of its own (below). */
+  /* The wall behind the header's board. The ink, except in the palette below. */
   --color-band: #14213d;
+  /* The plywood of the header: the board, the paler sheet of its panels, and the two tones of
+     the plies at its edge. The same on every page. */
+  --color-ply: #f0deba;
+  --color-ply-pale: #fffaf0;
+  --color-ply-mid: #dcb77c;
+  --color-ply-line: #8d6233;
   --color-border: #ddd6cb;
   --color-border-strong: #7d8694;
   --color-accent: #f59e0b;
@@ -103,17 +108,14 @@
 }
 
 /*
- * The peacock palette: the colours and the typeface of the home page (Phase 15).
+ * The peacock palette: the colours and the typeface of the store (ADR 0030). The back office
+ * keeps the values above.
  *
- * A route asks for it with `handle.palette` and the document puts this class on <body>
- * (root.tsx, site/palette.ts), so header, page, footer, menu, dialogs and toasts all take it,
- * and no other page changes. It gives the tokens above new values and adds nothing to the
- * markup: `bg-ink` is the deep ink here and the navy elsewhere. Square corners are part of it.
- * The status colours, white, the code typeface, the pills and the shadows stay as they are.
- *
- * It stands outside the layers so that it can also be put on a box inside a page that is
- * drawn in the other colours (/design-system); the last three lines are for that box.
- * To give the whole site this look, move the values into the theme and delete the class.
+ * The document puts this class on <body> of every page in the store's frame (root.tsx,
+ * site/palette.ts), so header, page, footer, menu, dialogs and toasts all take it. It gives
+ * the tokens above new values and adds nothing to the markup: `bg-ink` is the deep ink here
+ * and the navy in the back office. Square corners are part of it. The status colours, white,
+ * the code typeface, the pills and the shadows stay as they are.
  */
 .palette-peacock {
   --color-canvas: #eaf1f0;
@@ -156,8 +158,7 @@
 @layer base {
   /* Headings of the page itself are heavy and wide. A utility on a heading still wins, and
      the headings of the menu and the footer keep their own weight. */
-  .palette-peacock main :is(h1, h2, h3, h4),
-  main .palette-peacock :is(h1, h2, h3, h4) {
+  .palette-peacock main :is(h1, h2, h3, h4) {
     font-weight: 750;
     font-stretch: 112%;
     letter-spacing: -0.02em;
@@ -169,42 +170,45 @@
 }
 
 /*
- * The header's band stays in the window on the home page; the strip above it and the category
- * bar below it scroll away (components/layout/store-header.tsx).
+ * The header's band stays in the window on the home page, whose route asks for it with
+ * `handle.band` (root.tsx); the strip above it scrolls away, and on every other page all of
+ * the header does (components/layout/store-header.tsx).
  *
  * --kps-head is the height the band covers at the top of the window, and the one place that
  * says it: 0px where nothing is pinned. It is the sum of the band's own parts in rem, so it
- * grows with the visitor's text size: one row, 8 + 44 + 8 px on a phone and 12 + 44 + 12 px from
- * 768 px. A window too low for a pinned
+ * grows with the visitor's text size: 6 px of wall and a board of 54 px on a phone, 10 and 62 px
+ * from 768 px. A window too low for a pinned
  * cabinet (SHORT_QUERY) keeps no band either. e2e/landing.spec.ts measures the real band.
  */
-body.palette-peacock {
+body.band-pinned {
   --kps-head: 3.75rem;
 }
 
 @media (width >= 48rem) {
-  body.palette-peacock {
-    --kps-head: 4.25rem;
+  body.band-pinned {
+    --kps-head: 4.5rem;
   }
 }
 
 /* Without a box of its own the header does not end the band's stay: <body> does. */
-body.palette-peacock > .store-header {
+body.band-pinned > .store-header {
   display: contents;
 }
 
-body.palette-peacock .store-band {
+body.band-pinned .store-band {
   position: sticky;
   top: 0;
   z-index: 30;
+  /* The wall the cabinet hangs on, so that no line shows between the two. */
+  background-color: var(--kps-peacock);
 }
 
 @media (max-height: 29.9375rem) {
-  body.palette-peacock {
+  body.band-pinned {
     --kps-head: 0px;
   }
 
-  body.palette-peacock .store-band {
+  body.band-pinned .store-band {
     position: static;
   }
 }
@@ -212,32 +216,238 @@ body.palette-peacock .store-band {
 @layer base {
   /* What is jumped to, or reached with the keyboard, stops below the band. In a layer, so
      that the story's own rules win. */
-  body.palette-peacock :is(main, main section[id]) {
+  body.band-pinned :is(main, main section[id]) {
     scroll-margin-top: var(--kps-head);
   }
 
-  body.palette-peacock :is(main, footer, .store-header > nav) :is(a, button) {
+  body.band-pinned :is(main, footer, .store-header > nav) :is(a, button) {
     scroll-margin-top: calc(var(--kps-head) + 1rem);
   }
 }
 
 /*
- * The search button on the header's band: the deep ink with a white mark in this palette,
- * and white with an ink mark under the pointer. The tokens alone would make it the pale mist
- * (the button is `bg-sunken`, which is right on the navy band of the other pages). It is the
- * one place where the palette names an element and not a token, and it stands outside the
- * layers so that it wins over the button's own utilities
- * (components/layout/search-form.tsx, tone `inverse`). The white edge stays.
+ * The header's board (components/layout/store-header.tsx): a sheet of plywood on the wall, with
+ * its plies at the lower edge. What opens from it hangs below it: the panels of its menus, and
+ * the search, whose short field (on a phone a magnifier) becomes a panel while it is in use.
  */
-.palette-peacock .on-inverse form[role='search'] > button[type='submit'] {
-  background-color: var(--color-ink);
-  color: var(--color-white);
-}
+@layer components {
+  .store-band {
+    display: flow-root;
+  }
 
-@media (hover: hover) {
-  .palette-peacock .on-inverse form[role='search'] > button[type='submit']:hover {
-    background-color: var(--color-white);
+  .shelf-board {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    height: 3.375rem;
+    margin: 0.375rem 0.625rem 0;
+    padding-left: 0.625rem;
+    border-bottom: 0.375rem solid var(--color-ply-line);
+    border-image: linear-gradient(
+        var(--color-ply-mid) 0 17%,
+        var(--color-ply-line) 17% 34%,
+        var(--color-ply) 34% 50%,
+        var(--color-ply-line) 50% 67%,
+        var(--color-ply-mid) 67% 84%,
+        var(--color-ply-line) 84%
+      )
+      0 0 100% 0;
+    background: linear-gradient(var(--color-ply-pale) -60%, var(--color-ply)) padding-box;
+    box-shadow: 0 0.75rem 1.25rem -0.5rem rgb(0 24 28 / 0.55);
     color: var(--color-ink);
+  }
+
+  .shelf-panel,
+  .shelf-search-form:focus-within {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: 0.5rem;
+    left: 0.5rem;
+    background-color: var(--color-ply-pale);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shelf-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  }
+
+  .shelf-cells > li + li,
+  .shelf-need + .shelf-need {
+    border-left: 2px solid var(--color-ply-mid);
+  }
+
+  .shelf-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    height: 100%;
+    padding: 1.5rem 0.375rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .shelf-cell > span {
+    color: var(--color-link);
+  }
+
+  .shelf-need > a {
+    display: flex;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.5rem;
+  }
+
+  .shelf-all {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    padding-inline: 1.5rem;
+    border-top: 2px solid var(--color-ply-mid);
+    font-weight: 600;
+  }
+
+  .shelf-panel a:hover {
+    background-color: var(--color-ply);
+  }
+
+  .shelf-panel a[aria-current='page'] {
+    box-shadow: inset 0 -0.25rem var(--color-accent);
+  }
+
+  .shelf-panel a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .shelf-search {
+    display: grid;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .shelf-search > * {
+    grid-area: 1 / 1;
+  }
+
+  .shelf-search-mark {
+    display: grid;
+    place-items: center;
+  }
+
+  .shelf-search-form {
+    display: flex;
+  }
+
+  .shelf-search-box {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    background-color: transparent;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .shelf-search-box::placeholder {
+    color: var(--color-ink);
+    opacity: 1;
+  }
+
+  /* Not in use: the box is the whole field, and Enter or its panel does the rest. */
+  .shelf-search-form:not(:focus-within) .shelf-search-go {
+    display: none;
+  }
+
+  .shelf-search-form:focus-within {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.875rem;
+  }
+
+  .shelf-search-form:focus-within .shelf-search-label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .shelf-search-form:focus-within .shelf-search-box {
+    padding-inline: 0.25rem;
+    border-bottom: 3px solid var(--color-ink);
+    font-size: 1.25rem;
+    cursor: text;
+    opacity: 1;
+  }
+
+  .shelf-search-form:focus-within .shelf-search-box::placeholder {
+    color: transparent;
+  }
+
+  .shelf-search-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    font-weight: 600;
+  }
+
+  .shelf-search-go:hover {
+    background-color: var(--color-link);
+  }
+
+  @media (width >= 48rem) {
+    .shelf-search {
+      width: 9rem;
+      margin-right: 0.5rem;
+      border-bottom: 2px solid var(--color-ink);
+    }
+
+    .shelf-search-mark {
+      justify-items: end;
+    }
+
+    .shelf-search-box {
+      padding: 0 1.75rem 0 0.125rem;
+      opacity: 1;
+    }
+
+    .shelf-search-form:focus-within {
+      padding: 1.5rem 2rem 2rem;
+    }
+
+    .shelf-search-form:focus-within .shelf-search-box {
+      min-height: 3.5rem;
+      font-size: 1.75rem;
+    }
+
+    .shelf-board {
+      height: 3.875rem;
+      margin: 0.625rem 1.75rem 0;
+      padding-left: 1.25rem;
+      border-bottom-width: 0.5rem;
+    }
+
+    .shelf-panel,
+    .shelf-search-form:focus-within {
+      top: calc(100% + 0.5rem);
+      right: 1.5rem;
+      left: 1.5rem;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .shelf-search {
+      width: 12rem;
+    }
   }
 }
 

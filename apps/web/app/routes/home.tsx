@@ -11,11 +11,8 @@ import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/home';
 
-/**
- * The home page is drawn in the peacock palette and in Archivo. The document (root.tsx) reads
- * this and puts the palette's class on <body>, so header and footer take it too.
- */
-export const handle = { palette: 'peacock' } as const;
+/** The header's band stays on screen here, and the cabinet hangs from it (site/palette.ts). */
+export const handle = { band: 'pinned' } as const;
 
 export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
   return pageMeta(siteOf(matches), { path: '/', indexable: true });

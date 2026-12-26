@@ -1,10 +1,11 @@
 import type { Category } from '@app/contracts';
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Link, NavLink, useSearchParams } from 'react-router';
-import { ButtonLink } from '~/components/ui/button';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
+import { PackDrawing } from '~/components/landing/pack-symbols';
 import { Drawer } from '~/components/ui/drawer';
 import { Badge } from '~/components/ui/feedback';
 import { Icon, type IconName } from '~/components/ui/icon';
+import { symbolOfCategory } from '~/lib/landing';
 import { useHydrated } from '~/lib/use-hydrated';
 import {
   ACCOUNT_LINK,
@@ -22,30 +23,40 @@ import {
 import { BrandLink } from './brand';
 import { SearchForm } from './search-form';
 
-/** The width from which the category bar is shown and the menu button is not (1024 px). */
+/** The width from which the header's own menus are shown and the menu button is not (1024 px). */
 const WIDE_SCREEN = '(min-width: 64rem)';
 
-const ICON_BUTTON =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 font-semibold hover:bg-white/15';
+/** A word or an icon on the board. */
+const ON_BOARD =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 font-semibold whitespace-nowrap underline-offset-[0.375rem] hover:underline xl:px-3';
 
 interface HeaderActionProps {
   link: NavItem;
   icon: IconName;
+  /** On the accent, at the end of the board: the cart. */
+  block?: boolean;
   /** A number to show on the icon, with the words a screen reader says for it. */
   count?: { shown: string; spoken: string } | undefined;
 }
 
-/** Account and cart: an icon on small screens, an icon with its word from 1024 px. */
-function HeaderAction({ link, icon, count }: HeaderActionProps) {
+/** Account and cart: an icon on small screens. From 1024 px a word, and the cart keeps its icon. */
+function HeaderAction({ link, icon, count, block = false }: HeaderActionProps) {
   return (
-    <Link to={link.to} className={ICON_BUTTON}>
-      <span className="relative">
+    <Link
+      to={link.to}
+      className={
+        block
+          ? `${ON_BOARD} self-stretch bg-accent text-ink hover:bg-accent-hover max-lg:ml-1 max-lg:px-3.5 lg:my-1 lg:mr-1 lg:ml-1 lg:px-4`
+          : ON_BOARD
+      }
+    >
+      <span className={`relative ${block ? '' : 'lg:hidden'}`}>
         <Icon name={icon} className="size-6" />
         {count !== undefined ? (
           <span
             aria-hidden="true"
             data-testid="cart-count"
-            className="absolute -top-2 -right-2.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs leading-5 font-semibold text-ink"
+            className="absolute -top-2 -right-2.5 inline-flex min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs leading-5 font-semibold text-white"
           >
             {count.shown}
           </span>
@@ -78,17 +89,10 @@ interface MenuButtonProps {
  */
 function MenuButton({ controls, expanded, onOpen }: MenuButtonProps) {
   const hydrated = useHydrated();
-  const content = (
-    <>
-      <Icon name="menu" className="size-6" />
-      <span className="sr-only">Menu</span>
-    </>
-  );
-
   if (!hydrated) {
     return (
-      <Link to={ALL_CATEGORIES_LINK.to} className={`${ICON_BUTTON} lg:hidden`}>
-        {content}
+      <Link to={ALL_CATEGORIES_LINK.to} className={`${ON_BOARD} lg:hidden`}>
+        Menu
       </Link>
     );
   }
@@ -99,9 +103,9 @@ function MenuButton({ controls, expanded, onOpen }: MenuButtonProps) {
       aria-expanded={expanded}
       aria-controls={controls}
       onClick={onOpen}
-      className={`${ICON_BUTTON} lg:hidden`}
+      className={`${ON_BOARD} lg:hidden`}
     >
-      {content}
+      Menu
     </button>
   );
 }
@@ -138,10 +142,68 @@ function DrawerSection({
   );
 }
 
-function barLinkClasses({ isActive }: { isActive: boolean }): string {
-  return `inline-flex min-h-11 items-center border-b-4 px-2 text-sm xl:px-3 font-semibold whitespace-nowrap hover:border-border-strong ${
-    isActive ? 'border-accent' : 'border-transparent'
-  }`;
+/**
+ * A word of the board that opens a panel under it. It is the browser's own disclosure, so it
+ * opens without scripts too. With them it also closes: with Escape, with a press or the focus
+ * elsewhere, and when a link of it was followed.
+ */
+function BoardMenu({
+  word,
+  children,
+}: {
+  word: string;
+  /** What the panel holds, told whether it was ever opened: until then it is only words. */
+  children: (opened: boolean) => ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [opened, setOpened] = useState(false);
+  const { key } = useLocation();
+
+  useEffect(() => {
+    if (ref.current !== null) ref.current.open = false;
+  }, [key]);
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      const menu = ref.current;
+      if (menu?.open === true && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
+
+  return (
+    <details
+      ref={ref}
+      name="store-menu"
+      className="group/menu"
+      onToggle={(event) => {
+        if (event.currentTarget.open) setOpened(true);
+      }}
+      onBlur={(event) => {
+        // The focus went to something else of the page. `null`: to nothing, as when the panel
+        // itself is pressed, or another window.
+        const to = event.relatedTarget;
+        if (to !== null && !event.currentTarget.contains(to)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !event.currentTarget.open) return;
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }}
+    >
+      <summary
+        className={`${ON_BOARD} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+      >
+        {word}
+        <Icon
+          name="chevron-down"
+          className="size-4 transition-transform group-open/menu:rotate-180"
+        />
+      </summary>
+      <div className="shelf-panel">{children(opened)}</div>
+    </details>
+  );
 }
 
 function StripLink({ to, children }: { to: string; children: ReactNode }) {
@@ -162,19 +224,17 @@ interface StoreHeaderProps {
 }
 
 /**
- * The store's header.
+ * The store's header: a plywood board that hangs on the wall (`shelf-*` in app.css).
  *
- *   strip   says that this is a demonstration; from 1024 px also buyer types and help
- *   band    menu button (below 1024 px), name, search, bulk quote (from 1024 px), account or
- *           sign in, cart (with the number of lines in it, when there are any)
- *   bar     the categories, from 1024 px. Below that they are in the menu drawer.
+ *   strip   says that this is a demonstration; from 1024 px also help
+ *   board   from 1024 px: name, Products, Shop by need, Brands, Bulk quote, a short search
+ *           field, account or sign in, cart (with the number of lines in it, when there are any)
+ *           below that: name, search, account or sign in, Menu, cart
  *
- * Below 768 px the band is still one row, with little room for the search box: while the box
- * is in use the store's name, the account and the cart fold away and leave it their place.
- * They stay reachable with the keyboard, and leaving the box brings them back. There are two copies of the form, one for each side of
- * that width; the other is not displayed at all.
+ * Products opens the categories, each with its drawing; below 1024 px they are in the menu
+ * drawer. The search opens into a panel under the board while it is in use, at every width.
  *
- * On the home page the band stays at the top of the window while the page scrolls. That is the
+ * On the home page the board stays at the top of the window while the page scrolls. That is the
  * peacock palette's doing (`store-band` in app.css); this markup is the same on every page.
  */
 export function StoreHeader({ categories, signedIn = false, cartLines = null }: StoreHeaderProps) {
@@ -184,8 +244,8 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
   const query = searchParams.get('q') ?? '';
   const closeMenu = () => setMenuOpen(false);
 
-  // The drawer belongs to small screens. If the window grows past the point where the
-  // category bar appears (a tablet turned on its side), the drawer closes.
+  // The drawer belongs to small screens. If the window grows past the point where the board
+  // has its own menus (a tablet turned on its side), the drawer closes.
   useEffect(() => {
     const wide = window.matchMedia(WIDE_SCREEN);
     const onChange = () => {
@@ -208,13 +268,8 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
             <Badge tone="demo">Demo</Badge>
             <span>Trial store. Payments are simulated: no money moves.</span>
           </p>
-          <nav aria-label="Buyer types and help" className="hidden lg:block">
+          <nav aria-label="Help" className="hidden lg:block">
             <ul className="flex items-center gap-x-5">
-              {SEGMENTS.map((segment) => (
-                <li key={segment.code}>
-                  <StripLink to={segment.to}>{segment.navLabel}</StripLink>
-                </li>
-              ))}
               {HELP_LINKS.map((link) => (
                 <li key={link.to}>
                   <StripLink to={link.to}>{link.label}</StripLink>
@@ -225,48 +280,77 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
         </div>
       </div>
 
-      <div className="store-band on-inverse bg-band text-white">
-        <div className="group page-width relative flex items-center gap-1 py-2 md:gap-4 md:py-3">
-          <MenuButton controls={menuId} expanded={menuOpen} onOpen={() => setMenuOpen(true)} />
-          <div className="shrink-0 max-md:group-has-[form:focus-within]:w-0 max-md:group-has-[form:focus-within]:relative max-md:group-has-[form:focus-within]:overflow-hidden">
-            <BrandLink />
+      <div className="store-band bg-band">
+        <div className="shelf-board">
+          <BrandLink />
+          <div className="ml-2 hidden items-center lg:flex xl:ml-4">
+            <BoardMenu word="Products">
+              {(opened) => (
+                <nav aria-label="Categories">
+                  <ul className="shelf-cells">
+                    {categories.map((category) => {
+                      const symbol = symbolOfCategory(category.slug);
+                      return (
+                        <li key={category.slug}>
+                          <NavLink to={`/c/${category.slug}`} className="shelf-cell">
+                            <span className="size-12">
+                              {opened && symbol !== null ? <PackDrawing name={symbol} /> : null}
+                            </span>
+                            {category.navLabel}
+                          </NavLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <NavLink to={ALL_CATEGORIES_LINK.to} end className="shelf-all">
+                    {ALL_CATEGORIES_LINK.label}
+                    <Icon name="chevron-right" className="size-4" />
+                  </NavLink>
+                </nav>
+              )}
+            </BoardMenu>
+            <BoardMenu word="Shop by need">
+              {() => (
+                <nav aria-label="Shop by need">
+                  <ul className="grid grid-cols-3">
+                    {SEGMENTS.map((segment) => (
+                      <li key={segment.code} className="shelf-need">
+                        <NavLink to={segment.to}>
+                          <Icon name={segment.icon} className="size-8 text-link" />
+                          <span>
+                            <span className="block text-lg font-semibold">{segment.navLabel}</span>
+                            <span className="block text-sm">{segment.summary}</span>
+                          </span>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                  <NavLink to="/collections" className="shelf-all">
+                    Collections
+                    <Icon name="chevron-right" className="size-4" />
+                  </NavLink>
+                </nav>
+              )}
+            </BoardMenu>
+            <Link to="/brands" className={ON_BOARD}>
+              Brands
+            </Link>
+            <Link to={BUSINESS_LINKS[0]?.to ?? '/bulk-quote'} className={ON_BOARD}>
+              Bulk quote
+            </Link>
           </div>
-          <div className="min-w-0 flex-1 md:hidden">
-            <SearchForm defaultQuery={query} narrow />
-          </div>
-          <div className="hidden min-w-0 flex-1 md:block">
+          <div className="flex-1" />
+          <div className="shelf-search">
+            <span aria-hidden="true" className="shelf-search-mark">
+              <Icon name="search" className="size-6 md:size-5" />
+            </span>
             <SearchForm defaultQuery={query} />
           </div>
-          <div className="flex shrink-0 items-center max-md:group-has-[form:focus-within]:w-0 max-md:group-has-[form:focus-within]:relative max-md:group-has-[form:focus-within]:overflow-hidden md:gap-1">
-            {/* The wrapper does the hiding: a button has a display class of its own, and two
-                display classes on one element do not reliably leave the right one in charge. */}
-            <div className="mr-1 hidden lg:block">
-              <ButtonLink to={BUSINESS_LINKS[0]?.to ?? '/bulk-quote'} variant="inverse">
-                Bulk quote
-              </ButtonLink>
-            </div>
-            <HeaderAction link={signedIn ? ACCOUNT_LINK : SIGN_IN_LINK} icon="user" />
-            <HeaderAction link={CART_LINK} icon="cart" count={cartCount(cartLines)} />
-          </div>
+          <HeaderAction link={signedIn ? ACCOUNT_LINK : SIGN_IN_LINK} icon="user" />
+          <MenuButton controls={menuId} expanded={menuOpen} onOpen={() => setMenuOpen(true)} />
+          <HeaderAction link={CART_LINK} icon="cart" count={cartCount(cartLines)} block />
         </div>
       </div>
-
-      <nav aria-label="Categories" className="hidden border-b border-border bg-surface lg:block">
-        <ul className="page-width flex flex-wrap gap-x-1">
-          <li>
-            <NavLink to={ALL_CATEGORIES_LINK.to} end className={barLinkClasses}>
-              {ALL_CATEGORIES_LINK.label}
-            </NavLink>
-          </li>
-          {categories.map((category) => (
-            <li key={category.slug}>
-              <NavLink to={`/c/${category.slug}`} className={barLinkClasses}>
-                {category.navLabel}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       <Drawer id={menuId} open={menuOpen} onClose={closeMenu} title="Menu">
         <nav aria-label="Menu">

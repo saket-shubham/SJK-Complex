@@ -6,6 +6,7 @@ import {
   horizontalOverflow,
   isPhone,
   openPage,
+  openProducts,
   PRODUCT,
   SITE_NAME,
 } from './support.js';
@@ -111,9 +112,8 @@ test.describe('when the API cannot be reached', () => {
       await expect(drawer.getByRole('link', { name: 'All categories' })).toBeVisible();
       await expect(drawer.getByRole('link', { name: 'Help', exact: true })).toBeVisible();
     } else {
-      await expect(
-        page.getByRole('navigation', { name: 'Categories' }).getByRole('link'),
-      ).toHaveText(['All categories']);
+      const products = await openProducts(page);
+      await expect(products.getByRole('link')).toHaveText(['All categories']);
     }
   });
 

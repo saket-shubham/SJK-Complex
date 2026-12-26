@@ -189,6 +189,31 @@ A request of the owner on 26 December 2026: fix the remaining problems of the ho
 - No real phone, no iPhone, no Safari.
 - The command that put the pictures in is not part of the repository and has no test. The upload and the approval it went through have.
 
+## After Phase 15: the plywood header and the colours of the store
+
+A request of the owner on 26 December 2026: the header looked like a copy of Amazon. The owner chose the first of three drawings. Not a phase of the plan. Pushed to GitHub on 27 December 2026 at the owner's word.
+
+### What exists now
+
+- **The header of every store page is a sheet of plywood on the wall** ([ADR 0029](adr/0029-the-plywood-header.md)). The long search box and the row of category links are gone.
+- **"Products" opens the categories with their drawings**, "Shop by need" the three kinds of buyer and the collections. The search is a short field, on a phone a magnifier, that opens into a panel.
+- All of it works without scripts and with the keyboard.
+- **Every page of the store has the home page's peacock blue, orange and typeface**, asked for by the owner on the same day ([ADR 0030](adr/0030-peacock-palette-for-the-store.md)). The back office keeps the navy and the amber. The favicon and the share picture follow the store.
+- **A fault of the job queue is put right.** `OutboxWorker.claim` could take more jobs than one batch, when PostgreSQL chose to run the inner selection more than once. The batch is now picked once (`WITH picked AS MATERIALIZED`), and `outbox.int-spec.ts` holds it.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| Looking at the pages in Chromium, 26 December 2026 | The header at 320, 360, 768, 1024 and 1366 px; the store's pages in the new colours at 360 and 1366 or 1440 px |
+| `npm run check` | Passed on 26 December 2026: 408 contract tests, 1,357 API tests, 1,739 web tests, production build. After it the label of the search box was changed (next row); the production build, lint and the web tests passed again, the rest of `check` was not repeated |
+| `npm run test:e2e -- --workers=2`, the whole suite, on an emptied test database | 26 December 2026, 1.9 hours: 1,076 passed, 52 skipped (tests written for one width only), **395 failed**. 391 had one cause: the label of the header's search box, hidden until the box is in use, was hidden in a way the layout test takes for cut-off text. It now uses `sr-only`. Three tests still expected the old colours and typefaces and were rewritten. One met a single 502 (known issue 127) |
+| Every file with a failure, and the files about the header (`layout`, `foundation`, `seo`, `landing`, `navigation`, `search`, `no-script`, `discovery`, `api-down`, `design-system`), at every width | Passed after the correction: 1,010 passed, 40 skipped, 57 minutes. The whole suite was not run a second time |
+
+### Checks that did not run
+
+- No real phone, no iPhone, no Safari.
+
 ## Phase 14
 
 A review only. Nothing of a marketplace or of a mobile app was built or switched on.
@@ -1862,6 +1887,7 @@ Made on this machine during Phase 3:
 | 124 | `use-story.ts`, which joins the scroll, the cabinet and the bar, has no unit test of its own; the browser tests cover it. The drawing order of the parts and the contrast of words over the moving picture have no test (axe cannot judge text over a gradient) | A wrong overlap or a pale line would be found only by eye | Carry over `sortcheck.cjs` of the design; sample the picture behind the words |
 | 125 | `npm run lint` needs more memory than Node gives by default on this machine, so the script asks for 4 GB | A machine with little free memory may fail with "JavaScript heap out of memory" | Lint the workspaces one by one if it grows further |
 | 126 | On a busy two-core computer a page can take 2 to 4 seconds, and a browser test that waits 5 seconds can fail. Seen on 25 December 2026 in `e2e/cart.spec.ts` at the sign-in before the checkout; by itself the same test passes | A full browser run can fail without a fault in the store | Close other programs and containers before a full run; since then the browser tests wait 10 seconds instead of 5 (`playwright.config.ts`) |
+| 127 | Once in a full browser run on 26 December 2026 the web server could not pass a request on to the API (`read ECONNRESET`) and answered 502. The cause was not looked into; a kept-open connection that the API closed at the same moment is a guess | A visitor could, rarely, have to try again | Look at how long either side keeps a connection open before the store is made public |
 
 Security findings that are known issues already, and have no row of their own: F6 is issue 22, F10 is issue 2, F15 is issue 68, F17 is issue 31, F8 is the row on `APP_SECRET`. Actions above that name Phase 10, 11 or 12 and are not listed as closed were not carried out in that phase, and stay open.
 
@@ -1898,7 +1924,7 @@ None of these is needed for more building. Each is needed before the store is sh
 
 - **D43, the look of the new home page.** Approved by the owner on 25 December 2026.
 - **D44, the header while scrolling.** The owner decided on 25 December 2026: it stays on the screen of the home page. The demo strip and the category bar scroll away.
-- **D45, the new colours and typeface on the other pages.** Default: the home page only, so the look changes when a visitor goes on to a category.
+- **D45, the new colours and typeface on the other pages.** Answered by the owner on 26 December 2026: every page of the store has them ([ADR 0030](adr/0030-peacock-palette-for-the-store.md)).
 - **D46, a look on real devices.** Open the home page on your own phone, on an iPhone if there is one, and in Firefox, before launch.
 - **D47, a lower header on phones.** Taken by the owner on 25 December 2026: one row, on every page. The search box is short until it is used, and then takes the row.
 - **D48, review [ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md).**

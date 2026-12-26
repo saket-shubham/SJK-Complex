@@ -9,12 +9,14 @@ import {
   horizontalOverflow,
   isPhone,
   openPage,
+  openProducts,
   PRODUCT,
+  screenshot,
   SITE_NAME,
 } from './support.js';
 
 // Phase 2 gate: usable navigation and keyboard access, at a desktop and at a phone width.
-// The category bar exists from 1024 px; below that the same links are in the menu drawer.
+// From 1024 px the categories are under "Products"; below that they are in the menu drawer.
 
 const SHORT_CATEGORY_NAMES = [
   'Door & window',
@@ -80,7 +82,9 @@ test.describe('header', () => {
 
   test('has controls large enough for a finger', async ({ page }) => {
     await openPage(page, '/');
-    const controls = page.getByRole('banner').locator('a:visible, button:visible, input:visible');
+    const controls = page
+      .getByRole('banner')
+      .locator('a:visible, button:visible, input:visible, summary:visible');
 
     for (const control of await controls.all()) {
       const box = await control.boundingBox();
@@ -94,17 +98,41 @@ test.describe('header', () => {
   });
 });
 
-test.describe('category bar (desktop)', () => {
+test.describe('menus of the header (desktop)', () => {
   test.beforeEach(() => {
     test.skip(isPhone(), 'Below 1024 px the categories are in the menu drawer.');
   });
 
   test('lists every category by its short name', async ({ page }) => {
     await openPage(page, '/');
-    const bar = page.getByRole('navigation', { name: 'Categories' });
+    await expect(page.getByRole('navigation', { name: 'Categories' })).toBeHidden();
+    const bar = await openProducts(page);
 
-    await expect(bar.getByRole('link')).toHaveText(['All categories', ...SHORT_CATEGORY_NAMES]);
+    await expect(bar.getByRole('link')).toHaveText([...SHORT_CATEGORY_NAMES, 'All categories']);
+    await expect(bar.locator('.shelf-cell svg')).toHaveCount(SHORT_CATEGORY_NAMES.length);
     await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await expectNoAccessibilityViolations(page);
+    await screenshot(page, 'header-products');
+  });
+
+  test('closes a menu with Escape, with a press elsewhere, and when another one opens', async ({
+    page,
+  }) => {
+    await openPage(page, '/categories');
+    const bar = await openProducts(page);
+    await page.keyboard.press('Escape');
+    await expect(bar).toBeHidden();
+    await expect(page.getByRole('banner').locator('summary').first()).toBeFocused();
+
+    await openProducts(page);
+    // The wall beside the board: the panel covers the heading.
+    await page.locator('.store-band').click({ position: { x: 4, y: 4 } });
+    await expect(bar).toBeHidden();
+
+    await openProducts(page);
+    await page.getByRole('banner').locator('summary', { hasText: 'Shop by need' }).click();
+    await expect(bar).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Shop by need' })).toBeVisible();
   });
 
   test('moves between categories without reloading, and marks the current one', async ({
@@ -112,13 +140,15 @@ test.describe('category bar (desktop)', () => {
   }) => {
     await openPage(page, '/');
     await markDocument(page);
-    const bar = page.getByRole('navigation', { name: 'Categories' });
+    const bar = await openProducts(page);
 
     await bar.getByRole('link', { name: 'Fasteners' }).click();
 
     await expect(page).toHaveURL(/\/c\/fasteners-fixings$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fasteners and fixings');
     await expect(page).toHaveTitle(`Fasteners and fixings | ${SITE_NAME}`);
+    await expect(bar).toBeHidden();
+    await openProducts(page);
     await expect(bar.getByRole('link', { name: 'Fasteners' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -128,24 +158,27 @@ test.describe('category bar (desktop)', () => {
 
     await bar.getByRole('link', { name: 'All categories' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('All categories');
+    await openProducts(page);
     await expect(bar.getByRole('link', { name: 'All categories' })).toHaveAttribute(
       'aria-current',
       'page',
     );
   });
 
-  test('the strip above the header leads to the buyer types and to help', async ({ page }) => {
+  test('"Shop by need" leads to the buyer types, and the strip to help', async ({ page }) => {
     await openPage(page, '/');
-    const strip = page.getByRole('navigation', { name: 'Buyer types and help' });
+    const strip = page.getByRole('navigation', { name: 'Help', exact: true });
+    await expect(strip.getByRole('link')).toHaveText(['Help', 'Contact']);
 
-    await expect(strip.getByRole('link')).toHaveText([
-      'For home',
-      'For offices',
-      'For business',
-      'Help',
-      'Contact',
+    await page.getByRole('banner').locator('summary', { hasText: 'Shop by need' }).click();
+    const needs = page.getByRole('navigation', { name: 'Shop by need' });
+    await expect(needs.getByRole('link')).toHaveText([
+      /^For home/,
+      /^For offices/,
+      /^For business/,
+      'Collections',
     ]);
-    await strip.getByRole('link', { name: 'For offices' }).click();
+    await needs.getByRole('link', { name: /^For offices/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Supplies for offices and facilities',
     );
@@ -160,13 +193,13 @@ test.describe('category bar (desktop)', () => {
 
 test.describe('menu drawer (phone)', () => {
   test.beforeEach(() => {
-    test.skip(!isPhone(), 'From 1024 px the category bar replaces the menu.');
+    test.skip(!isPhone(), 'From 1024 px the header has menus of its own.');
   });
 
   const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
   const drawer = (page: Page) => page.getByRole('dialog', { name: 'Menu' });
 
-  test('is closed at first, and the category bar is not shown', async ({ page }) => {
+  test('is closed at first, and the categories are not shown', async ({ page }) => {
     await openPage(page, '/');
 
     await expect(menuButton(page)).toBeVisible();
@@ -289,30 +322,27 @@ test.describe('menu drawer (phone)', () => {
     await expect(drawer(page)).toBeVisible();
   });
 
-  test('keeps the search box in reach, in the one row of the band', async ({ page }) => {
+  test('keeps the search in reach, and opens it under the board', async ({ page }) => {
     await openPage(page, '/');
-    // Two copies are in the page, one for each layout. Only the one that fits is displayed,
-    // so only that one is offered to a screen reader or to the Tab key.
-    const copies = page.getByRole('banner').locator('input[type="search"]');
-    const box = page.getByRole('banner').getByRole('combobox');
-
-    await expect(copies).toHaveCount(2);
+    const banner = page.getByRole('banner');
+    const box = banner.getByRole('combobox');
     await expect(box).toHaveCount(1);
-    await expect(box).toBeVisible();
 
-    // One row: the band is as high as a control and its two margins.
+    // One row: 6 px of wall and the board.
     const band = await page.locator('.store-band').boundingBox();
     expect(band?.height).toBe(60);
 
-    // In use, the box takes the place of the name, the account and the cart, and gives it back.
-    const banner = page.getByRole('banner');
-    await box.focus();
-    expect((await box.boundingBox())?.width).toBeGreaterThan(200);
-    await expect(banner.getByRole('link', { name: 'Cart' })).not.toBeInViewport();
+    await box.click();
+    await expect(box).toBeFocused();
+    const open = await box.boundingBox();
+    expect(open?.width).toBeGreaterThan(200);
+    expect(open?.y).toBeGreaterThan((band?.y ?? 0) + 60);
+    await expect(banner.getByText('Search products and categories')).toBeInViewport({ ratio: 1 });
     await box.fill('hinge');
     await expect(banner.getByRole('button', { name: 'Search' })).toBeInViewport({ ratio: 1 });
-    await box.blur();
     await expect(banner.getByRole('link', { name: 'Cart' })).toBeInViewport({ ratio: 1 });
+    await box.blur();
+    await expect(banner.getByRole('button', { name: 'Search' })).toBeHidden();
     await expect(banner.getByRole('link', { name: 'KP' })).toBeInViewport({ ratio: 1 });
   });
 });
@@ -338,11 +368,12 @@ test.describe('keyboard', () => {
     await openPage(page, '/');
     const stops = await page
       .getByRole('banner')
-      .locator('a:visible, button:visible, input:visible')
+      .locator('a:visible, button:visible, input:visible, summary:visible')
       .count();
 
     await page.keyboard.press('Tab'); // the skip link
-    for (let stop = 0; stop < stops; stop += 1) {
+    // One more than at rest: the search shows its button while it is in use.
+    for (let stop = 0; stop < stops + 1; stop += 1) {
       await page.keyboard.press('Tab');
       const state = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement | null;
@@ -491,13 +522,13 @@ test.describe('footer', () => {
     const text = await response.text();
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('text/plain');
-    // Four typefaces since Phase 15: Archivo is the home page's. Each is named in the list at
+    // Four typefaces: Archivo is the store's, Inter and Barlow the back office's. Each is named in the list at
     // the top with the package it came from, and each brings its own copy of the licence.
     for (const font of [
-      'Inter: body text and controls. @fontsource/inter',
-      'Barlow Semi Condensed: headings. @fontsource/barlow-semi-condensed',
+      'Inter: body text and controls of the back office. @fontsource/inter',
+      'Barlow Semi Condensed: headings of the back office. @fontsource/barlow-semi-condensed',
       'JetBrains Mono: product codes. @fontsource/jetbrains-mono',
-      'Archivo: the home page. @fontsource-variable/archivo',
+      'Archivo: the store. @fontsource-variable/archivo',
     ]) {
       expect(text).toContain(font);
     }

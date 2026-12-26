@@ -3,7 +3,14 @@ import { addAddress, createSignedInAccount, signInAsDemo } from './accounts.js';
 import { DEMO } from './settings.js';
 import { addressAt, addToCart, cancelOrder, closeShop, openShop, placeOrder } from './shop.js';
 import { CHAPTERS } from './story.js';
-import { CATEGORIES, HOME_HEADING, horizontalOverflow, isPhone, PRODUCT } from './support.js';
+import {
+  CATEGORIES,
+  HOME_HEADING,
+  horizontalOverflow,
+  isPhone,
+  openProducts,
+  PRODUCT,
+} from './support.js';
 
 // Phase 2: the site is ordinary pages, links and forms first. With JavaScript switched off
 // everything can still be read and reached; scripts only make it smoother.
@@ -128,14 +135,12 @@ test.describe('without JavaScript', () => {
     );
   });
 
-  test('the category bar works as plain links', async ({ page }) => {
-    test.skip(isPhone(), 'The category bar exists only from 1024 px.');
+  test('the menus of the header open, and lead on by plain links', async ({ page }) => {
+    test.skip(isPhone(), 'The menus are in the header only from 1024 px.');
     await page.goto('/');
 
-    await page
-      .getByRole('navigation', { name: 'Categories' })
-      .getByRole('link', { name: 'Plumbing' })
-      .click();
+    const products = await openProducts(page);
+    await products.getByRole('link', { name: 'Plumbing' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plumbing fittings');
   });

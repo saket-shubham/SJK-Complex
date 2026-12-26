@@ -258,13 +258,21 @@ What was built, and why, is in [ADR 0026](docs/adr/0026-landing-page-cabinet-sto
 - The cabinet story is in `apps/web/app/components/landing`. A style that a script sets goes through `style-writer.ts`, one property at a time. Never `setAttribute('style', ...)`, `cssText`, `insertRule` or a `<style>` element; lint refuses them, and the browser alone would let `cssText` and `insertRule` through.
 - `scene/scene.generated.css` and `scene/scene.generated.ts` are never edited. Change `scene-def.ts` or `pose.ts`, run `npm run assets` and commit what it writes. Files in `scene/` that the generator reads are run by Node: erasable syntax only, `.ts` in imports, no `~/`.
 - `landing.css` asks about the window's size only with `WIDE_QUERY` and `SHORT_QUERY` of `scene/queries.ts`, to the letter.
-- A page takes the peacock palette with `handle = { palette: 'peacock' }`. Only the home page does. The palette gives the tokens of `app.css` other values; it adds no classes to the markup.
-- On the home page the header's band stays on screen. `--kps-head` in `app.css` is its height and the only place that says it: a change to the band's height changes that value, and whatever is pinned or jumped to on that page counts it in.
+- Every page in the store's frame is drawn in the peacock palette and the back office in the theme's own ([ADR 0030](docs/adr/0030-peacock-palette-for-the-store.md)); `paletteOf` in `apps/web/app/site/palette.ts` decides, no route does. The palette gives the tokens of `app.css` other values; it adds no classes to the markup. The home page alone pins the header's band, with `handle = { band: 'pinned' }`.
+- On the home page the header's band (the wall and its board) stays on screen. `--kps-head` in `app.css` is its height and the only place that says it: a change to the band's height changes that value, and whatever is pinned or jumped to on that page counts it in.
 - Which products and categories a chapter names is written in `apps/web/app/site/landing-story.ts` and nowhere else. Their names, packs and prices are what the API sent; a product it did not send is left out, and a sentence that depends on one (the pack of 50) is shown only while it is true.
 - The page is complete without scripts, and with less motion it changes in steps. Motion that starts by itself ends within 5 seconds.
 - `localStorage['kp-story']` forces how the story runs (`plain`, `steps`, `still`, `full`). A browser driven by a program gets `still`. Tests of chapters use the helpers of `e2e/story.ts`.
 - Tailwind reads every source file for words that look like its classes. Keep bare words such as `resize` out of strings and comments of landing files.
 - Keep what `/design-system` shows of the story short: that page is close to the time limit of its layout test.
+
+## Conventions of the header
+
+What was built, and why, is in [ADR 0029](docs/adr/0029-the-plywood-header.md) and [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 21.
+
+- The header is one plywood board on every store page (`store-header.tsx`, `shelf-*` in `app.css`). It has no category bar and no wide search box: the owner does not want the look of a marketplace. Do not bring them back.
+- Its menus are `<details>` and its search opens with `:focus-within`, so both work without scripts. Keep it so.
+- A browser test opens the categories with `openProducts` of `e2e/support.ts`.
 
 ## Conventions of the store's own catalogue
 

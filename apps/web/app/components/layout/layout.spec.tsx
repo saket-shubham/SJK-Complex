@@ -1,5 +1,5 @@
 import type { Category } from '@app/contracts';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { createRoutesStub } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,6 +33,11 @@ const CATEGORIES: Category[] = [
 function renderAt(address: string, ui: ReactElement) {
   const Stub = createRoutesStub([{ path: '*', Component: () => ui }]);
   return render(<Stub initialEntries={[address]} />);
+}
+
+/** The panel under "Products", closed or open. */
+function categoryPanel(): HTMLElement {
+  return screen.getByRole('navigation', { name: 'Categories', hidden: true });
 }
 
 beforeEach(() => {
@@ -71,15 +76,26 @@ describe('SearchForm', () => {
     expect(screen.getByRole('search', { name: 'Search again' })).toBeInTheDocument();
   });
 
-  it('has a shorter hint for a narrow box', () => {
-    renderAt('/', <SearchForm compact />);
-    expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', 'Search products');
+  it('in the header says "Search" and, once open, what it searches and its button', () => {
+    renderAt('/', <SearchForm />);
+    const box = screen.getByRole('combobox', { name: 'Search products and categories' });
+    expect(box).toHaveAttribute('placeholder', 'Search');
+    // app.css opens it while it is in use, by these names.
+    expect(box.closest('form')).toHaveClass('shelf-search-form');
   });
 
-  it('has no hint in the row of a phone, where the box may be too short for one', () => {
-    renderAt('/', <SearchForm narrow />);
-    const box = screen.getByRole('combobox', { name: 'Search products and categories' });
-    expect(box).not.toHaveAttribute('placeholder');
+  it('keeps the focus in the header’s box while its button is pressed', () => {
+    // A browser that gives a pressed button no focus would close the panel before the click.
+    renderAt('/', <SearchForm />);
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Search' }))).toBe(false);
+  });
+
+  it('gives the header’s box up on Escape when there is no list to close', () => {
+    renderAt('/', <SearchForm />);
+    const box = screen.getByRole('combobox');
+    act(() => box.focus());
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(box).not.toHaveFocus();
   });
 });
 
@@ -92,21 +108,18 @@ describe('StoreHeader', () => {
     ).toBeInTheDocument();
   });
 
-  it('draws its band, and the hole of the mark on it, in the band’s own colour', () => {
-    // `band` is the ink on every page but the home page, whose palette makes it peacock
-    // (app.css). Drawn in the ink itself, the home page's band would be as dark as its text.
+  it('hangs its board on a wall in the band’s own colour, and the mark lets the board through', () => {
+    // `band` is peacock in the store's palette and the ink in the theme's own.
     renderAt('/', <StoreHeader categories={CATEGORIES} />);
     const brand = within(screen.getByRole('banner')).getByRole('link', { name: 'KP' });
 
-    const band = brand.closest('.on-inverse');
-    expect(band).toHaveClass('bg-band');
-    expect(band).not.toHaveClass('bg-ink');
-    const hole = brand.querySelector('svg circle');
-    expect(hole).toHaveClass('fill-band');
-    expect(hole).not.toHaveClass('fill-ink');
+    expect(brand.closest('.store-band')).toHaveClass('bg-band');
+    expect(brand.closest('.shelf-board')).not.toBeNull();
+    expect(brand.querySelector('svg circle')).toBeNull();
+    expect(brand.querySelector('svg path')).toHaveAttribute('fill-rule', 'evenodd');
   });
 
-  it('names the band that the home page pins, with the strip and the category bar outside it', () => {
+  it('names the band that the home page pins, with its menus inside it and the strip outside', () => {
     // app.css pins `.store-band` in the peacock palette only; the menu drawer is outside it too.
     renderAt('/', <StoreHeader categories={CATEGORIES} />);
     const header = screen.getByRole('banner');
@@ -117,7 +130,7 @@ describe('StoreHeader', () => {
     expect(band).toContainElement(screen.getByRole('button', { name: 'Menu' }));
     expect(band).toContainElement(screen.getByRole('link', { name: 'Cart' }));
     expect(band).not.toContainElement(screen.getByText(/^Trial store/));
-    expect(band).not.toContainElement(screen.getByRole('navigation', { name: 'Categories' }));
+    expect(band).toContainElement(categoryPanel());
     expect(band?.querySelector('dialog')).toBeNull();
   });
 
@@ -174,39 +187,75 @@ describe('StoreHeader', () => {
     );
   });
 
-  it('lists the categories by their short names, after a link to all of them', () => {
+  it('lists the categories by their short names under "Products", then all of them', () => {
     renderAt('/', <StoreHeader categories={CATEGORIES} />);
-    const bar = screen.getByRole('navigation', { name: 'Categories' });
-
     expect(
-      within(bar)
-        .getAllByRole('link')
+      within(categoryPanel())
+        .getAllByRole('link', { hidden: true })
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
-      ['All categories', '/categories'],
       ['Door & window', '/c/door-window-fittings'],
       ['Fasteners', '/c/fasteners-fixings'],
+      ['All categories', '/categories'],
     ]);
   });
 
-  it('marks the category being viewed in the bar', () => {
+  it('marks the category being viewed', () => {
     renderAt('/c/fasteners-fixings', <StoreHeader categories={CATEGORIES} />);
-    const bar = screen.getByRole('navigation', { name: 'Categories' });
-
-    expect(within(bar).getByRole('link', { name: 'Fasteners' })).toHaveAttribute(
+    const panel = within(categoryPanel());
+    expect(panel.getByRole('link', { name: 'Fasteners', hidden: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(bar).getByRole('link', { name: 'Door & window' })).not.toHaveAttribute(
+    expect(panel.getByRole('link', { name: 'Door & window', hidden: true })).not.toHaveAttribute(
       'aria-current',
     );
   });
 
   it('still offers "All categories" when the categories could not be loaded', () => {
     renderAt('/', <StoreHeader categories={[]} />);
-    const bar = screen.getByRole('navigation', { name: 'Categories' });
-    expect(within(bar).getAllByRole('link')).toHaveLength(1);
-    expect(within(bar).getByRole('link', { name: 'All categories' })).toBeInTheDocument();
+    const links = within(categoryPanel()).getAllByRole('link', { hidden: true });
+    expect(links.map((link) => link.textContent)).toEqual(['All categories']);
+  });
+
+  it('opens a menu with its drawings, and closes it on Escape, a press elsewhere and a link', async () => {
+    renderAt('/', <StoreHeader categories={CATEGORIES} />);
+    const menu = categoryPanel().closest('details');
+    const word = menu?.querySelector('summary');
+    if (menu === null || word === null || word === undefined) throw new Error('no menu');
+    // Until it is opened it is words only: the drawings are no part of what the server sends.
+    expect(menu.querySelector('.shelf-cell svg')).toBeNull();
+
+    const open = async () => {
+      act(() => {
+        menu.open = true;
+      });
+      await waitFor(() => expect(menu.querySelectorAll('.shelf-cell svg')).toHaveLength(2));
+    };
+    await open();
+    fireEvent.keyDown(word, { key: 'Escape' });
+    expect(menu.open).toBe(false);
+    expect(word).toHaveFocus();
+
+    await open();
+    fireEvent.pointerDown(categoryPanel());
+    expect(menu.open).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
+
+    await open();
+    fireEvent.click(within(categoryPanel()).getByText('Fasteners'));
+    await waitFor(() => expect(menu.open).toBe(false));
+  });
+
+  it('leads from "Shop by need" to the three kinds of buyer and the collections', () => {
+    renderAt('/', <StoreHeader categories={CATEGORIES} />);
+    const panel = screen.getByRole('navigation', { name: 'Shop by need', hidden: true });
+    expect(
+      within(panel)
+        .getAllByRole('link', { hidden: true })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/solutions/home', '/solutions/office', '/solutions/business', '/collections']);
   });
 
   it('has a menu button that says what it opens and that it is closed', () => {
@@ -245,11 +294,9 @@ describe('StoreHeader', () => {
     );
   });
 
-  it('shows the current search in both search boxes on the results page', () => {
+  it('shows the current search in its one search box', () => {
     renderAt('/search?q=towel+rail', <StoreHeader categories={CATEGORIES} />);
-    const boxes = screen.getAllByRole('combobox');
-    expect(boxes).toHaveLength(2);
-    for (const box of boxes) expect(box).toHaveValue('towel rail');
+    expect(screen.getByRole('combobox')).toHaveValue('towel rail');
   });
 });
 

@@ -558,7 +558,7 @@ async function checkLayout(
     // The controls of the top bar are all inside the window and none covers another.
     const boxes = await page
       .getByRole('banner')
-      .locator('a:visible, button:visible, input:visible')
+      .locator('a:visible, button:visible, input:visible, summary:visible')
       .evaluateAll((elements) =>
         elements.map((element) => {
           const { left, right, top, bottom } = element.getBoundingClientRect();

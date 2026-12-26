@@ -87,20 +87,32 @@ export function packSymbolId(name: PackSymbolName): string {
   return `kp-${name}`;
 }
 
+function Drawing({ name }: { name: PackSymbolName }) {
+  return (
+    <g fill="currentColor" transform={name === 'cup' ? 'translate(7 5) scale(.86 .9)' : undefined}>
+      {SHAPES[name].map((shape) => (
+        <path key={shape.d} d={shape.d} fillRule={shape.cut ? 'evenodd' : undefined} />
+      ))}
+    </g>
+  );
+}
+
+/** One drawing whole, for a place whose page may have no `PackSprite`: the header's menu. */
+export function PackDrawing({ name, className }: { name: PackSymbolName; className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" className={className}>
+      <Drawing name={name} />
+    </svg>
+  );
+}
+
 /** The drawings themselves, unseen. Once a page. */
 export function PackSprite() {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute">
       {NAMES.map((name) => (
         <symbol key={name} id={packSymbolId(name)} viewBox="0 0 100 100">
-          <g
-            fill="currentColor"
-            transform={name === 'cup' ? 'translate(7 5) scale(.86 .9)' : undefined}
-          >
-            {SHAPES[name].map((shape) => (
-              <path key={shape.d} d={shape.d} fillRule={shape.cut ? 'evenodd' : undefined} />
-            ))}
-          </g>
+          <Drawing name={name} />
         </symbol>
       ))}
     </svg>

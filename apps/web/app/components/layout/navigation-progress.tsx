@@ -3,7 +3,7 @@ import { useLocation, useNavigation } from 'react-router';
 import { keepsFocus } from '~/site/navigation-state';
 
 /**
- * A thin amber bar across the top of the window while the next page is being fetched.
+ * A thin bar in the accent across the top of the window while the next page is being fetched.
  * It appears only after a fifth of a second, so a fast page change shows nothing at all.
  */
 export function NavigationProgress() {
