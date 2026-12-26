@@ -1,0 +1,4730 @@
+{
+  "label": "phase15-before",
+  "measuredAt": "2026-12-24T17:53:49.027Z",
+  "seconds": 224,
+  "base": "http://127.0.0.1:4373",
+  "runs": 3,
+  "network": "slow4g",
+  "networkConditions": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 209715.2,
+    "uploadThroughput": 96000
+  },
+  "browser": "Chromium 161.0.8219.4 (headless)",
+  "node": "v26.14.0",
+  "machine": {
+    "os": "win32 10.0.19045",
+    "cpu": "Intel(R) Core(TM) i3-10110U CPU @ 2.10GHz",
+    "cores": 4,
+    "memoryGb": 12
+  },
+  "results": [
+    {
+      "page": "Home",
+      "path": "/",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 13051,
+          "decoded": 86513,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 911.9000000059605,
+          "load": 2682.60000000149
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 226403,
+            "decoded": 651188
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2327,
+            "decoded": 35322
+          }
+        },
+        "requests": 45,
+        "total": 360500,
+        "lcp": 1120,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.01605082785488191,
+        "clsMax": 0.01605082785488191,
+        "ttfbRange": [150.09999999403954, 150.10000000149012],
+        "lcpRange": [1120, 1168]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 13049,
+          "decoded": 86513,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 381.29999999701977,
+          "load": 575.2999999970198
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 0,
+            "decoded": 651188
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17661
+          }
+        },
+        "requests": 44,
+        "total": 13049,
+        "lcp": 488,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.09999999403954, 150.10000000149012],
+        "lcpRange": [456, 548]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/home-Dxa-r2wL.js",
+          "kind": "script",
+          "transferred": 2864,
+          "decoded": 6977
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2327,
+          "decoded": 17661
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/policies--k6ig7Y-.js",
+          "kind": "script",
+          "transferred": 2079,
+          "decoded": 4623
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/category-card-DG_Opa2Y.js",
+          "kind": "script",
+          "transferred": 1227,
+          "decoded": 927
+        },
+        {
+          "path": "/assets/browse-cards-Dq0tiZMn.js",
+          "kind": "script",
+          "transferred": 1117,
+          "decoded": 2140
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17661
+        }
+      ]
+    },
+    {
+      "page": "Home",
+      "path": "/",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 13051,
+          "decoded": 86513,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 919.5,
+          "load": 2695.5
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 226403,
+            "decoded": 651188
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2327,
+            "decoded": 35322
+          }
+        },
+        "requests": 45,
+        "total": 360500,
+        "lcp": 1168,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.00471947940779321,
+        "clsMax": 0.00471947940779321,
+        "ttfbRange": [150.10000000149012, 150.10000000149012],
+        "lcpRange": [1124, 1216]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 13051,
+          "decoded": 86513,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 334.29999999701977,
+          "load": 601.5
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 0,
+            "decoded": 651188
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17661
+          }
+        },
+        "requests": 44,
+        "total": 13051,
+        "lcp": 528,
+        "lcpElements": ["h1"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.10000000149012, 150.30000000447035],
+        "lcpRange": [484, 536]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/home-Dxa-r2wL.js",
+          "kind": "script",
+          "transferred": 2864,
+          "decoded": 6977
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2327,
+          "decoded": 17661
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/policies--k6ig7Y-.js",
+          "kind": "script",
+          "transferred": 2079,
+          "decoded": 4623
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/category-card-DG_Opa2Y.js",
+          "kind": "script",
+          "transferred": 1227,
+          "decoded": 927
+        },
+        {
+          "path": "/assets/browse-cards-Dq0tiZMn.js",
+          "kind": "script",
+          "transferred": 1117,
+          "decoded": 2140
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17661
+        }
+      ]
+    },
+    {
+      "page": "Category list",
+      "path": "/c/door-window-fittings",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 11576,
+          "decoded": 77881,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 900.0999999940395,
+          "load": 2675.6999999955297
+        },
+        "kinds": {
+          "script": {
+            "count": 37,
+            "transferred": 228785,
+            "decoded": 658133
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2295,
+            "decoded": 34680
+          }
+        },
+        "requests": 46,
+        "total": 361375,
+        "lcp": 1024,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.00028356383727477476,
+        "clsMax": 0.00028356383727477476,
+        "ttfbRange": [150.09999999403954, 150.20000000298023],
+        "lcpRange": [1020, 1044]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 11576,
+          "decoded": 77881,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 483.3999999985099,
+          "load": 578.8000000044703
+        },
+        "kinds": {
+          "script": {
+            "count": 37,
+            "transferred": 0,
+            "decoded": 658133
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17340
+          }
+        },
+        "requests": 45,
+        "total": 11576,
+        "lcp": 488,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150, 150.10000000149012],
+        "lcpRange": [488, 504]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/listing-controls-nBrjbWg1.js",
+          "kind": "script",
+          "transferred": 3573,
+          "decoded": 9002
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/category-0OxOPz5y.js",
+          "kind": "script",
+          "transferred": 2537,
+          "decoded": 6000
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/pagination-DReHpWYg.js",
+          "kind": "script",
+          "transferred": 1004,
+          "decoded": 1612
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    },
+    {
+      "page": "Category list",
+      "path": "/c/door-window-fittings",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 11576,
+          "decoded": 77881,
+          "ttfb": 150,
+          "domContentLoaded": 898.1999999955297,
+          "load": 3074.7999999970198
+        },
+        "kinds": {
+          "script": {
+            "count": 37,
+            "transferred": 228785,
+            "decoded": 658133
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 7,
+            "transferred": 181140,
+            "decoded": 179040
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2295,
+            "decoded": 34680
+          }
+        },
+        "requests": 48,
+        "total": 433235,
+        "lcp": 1056,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.020403467508533203,
+        "clsMax": 0.03838756990158018,
+        "ttfbRange": [150, 150.09999999403954],
+        "lcpRange": [1040, 1104]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 11576,
+          "decoded": 77881,
+          "ttfb": 150.19999999552965,
+          "domContentLoaded": 353.5,
+          "load": 546.6000000014901
+        },
+        "kinds": {
+          "script": {
+            "count": 37,
+            "transferred": 0,
+            "decoded": 658133
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 7,
+            "transferred": 0,
+            "decoded": 179040
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17340
+          }
+        },
+        "requests": 47,
+        "total": 11576,
+        "lcp": 492,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.10000000149012, 150.20000000298023],
+        "lcpRange": [468, 516]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2",
+          "kind": "font",
+          "transferred": 36560,
+          "decoded": 36260
+        },
+        {
+          "path": "/assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+          "kind": "font",
+          "transferred": 35300,
+          "decoded": 35000
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/listing-controls-nBrjbWg1.js",
+          "kind": "script",
+          "transferred": 3573,
+          "decoded": 9002
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/category-0OxOPz5y.js",
+          "kind": "script",
+          "transferred": 2537,
+          "decoded": 6000
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/pagination-DReHpWYg.js",
+          "kind": "script",
+          "transferred": 1004,
+          "decoded": 1612
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    },
+    {
+      "page": "Search",
+      "path": "/search?q=hinge",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["(none)", "public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 10701,
+          "decoded": 59475,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 905.1000000014901,
+          "load": 2716
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 228019,
+            "decoded": 656946
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 4,
+            "transferred": 3341,
+            "decoded": 35572
+          }
+        },
+        "requests": 47,
+        "total": 360780,
+        "lcp": 1036,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.0007581244673727782,
+        "clsMax": 0.0007581244673727782,
+        "ttfbRange": [150, 150.10000000149012],
+        "lcpRange": [1012, 1072]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 10702,
+          "decoded": 59475,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 393.29999999701977,
+          "load": 500.5
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 0,
+            "decoded": 656946
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 3,
+            "transferred": 600,
+            "decoded": 18232
+          }
+        },
+        "requests": 46,
+        "total": 11302,
+        "lcp": 440,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.09999999403954, 150.19999999552965],
+        "lcpRange": [416, 504]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/listing-controls-nBrjbWg1.js",
+          "kind": "script",
+          "transferred": 3573,
+          "decoded": 9002
+        },
+        {
+          "path": "/assets/search-VXOHFP1i.js",
+          "kind": "script",
+          "transferred": 2961,
+          "decoded": 6634
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/pagination-DReHpWYg.js",
+          "kind": "script",
+          "transferred": 1004,
+          "decoded": 1612
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/api/v1/search/suggest",
+          "kind": "other",
+          "transferred": 746,
+          "decoded": 446
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/api/v1/search/suggest",
+          "kind": "other",
+          "transferred": 300,
+          "decoded": 446
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    },
+    {
+      "page": "Search",
+      "path": "/search?q=hinge",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["(none)", "public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 10703,
+          "decoded": 59475,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 915,
+          "load": 3057.10000000149
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 228019,
+            "decoded": 656946
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 7,
+            "transferred": 181140,
+            "decoded": 179040
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 4,
+            "transferred": 3341,
+            "decoded": 35572
+          }
+        },
+        "requests": 49,
+        "total": 432642,
+        "lcp": 1048,
+        "lcpElements": ["h1"],
+        "lcpIsPicture": false,
+        "cls": 0.009142728159293553,
+        "clsMax": 0.009142728159293553,
+        "ttfbRange": [150, 150.10000000149012],
+        "lcpRange": [1032, 1072]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 10702,
+          "decoded": 59475,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 371.79999999701977,
+          "load": 607.7999999970198
+        },
+        "kinds": {
+          "script": {
+            "count": 36,
+            "transferred": 0,
+            "decoded": 656946
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 7,
+            "transferred": 0,
+            "decoded": 179040
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 3,
+            "transferred": 600,
+            "decoded": 18232
+          }
+        },
+        "requests": 48,
+        "total": 11302,
+        "lcp": 532,
+        "lcpElements": ["h1"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.10000000149012, 150.20000000298023],
+        "lcpRange": [488, 592]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2",
+          "kind": "font",
+          "transferred": 36560,
+          "decoded": 36260
+        },
+        {
+          "path": "/assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+          "kind": "font",
+          "transferred": 35300,
+          "decoded": 35000
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/listing-controls-nBrjbWg1.js",
+          "kind": "script",
+          "transferred": 3573,
+          "decoded": 9002
+        },
+        {
+          "path": "/assets/search-VXOHFP1i.js",
+          "kind": "script",
+          "transferred": 2961,
+          "decoded": 6634
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/pagination-DReHpWYg.js",
+          "kind": "script",
+          "transferred": 1004,
+          "decoded": 1612
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/api/v1/search/suggest",
+          "kind": "other",
+          "transferred": 746,
+          "decoded": 446
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/api/v1/search/suggest",
+          "kind": "other",
+          "transferred": 300,
+          "decoded": 446
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    },
+    {
+      "page": "Product",
+      "path": "/p/stainless-steel-butt-hinge-100mm",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12351,
+          "decoded": 67323,
+          "ttfb": 150.20000000298023,
+          "domContentLoaded": 918,
+          "load": 3101.89999999851
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 244734,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 6,
+            "transferred": 144580,
+            "decoded": 142780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2340,
+            "decoded": 36568
+          }
+        },
+        "requests": 54,
+        "total": 413444,
+        "lcp": 1048,
+        "lcpElements": ["h1"],
+        "lcpIsPicture": false,
+        "cls": 0.11779814125781186,
+        "clsMax": 0.11779814125781186,
+        "ttfbRange": [150.10000000149012, 153.39999999850988],
+        "lcpRange": [1028, 1288]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12348,
+          "decoded": 67323,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 381.59999999403954,
+          "load": 637.1000000014901
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 0,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 6,
+            "transferred": 0,
+            "decoded": 142780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 18284
+          }
+        },
+        "requests": 53,
+        "total": 12348,
+        "lcp": 544,
+        "lcpElements": ["h1"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.09999999403954, 150.10000000149012],
+        "lcpRange": [512, 640]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+          "kind": "font",
+          "transferred": 35300,
+          "decoded": 35000
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/product-CtQfpYr0.js",
+          "kind": "script",
+          "transferred": 5677,
+          "decoded": 16039
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/save-controls-rwHieSes.js",
+          "kind": "script",
+          "transferred": 2828,
+          "decoded": 6210
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2340,
+          "decoded": 18284
+        },
+        {
+          "path": "/assets/lists-BFNF8z4E.js",
+          "kind": "script",
+          "transferred": 2206,
+          "decoded": 4966
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/saved-forms-DMYz67_S.js",
+          "kind": "script",
+          "transferred": 1871,
+          "decoded": 3598
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/section-3jtHLiqX.js",
+          "kind": "script",
+          "transferred": 859,
+          "decoded": 1105
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 18284
+        }
+      ]
+    },
+    {
+      "page": "Product",
+      "path": "/p/stainless-steel-butt-hinge-100mm",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12350,
+          "decoded": 67323,
+          "ttfb": 150.20000000298023,
+          "domContentLoaded": 899.1000000014901,
+          "load": 3132.9000000059605
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 244734,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 6,
+            "transferred": 144580,
+            "decoded": 142780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2340,
+            "decoded": 36568
+          }
+        },
+        "requests": 54,
+        "total": 413443,
+        "lcp": 1056,
+        "lcpElements": ["dd"],
+        "lcpIsPicture": false,
+        "cls": 0.0051721794222608026,
+        "clsMax": 0.0051721794222608026,
+        "ttfbRange": [150.10000000149012, 150.20000000298023],
+        "lcpRange": [1044, 1064]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12351,
+          "decoded": 67323,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 339.29999999701977,
+          "load": 576.6000000014901
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 0,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 6,
+            "transferred": 0,
+            "decoded": 142780
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 18284
+          }
+        },
+        "requests": 53,
+        "total": 12351,
+        "lcp": 516,
+        "lcpElements": ["dd"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.10000000149012, 150.20000000298023],
+        "lcpRange": [492, 528]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+          "kind": "font",
+          "transferred": 35300,
+          "decoded": 35000
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/product-CtQfpYr0.js",
+          "kind": "script",
+          "transferred": 5677,
+          "decoded": 16039
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/save-controls-rwHieSes.js",
+          "kind": "script",
+          "transferred": 2828,
+          "decoded": 6210
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2340,
+          "decoded": 18284
+        },
+        {
+          "path": "/assets/lists-BFNF8z4E.js",
+          "kind": "script",
+          "transferred": 2206,
+          "decoded": 4966
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/saved-forms-DMYz67_S.js",
+          "kind": "script",
+          "transferred": 1871,
+          "decoded": 3598
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/section-3jtHLiqX.js",
+          "kind": "script",
+          "transferred": 859,
+          "decoded": 1105
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 18284
+        }
+      ]
+    },
+    {
+      "page": "Cart (empty)",
+      "path": "/cart",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 8058,
+          "decoded": 42312,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 884.3999999985099,
+          "load": 2442.5
+        },
+        "kinds": {
+          "script": {
+            "count": 35,
+            "transferred": 227871,
+            "decoded": 656473
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 3,
+            "transferred": 72000,
+            "decoded": 71100
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2118,
+            "decoded": 30466
+          }
+        },
+        "requests": 42,
+        "total": 319486,
+        "lcp": 1052,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.0007574415631848064,
+        "clsMax": 0.0008113434380326273,
+        "ttfbRange": [150, 150.10000000149012],
+        "lcpRange": [1044, 1076]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 8058,
+          "decoded": 42312,
+          "ttfb": 150.10000000149012,
+          "domContentLoaded": 340.79999999701977,
+          "load": 458.3999999985099
+        },
+        "kinds": {
+          "script": {
+            "count": 35,
+            "transferred": 0,
+            "decoded": 656473
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 3,
+            "transferred": 0,
+            "decoded": 71100
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 15233
+          }
+        },
+        "requests": 41,
+        "total": 8058,
+        "lcp": 388,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150, 150.19999999552965],
+        "lcpRange": [368, 412]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/cart-DuYgj57u.js",
+          "kind": "script",
+          "transferred": 3938,
+          "decoded": 9762
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2118,
+          "decoded": 15233
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 15233
+        }
+      ]
+    },
+    {
+      "page": "Cart (empty)",
+      "path": "/cart",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 8058,
+          "decoded": 42312,
+          "ttfb": 150.09999999403954,
+          "domContentLoaded": 915.3000000044703,
+          "load": 2428.5
+        },
+        "kinds": {
+          "script": {
+            "count": 35,
+            "transferred": 227871,
+            "decoded": 656473
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 3,
+            "transferred": 72000,
+            "decoded": 71100
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2118,
+            "decoded": 30466
+          }
+        },
+        "requests": 42,
+        "total": 319486,
+        "lcp": 1096,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0.002410790253732103,
+        "clsMax": 0.0027759877899546682,
+        "ttfbRange": [150.09999999403954, 150.10000000149012],
+        "lcpRange": [1064, 1116]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 8058,
+          "decoded": 42312,
+          "ttfb": 150.19999999552965,
+          "domContentLoaded": 325,
+          "load": 484.69999999552965
+        },
+        "kinds": {
+          "script": {
+            "count": 35,
+            "transferred": 0,
+            "decoded": 656473
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 3,
+            "transferred": 0,
+            "decoded": 71100
+          },
+          "image": {
+            "count": 0,
+            "transferred": 0,
+            "decoded": 0
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 15233
+          }
+        },
+        "requests": 41,
+        "total": 8058,
+        "lcp": 420,
+        "lcpElements": ["p"],
+        "lcpIsPicture": false,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.10000000149012, 150.19999999552965],
+        "lcpRange": [416, 452]
+      },
+      "files": [
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/cart-DuYgj57u.js",
+          "kind": "script",
+          "transferred": 3938,
+          "decoded": 9762
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2118,
+          "decoded": 15233
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 15233
+        }
+      ]
+    },
+    {
+      "page": "Product, 3 pictures",
+      "path": "/p/tower-bolt-150mm-satin",
+      "width": "360",
+      "cacheControl": {
+        "html": ["no-store"],
+        "image": ["public, max-age=86400"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12074,
+          "decoded": 66045,
+          "ttfb": 349.5,
+          "domContentLoaded": 1197.8999999985099,
+          "load": 6170.60000000149
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 244734,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 3,
+            "transferred": 707417,
+            "decoded": 706517
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2295,
+            "decoded": 34680
+          }
+        },
+        "requests": 56,
+        "total": 1085239,
+        "lcp": 3996,
+        "lcpElements": ["img"],
+        "lcpIsPicture": true,
+        "cls": 0,
+        "clsMax": 0.11724742848845467,
+        "ttfbRange": [313.69999999552965, 383.59999999403954],
+        "lcpRange": [3976, 4020]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12070,
+          "decoded": 66045,
+          "ttfb": 182.5,
+          "domContentLoaded": 628.7999999970198,
+          "load": 756.5
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 0,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 3,
+            "transferred": 0,
+            "decoded": 706517
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17340
+          }
+        },
+        "requests": 55,
+        "total": 12070,
+        "lcp": 860,
+        "lcpElements": ["img"],
+        "lcpIsPicture": true,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [162.79999999701977, 626.3000000044703],
+        "lcpRange": [548, 1176]
+      },
+      "files": [
+        {
+          "path": "/api/v1/media/038e198e-140b-4a33-ae14-fc0cd3af3740.jpg",
+          "kind": "image",
+          "transferred": 241564,
+          "decoded": 241264
+        },
+        {
+          "path": "/api/v1/media/66942eb5-4ea7-4f58-aa8f-890ba616507a.jpg",
+          "kind": "image",
+          "transferred": 234226,
+          "decoded": 233926
+        },
+        {
+          "path": "/api/v1/media/d8c13a59-4d88-40fd-8175-393edeb838ca.jpg",
+          "kind": "image",
+          "transferred": 231627,
+          "decoded": 231327
+        },
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/product-CtQfpYr0.js",
+          "kind": "script",
+          "transferred": 5677,
+          "decoded": 16039
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/save-controls-rwHieSes.js",
+          "kind": "script",
+          "transferred": 2828,
+          "decoded": 6210
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/lists-BFNF8z4E.js",
+          "kind": "script",
+          "transferred": 2206,
+          "decoded": 4966
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/saved-forms-DMYz67_S.js",
+          "kind": "script",
+          "transferred": 1871,
+          "decoded": 3598
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/section-3jtHLiqX.js",
+          "kind": "script",
+          "transferred": 859,
+          "decoded": 1105
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    },
+    {
+      "page": "Product, 3 pictures",
+      "path": "/p/tower-bolt-150mm-satin",
+      "width": "1440",
+      "cacheControl": {
+        "html": ["no-store"],
+        "image": ["public, max-age=86400"],
+        "script": ["public, max-age=31536000, immutable"],
+        "style": ["public, max-age=31536000, immutable"],
+        "font": ["public, max-age=31536000, immutable"],
+        "other": ["public, max-age=31536000, immutable"]
+      },
+      "cold": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12071,
+          "decoded": 66045,
+          "ttfb": 154.10000000149012,
+          "domContentLoaded": 968.3000000044703,
+          "load": 5980.10000000149
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 244734,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 9439,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 109280,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 3,
+            "transferred": 707417,
+            "decoded": 706517
+          },
+          "other": {
+            "count": 2,
+            "transferred": 2295,
+            "decoded": 34680
+          }
+        },
+        "requests": 56,
+        "total": 1085236,
+        "lcp": 3824,
+        "lcpElements": ["img"],
+        "lcpIsPicture": true,
+        "cls": 0.004298100098660944,
+        "clsMax": 0.004298100098660944,
+        "ttfbRange": [150, 191.20000000298023],
+        "lcpRange": [3792, 3916]
+      },
+      "warm": {
+        "statuses": [200],
+        "html": {
+          "transferred": 12072,
+          "decoded": 66045,
+          "ttfb": 154.70000000298023,
+          "domContentLoaded": 522.1000000014901,
+          "load": 641.8000000044703
+        },
+        "kinds": {
+          "script": {
+            "count": 44,
+            "transferred": 0,
+            "decoded": 692952
+          },
+          "style": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 44785
+          },
+          "font": {
+            "count": 5,
+            "transferred": 0,
+            "decoded": 107780
+          },
+          "image": {
+            "count": 3,
+            "transferred": 0,
+            "decoded": 706517
+          },
+          "other": {
+            "count": 1,
+            "transferred": 0,
+            "decoded": 17340
+          }
+        },
+        "requests": 55,
+        "total": 12072,
+        "lcp": 684,
+        "lcpElements": ["img"],
+        "lcpIsPicture": true,
+        "cls": 0,
+        "clsMax": 0,
+        "ttfbRange": [150.20000000298023, 165.60000000149012],
+        "lcpRange": [652, 764]
+      },
+      "files": [
+        {
+          "path": "/api/v1/media/038e198e-140b-4a33-ae14-fc0cd3af3740.jpg",
+          "kind": "image",
+          "transferred": 241564,
+          "decoded": 241264
+        },
+        {
+          "path": "/api/v1/media/66942eb5-4ea7-4f58-aa8f-890ba616507a.jpg",
+          "kind": "image",
+          "transferred": 234226,
+          "decoded": 233926
+        },
+        {
+          "path": "/api/v1/media/d8c13a59-4d88-40fd-8175-393edeb838ca.jpg",
+          "kind": "image",
+          "transferred": 231627,
+          "decoded": 231327
+        },
+        {
+          "path": "/assets/entry.client-Dz0Uy9ke.js",
+          "kind": "script",
+          "transferred": 69564,
+          "decoded": 222439
+        },
+        {
+          "path": "/assets/components-C-0rp1vN.js",
+          "kind": "script",
+          "transferred": 41216,
+          "decoded": 124695
+        },
+        {
+          "path": "/assets/iso-Bwc8uaYI.js",
+          "kind": "script",
+          "transferred": 26356,
+          "decoded": 92092
+        },
+        {
+          "path": "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+          "kind": "font",
+          "transferred": 24752,
+          "decoded": 24452
+        },
+        {
+          "path": "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+          "kind": "font",
+          "transferred": 23964,
+          "decoded": 23664
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+          "kind": "font",
+          "transferred": 23284,
+          "decoded": 22984
+        },
+        {
+          "path": "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+          "kind": "font",
+          "transferred": 22132,
+          "decoded": 21832
+        },
+        {
+          "path": "/assets/barlow-semi-condensed-latin-ext-600-normal-BkQ9hN72.woff2",
+          "kind": "font",
+          "transferred": 15148,
+          "decoded": 14848
+        },
+        {
+          "path": "/assets/form-BcDymO-e.js",
+          "kind": "script",
+          "transferred": 14924,
+          "decoded": 39630
+        },
+        {
+          "path": "/assets/root-XcEB-VfF.css",
+          "kind": "style",
+          "transferred": 9439,
+          "decoded": 44785
+        },
+        {
+          "path": "/assets/root-DhZDckUF.js",
+          "kind": "script",
+          "transferred": 8425,
+          "decoded": 25362
+        },
+        {
+          "path": "/assets/backoffice-DRT2FdbP.js",
+          "kind": "script",
+          "transferred": 6898,
+          "decoded": 22932
+        },
+        {
+          "path": "/assets/query-jFK54OV1.js",
+          "kind": "script",
+          "transferred": 5808,
+          "decoded": 15288
+        },
+        {
+          "path": "/assets/icon-BS7joTaC.js",
+          "kind": "script",
+          "transferred": 5805,
+          "decoded": 13834
+        },
+        {
+          "path": "/assets/product-CtQfpYr0.js",
+          "kind": "script",
+          "transferred": 5677,
+          "decoded": 16039
+        },
+        {
+          "path": "/assets/checkout-aoa2mDPo.js",
+          "kind": "script",
+          "transferred": 4933,
+          "decoded": 11965
+        },
+        {
+          "path": "/assets/form-schemas-CEFtHfKl.js",
+          "kind": "script",
+          "transferred": 4132,
+          "decoded": 9248
+        },
+        {
+          "path": "/assets/catalogue-admin-DGsJdOBF.js",
+          "kind": "script",
+          "transferred": 3730,
+          "decoded": 9471
+        },
+        {
+          "path": "/assets/save-controls-rwHieSes.js",
+          "kind": "script",
+          "transferred": 2828,
+          "decoded": 6210
+        },
+        {
+          "path": "/assets/fulfilment-Bj0DAKqg.js",
+          "kind": "script",
+          "transferred": 2778,
+          "decoded": 6730
+        },
+        {
+          "path": "/assets/orders-admin-D8lndwGi.js",
+          "kind": "script",
+          "transferred": 2632,
+          "decoded": 6529
+        },
+        {
+          "path": "/assets/search-form-XZRYbZyN.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 4620
+        },
+        {
+          "path": "/assets/quotes-CQsXtecT.js",
+          "kind": "script",
+          "transferred": 2435,
+          "decoded": 5677
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 2295,
+          "decoded": 17340
+        },
+        {
+          "path": "/assets/lists-BFNF8z4E.js",
+          "kind": "script",
+          "transferred": 2206,
+          "decoded": 4966
+        },
+        {
+          "path": "/assets/compare-DfDRP4av.js",
+          "kind": "script",
+          "transferred": 2143,
+          "decoded": 4571
+        },
+        {
+          "path": "/assets/saved-forms-DMYz67_S.js",
+          "kind": "script",
+          "transferred": 1871,
+          "decoded": 3598
+        },
+        {
+          "path": "/assets/business-parts-Czid6etr.js",
+          "kind": "script",
+          "transferred": 1802,
+          "decoded": 3437
+        },
+        {
+          "path": "/assets/navigation-CqxLVe1j.js",
+          "kind": "script",
+          "transferred": 1759,
+          "decoded": 4057
+        },
+        {
+          "path": "/assets/catalogue-BoAUrIoG.js",
+          "kind": "script",
+          "transferred": 1715,
+          "decoded": 3531
+        },
+        {
+          "path": "/assets/order-parts-2UjKFJWv.js",
+          "kind": "script",
+          "transferred": 1592,
+          "decoded": 3687
+        },
+        {
+          "path": "/assets/payments-lL084cG6.js",
+          "kind": "script",
+          "transferred": 1442,
+          "decoded": 2542
+        },
+        {
+          "path": "/assets/category-illustration-D18SDm5m.js",
+          "kind": "script",
+          "transferred": 1441,
+          "decoded": 4089
+        },
+        {
+          "path": "/assets/field-BNZ73rtt.js",
+          "kind": "script",
+          "transferred": 1365,
+          "decoded": 3177
+        },
+        {
+          "path": "/assets/product-card-skijPxRO.js",
+          "kind": "script",
+          "transferred": 1345,
+          "decoded": 2901
+        },
+        {
+          "path": "/assets/feedback-BLat1am2.js",
+          "kind": "script",
+          "transferred": 1317,
+          "decoded": 2908
+        },
+        {
+          "path": "/assets/format-DLzRKwJ9.js",
+          "kind": "script",
+          "transferred": 1310,
+          "decoded": 2128
+        },
+        {
+          "path": "/assets/toast-CS8kQeHp.js",
+          "kind": "script",
+          "transferred": 1307,
+          "decoded": 1973
+        },
+        {
+          "path": "/assets/card-BWPsQwk2.js",
+          "kind": "script",
+          "transferred": 1241,
+          "decoded": 941
+        },
+        {
+          "path": "/assets/structured-data-N82ZxBt_.js",
+          "kind": "script",
+          "transferred": 1190,
+          "decoded": 1821
+        },
+        {
+          "path": "/assets/quotes-BxxHUgRB.js",
+          "kind": "script",
+          "transferred": 1164,
+          "decoded": 1798
+        },
+        {
+          "path": "/assets/page-header-BsPML5au.js",
+          "kind": "script",
+          "transferred": 1088,
+          "decoded": 1902
+        },
+        {
+          "path": "/assets/button-D3LxC13S.js",
+          "kind": "script",
+          "transferred": 1080,
+          "decoded": 780
+        },
+        {
+          "path": "/assets/seo-B08v0Uf2.js",
+          "kind": "script",
+          "transferred": 1007,
+          "decoded": 1452
+        },
+        {
+          "path": "/assets/table-7RiFARKx.js",
+          "kind": "script",
+          "transferred": 932,
+          "decoded": 1345
+        },
+        {
+          "path": "/assets/rolldown-runtime-Dl_DZoUm.js",
+          "kind": "script",
+          "transferred": 890,
+          "decoded": 590
+        },
+        {
+          "path": "/assets/section-3jtHLiqX.js",
+          "kind": "script",
+          "transferred": 859,
+          "decoded": 1105
+        },
+        {
+          "path": "/assets/jsx-runtime-Kd2jWItL.js",
+          "kind": "script",
+          "transferred": 731,
+          "decoded": 431
+        },
+        {
+          "path": "/assets/navigation-state-DuGxVBBu.js",
+          "kind": "script",
+          "transferred": 506,
+          "decoded": 206
+        },
+        {
+          "path": "/assets/use-hydrated-DDIVBNfI.js",
+          "kind": "script",
+          "transferred": 500,
+          "decoded": 200
+        },
+        {
+          "path": "/assets/api-ChxycAGb.js",
+          "kind": "script",
+          "transferred": 355,
+          "decoded": 55
+        },
+        {
+          "path": "/__manifest",
+          "kind": "other",
+          "transferred": 0,
+          "decoded": 17340
+        }
+      ]
+    }
+  ]
+}

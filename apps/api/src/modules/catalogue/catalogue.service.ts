@@ -13,15 +13,16 @@ import type {
   SuggestQuery,
   SuggestResponse,
 } from '@app/contracts';
-import { PrismaService, type Prisma } from '../../platform/database/index.js';
+import { AppConfig } from '../../platform/config/app-config.js';
+import { PrismaService, demoDataAllowed, type Prisma } from '../../platform/database/index.js';
 import {
-  DETAIL_INCLUDE,
   LISTING_SELECT,
   PUBLIC_CATEGORY,
   PUBLIC_PRODUCT,
-  SUMMARY_INCLUDE,
   WITH_DEFINITIONS,
+  detailInclude,
   facetDefinitionsOf,
+  summaryInclude,
   toCategory,
   toDetail,
   toListingRow,
@@ -89,10 +90,16 @@ interface Found {
  */
 @Injectable()
 export class CatalogueService {
+  /** Whether a stand-in picture may be shown here (ADR 0028). */
+  private readonly standIns: boolean;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly searchProvider: SearchProvider,
-  ) {}
+    config: AppConfig,
+  ) {
+    this.standIns = demoDataAllowed(config);
+  }
 
   async listCategories(): Promise<Category[]> {
     const rows = await this.prisma.category.findMany({
@@ -145,7 +152,7 @@ export class CatalogueService {
         orderBy: LIST_ORDER,
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
-        include: SUMMARY_INCLUDE,
+        include: summaryInclude(this.standIns),
       }),
       this.prisma.product.count({ where }),
     ]);
@@ -178,7 +185,7 @@ export class CatalogueService {
   async findProduct(slug: string): Promise<ProductDetail | undefined> {
     const row = await this.prisma.product.findFirst({
       where: { slug, ...PUBLIC_PRODUCT },
-      include: DETAIL_INCLUDE,
+      include: detailInclude(this.standIns),
     });
     return row === null ? undefined : toDetail(row);
   }
@@ -337,7 +344,7 @@ export class CatalogueService {
     if (ids.length === 0) return [];
     const rows = await this.prisma.product.findMany({
       where: { AND: [PUBLIC_PRODUCT, { id: { in: [...ids] } }] },
-      include: SUMMARY_INCLUDE,
+      include: summaryInclude(this.standIns),
     });
     const byId = new Map(rows.map((row) => [row.id, row]));
     return ids.flatMap((id) => {

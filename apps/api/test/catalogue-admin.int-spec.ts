@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   categoryListResponseSchema,
+  mediaUploadSchema,
   productDetailSchema,
   productPageSchema,
   searchResponseSchema,
@@ -10,6 +11,7 @@ import {
   type AdminProduct,
   type AdminProductPage,
 } from '@app/contracts';
+import { MediaService } from '../src/modules/catalogue/media.service.js';
 import {
   hideTestCategories,
   makeCategory,
@@ -892,6 +894,96 @@ describe('catalogue management', () => {
           'catalogue.media_removed',
         ]),
       );
+    });
+
+    it('shows a stand-in as one, until the product has a picture of its own', async () => {
+      const product = await makeComplete(staff, category.id);
+      const add = async (bytes: Buffer, change: Record<string, unknown>): Promise<string> => {
+        const { media } = await ok<AdminProduct>(await upload(product.id, picture(bytes, change)));
+        const added = media.at(-1);
+        if (added === undefined) throw new Error('a picture expected');
+        await ok(await staff.post(`/admin/catalogue/media/${added.id}/approve`));
+        const row = await testApp.prisma.productMedia.findUniqueOrThrow({
+          where: { id: added.id },
+        });
+        return `/api/v1/media/${row.storageKey}`;
+      };
+      const sampleUrl = await add(pngBytes(400, 300), { licence: 'stand_in' });
+      await ok(await transition(staff, product.id, 'submit'));
+      await ok(await transition(staff, product.id, 'publish'));
+
+      const card = async (base = testApp.url) =>
+        productPageSchema
+          .parse(
+            await (
+              await fetch(`${base}/api/v1/products?category=${category.slug}&pageSize=100`)
+            ).json(),
+          )
+          .items.find((item) => item.slug === product.slug);
+      const page = async (base = testApp.url) =>
+        productDetailSchema.parse(
+          await (await fetch(`${base}/api/v1/products/${product.slug}`)).json(),
+        );
+      const sample = {
+        url: sampleUrl,
+        alt: 'A hinge seen from the front',
+        width: 400,
+        height: 300,
+        standIn: true,
+      };
+      expect((await card())?.image).toEqual(sample);
+      expect(await page()).toMatchObject({ image: sample, images: [sample] });
+      expect((await fetch(`${testApp.url}${sampleUrl}`)).status).toBe(200);
+
+      // A deployed store on the same database: not sent, not served, not taken.
+      const deployed = await createTestApp({
+        env: {
+          NODE_ENV: 'production',
+          APP_ENV: 'staging',
+          CORS_ALLOWED_ORIGINS: 'https://shop.test.example',
+          PUBLIC_ORIGIN: 'https://shop.test.example',
+          APP_SECRET: 'integration-test-only-secret-0123456789-abcdefgh',
+          STAFF_MFA_REQUIRED: 'true',
+          LOG_PRETTY: 'false',
+          DEMO_USER_PASSWORD: '',
+          PAYMENT_PROVIDER: 'none',
+        },
+      });
+      try {
+        const there = await card(deployed.url);
+        expect(there?.slug).toBe(product.slug);
+        expect(there).not.toHaveProperty('image');
+        expect((await page(deployed.url)).images).toEqual([]);
+        expect((await fetch(`${deployed.url}${sampleUrl}`)).status).toBe(404);
+        const actor = {
+          userId: staffUser.id,
+          sessionId: '0198c5a0-0000-7000-8000-00000000dead',
+          roles: ['staff_catalogue' as const],
+          isStaff: true,
+          mfaEnabled: true,
+          mfaPending: false,
+          mfaVerified: true,
+        };
+        await expect(
+          deployed.app
+            .get(MediaService)
+            .upload(
+              actor,
+              product.id,
+              mediaUploadSchema.parse(picture(pngBytes(401, 300), { licence: 'stand_in' })),
+              'test',
+            ),
+        ).rejects.toMatchObject({ errors: [{ path: 'licence', code: 'NOT_ALLOWED_HERE' }] });
+      } finally {
+        await deployed.close();
+      }
+
+      // The store's own picture takes its place, although it was added later.
+      const ownUrl = await add(pngBytes(500, 300), {});
+      const own = { url: ownUrl, alt: 'A hinge seen from the front', width: 500, height: 300 };
+      expect((await card())?.image).toEqual(own);
+      expect((await page()).images).toEqual([own]);
+      await ok(await transition(staff, product.id, 'unpublish', 'End of the test'));
     });
 
     it('accepts JPEG and WebP under their own endings', async () => {

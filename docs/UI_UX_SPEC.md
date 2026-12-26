@@ -1,6 +1,6 @@
 # UI and UX Specification
 
-Phase 0 baseline, 18 December 2026. Implemented and inspected in a browser in Phase 2 (19 December 2026). Sections 1 to 8 are the specification for the whole product; where Phase 2 built something differently, the text says so. Section 9 records what Phase 1 built, section 10 what Phase 2 built, section 11 what Phase 3 built, section 12 what Phase 4 built, section 13 what Phase 5 built and section 14 what Phase 6 built.
+Phase 0 baseline, 18 December 2026. Implemented and inspected in a browser in Phase 2 (19 December 2026). Sections 1 to 8 are the specification for the whole product; where Phase 2 built something differently, the text says so. Section 9 records what Phase 1 built, section 10 what Phase 2 built, section 11 what Phase 3 built, section 12 what Phase 4 built, section 13 what Phase 5 built and section 14 what Phase 6 built. Sections 15 to 20 record Phases 7 to 11 and Phase 15.
 
 ## 1. Design direction
 
@@ -14,7 +14,9 @@ Principles:
 - Demo data is labelled wherever it appears.
 - Status is never conveyed by colour alone; every status has text and an icon.
 
-Working brand: "Fixwell Supply", a placeholder name, shown with a placeholder mark (a hexagonal nut drawn for this project) and with a "Demo" label on every page. Titles and share previews say "Fixwell Supply (demo)". Name and mark are replaced when the owner chooses a brand (decision D1).
+Brand: "KP", short for "Krishna Ply", chosen by the owner and shown with a placeholder mark (a hexagonal nut drawn for this project) and with a "Demo" label on every page. Titles and share previews say "KP (demo)". The mark is replaced when the owner has a logo (decision D1).
+
+Since Phase 15 the home page has a look of its own, in peacock blue and orange (section 20). Every other page keeps the look described here.
 
 ## 2. Design tokens
 
@@ -61,6 +63,8 @@ Self-hosted open-licence fonts (SIL Open Font License), loaded with `font-displa
 
 Running text is never below 14 px; 12 px is for labels, captions and the code on a card. Line height is 1.5 for body and 1.2 for headings. The scale as built is 12, 14, 16, 18, 20, 24, 32 and 40 px: Phase 2 added 18 px and dropped the 13 px step the baseline gave to codes.
 
+The home page is set in Archivo, with values of its own for the colour tokens and square corners (section 20).
+
 ### Spacing, shape and motion
 
 | Token | Values |
@@ -79,7 +83,7 @@ Layouts are checked at 360, 768, 1024 and 1440 CSS pixels.
 
 | Width | Product grid | Category grid | Navigation |
 |---|---|---|---|
-| 360 | 2 columns | 2 columns | Menu drawer, search row under header, filter drawer |
+| 360 | 2 columns | 2 columns | Menu drawer, search box in the header row, filter drawer |
 | 768 | 3 columns | 4 columns | Menu drawer, inline search |
 | 1024 | 3 columns with filter sidebar | 4 columns | Full header with category bar |
 | 1440 | 4 columns with filter sidebar | 4 columns | Full header with category bar |
@@ -245,7 +249,7 @@ Phase 2 turned most of the manual checks into tests that run on every `npm run t
 
 ## 8. Assets and content rules
 
-- Product and category images are original illustrations or licensed images with the source and licence recorded in `product_media`. No hotlinking and no competitor screenshots.
+- Product and category images are original illustrations or licensed images with the source and licence recorded in `product_media`. No hotlinking and no competitor screenshots. Since 26 December 2026 there is one exception, on a development computer only: a stand-in picture from another site, marked "Sample picture" on every card and page, until the owner's own photographs replace it ([ADR 0028](adr/0028-stand-in-pictures.md)). A card shows the product's first picture; without one it shows the category's drawing.
 - No star ratings, review counts, "bestseller" badges, sales counters or delivery-time promises.
 - Prices show the pack unit, for example "₹240 per pack of 10". Tax wording appears only once tax configuration is approved.
 - Policy pages carry a "Draft, not yet approved" notice until the owner signs them off.
@@ -321,6 +325,7 @@ How the components behave. Each line is checked by a test:
 | Route | State after Phase 2 |
 |---|---|
 | `/` | Home: one promise and one main action, the hinge drawing, shop by need (the three buyer types), the eight categories, eight sample products, a band for buyers of quantity, and links to help and policies |
+| `/`, since Phase 15 | The hinge drawing and "shop by need" gave way to the cabinet story, and the sections below it were redrawn (section 20) |
 | `/categories` | The eight categories |
 | `/c/:category` | Interim category page: what the category covers, its sample products, the other categories, and a notice that filters and sorting are planned for Phase 5 |
 | `/solutions/:segment` | Home, office and business: the categories that matter to each. The business page also points to quotations and business accounts, both labelled as planned |
@@ -350,7 +355,7 @@ Unauthorised and forbidden were built in Phase 3 (section 11); a size out of sto
 
 ### Search
 
-The search box is in the header on every store page: in the header row from 768 px, on a row of its own below that. It submits to `/search?q=`. An empty search is stopped by the browser. Text longer than 100 characters is refused. Typed text is shown as text, whatever it contains, and is never written to a log.
+The search box is in the header on every store page: in the header row at every width. Below 768 px the box is short, and while it is in use the name, the account and the cart fold away and leave it the row (since 25 December 2026; before that it had a row of its own). It submits to `/search?q=`. An empty search is stopped by the browser. Text longer than 100 characters is refused. Typed text is shown as text, whatever it contains, and is never written to a log.
 
 Until Phase 5 matching was a plain word match against the sample catalogue ([ADR 0014](adr/0014-interim-catalogue-in-the-api.md)). Since Phase 5 it is search proper, with suggestions, filters and orders: see section 13. The results page lists matching categories and products, says how many of each matched and labels the products as demo.
 
@@ -1089,3 +1094,88 @@ The account menu's "Wishlist" and "Purchase lists" and the drawer's "Collections
 | The HTML the server sends for public, private and arranged pages; the sitemap; how built files are kept | `e2e/rendered-seo.spec.ts` |
 | With indexing switched on: a category describes its place in the store; samples, choices and searches name no address; the browser accepts the structured data under the content policy | `e2e/indexing-on.spec.ts` |
 | The pages of this phase at four widths; the private addresses; the link crawl | `e2e/layout.spec.ts`, `e2e/access.spec.ts`, `e2e/links.spec.ts` |
+
+## 20. Built in Phase 15
+
+The home page as the owner approved it: a kitchen cabinet that assembles as the visitor scrolls, then the shopping sections. Why it is built this way is in [ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md).
+
+### The page, from top to bottom
+
+| Part | Heading | What it shows and does |
+|---|---|---|
+| Start | "The right fitting, in the quantity the job needs" | "Browse categories" and "Request a bulk quote", and a note that the products are samples when one is on the page |
+| Doors | "Hinges first" | The hinge, its pack and price, links to its categories |
+| Drawers | "Slides, handles, a tray" | A handle and a tray |
+| Sink and wall | "Water in, towels up" | An elbow, a hose, a bracket and a towel rail |
+| Bolts | "Fifty means fifty" | Fifty bolts laid out and counted; general words instead when the store's pack does not hold 50 |
+| Your room | "What are you fitting out?" | Four choices ("Everything", "A home", "An office", "A project") that light the fittings, and links to the buyer-type pages |
+| Below the story | "Eight categories, one store", "Shop by job", "See what is in the pack", "Buying for a project? Send one list.", "Before you order" | Categories (counted from the store's list), collections, products drawn as the pieces of one pack, bulk quotations, help |
+
+### Components added
+
+All in `apps/web/app/components/landing/`.
+
+| Component | File | What it is for |
+|---|---|---|
+| `CabinetStory` | `cabinet-story.tsx`, `use-story.ts` | The six chapters, and the script that moves the cabinet |
+| `CabinetScene` | `cabinet-scene.tsx`, `scene/` | The cabinet |
+| `StoryRail` | `story-rail.tsx` | The bar under the story: a mark for each chapter; Back and Next on wide screens; a way past the story |
+| `ProductRow` | `product-row.tsx` | A product in a chapter: "Demo", name, pack, price |
+| `ShopSections`, `CategoryStrip`, `PackTile`, `BulkBand`, `HelpColumns` | Files of the same names | The sections below |
+| `PackSymbol` | `pack-symbols.tsx` | The drawings of single pieces |
+
+`CollectionsSection` gained the look `ruled`. Examples of the rail, a product row, a pack tile and the palette are on `/design-system` under "Cabinet story". The cabinet itself has no example there.
+
+### Layouts
+
+| Window | Layout |
+|---|---|
+| Wide: at least 1024 px wide, 480 px high and five to four in shape | The cabinet fills the stage, the words stand on the left |
+| Everything else, tablets held upright included | The cabinet in a band under the header, the words below it, the bar at the bottom |
+| Less than 480 px high | Plain page: nothing pinned, nothing moves |
+
+On the home page the header's band stays at the top of the window: 68 px from 768 px wide, 60 px below that, one row at every width. The demo strip and the category bar scroll away.
+
+### Palette and type
+
+| Token | Value | Token | Value |
+|---|---|---|---|
+| `canvas` | #eaf1f0 | `band` | #00464e |
+| `surface` | #ffffff | `accent` | #ff6b42 |
+| `sunken` | #cfe1df | `accent-hover` | #ff8f6d |
+| `ink` | #06282d | `link`, `focus` | #00525b |
+| `ink-muted` | #36565a | `border`, `border-strong` | #9fb4b6, #5d7275 |
+
+Archivo for headings (weight 750, width 112 %) and text. Corners are square. The status colours and the "Demo" badge are unchanged.
+
+Contrast, worked out with the WCAG formula:
+
+| Pair | Ratio |
+|---|---|
+| Ink on canvas, surface, sunken | 13.59, 15.57, 11.48 |
+| Muted ink on canvas, surface, sunken | 6.96, 7.97, 5.88 |
+| White on the band, on the stage #00525b | 10.57, 8.91 |
+| Pale text #d5eae7 on the stage, on the bar | 7.10, 8.43 |
+| Ink on the accent, on its hover | 5.51, 6.97 |
+| Link on canvas, surface, sunken | 7.78, 8.91, 6.57 |
+| Focus ring on canvas; white ring on the band | 7.78; 10.57 |
+
+Orange is never used for text, and white is never set on orange (2.82).
+
+### States
+
+| State | What is shown |
+|---|---|
+| Less motion asked for, or a device found too slow | A still picture for each chapter, and "On this device the cabinet is shown step by step." |
+| No scripts | The opening cabinet, all words and links; no choices |
+| A product the public may not see | Its row is left out |
+| The catalogue does not answer | 503. The story keeps its words, without products; two notices stand where the categories and the products would be |
+| Opened at a chapter's address (`/#drawers`) | The opening picture until the script starts, then that chapter |
+
+### Checks added to `npm run test:e2e`
+
+| Check | Where |
+|---|---|
+| The technique under the production content policy; chapters, controls, choices, less motion; the pinned band; the palette | `e2e/landing.spec.ts` |
+| The page at four widths, and chapters at rest | `e2e/layout.spec.ts`, `e2e/story.ts` |
+| Without scripts; without the API; the new headings and names | `e2e/no-script.spec.ts`, `api-down.spec.ts`, `storefront.spec.ts` |

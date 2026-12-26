@@ -99,6 +99,13 @@ describe('productSummarySchema', () => {
     expect(productSummarySchema.safeParse({ ...product, ...change }).success).toBe(false);
   });
 
+  it('accepts a picture of this site, and no address elsewhere', () => {
+    const image = { url: '/api/v1/media/a.png', alt: 'A bolt', width: 8, height: 6, standIn: true };
+    expect(productSummarySchema.parse({ ...product, image })).toEqual({ ...product, image });
+    const elsewhere = { ...image, url: 'https://shop.example/a.png' };
+    expect(productSummarySchema.safeParse({ ...product, image: elsewhere }).success).toBe(false);
+  });
+
   it('requires the demo marker, so sample data can never go unlabelled', () => {
     const { demo: _demo, ...unmarked } = product;
     expect(productSummarySchema.safeParse(unmarked).success).toBe(false);

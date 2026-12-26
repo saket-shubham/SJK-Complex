@@ -45,7 +45,7 @@ Nothing alerts you. Look at the dashboard.
 | Add a size or pack | "Add a size or pack", then "Add size" (code, pack, minimum, price, packed weight and length) | Variant added to a product |
 | Change a size or price | Open the size, "Save size". "Not on sale" or "Shown as unavailable" takes it off sale | Variant or its price changed |
 | Price for larger quantities | On the size: "Add quantity price"; "Everyone" or "Verified businesses only". It starts at 2 packs or more. "Remove" takes it off | Quantity price added or removed |
-| Add a picture | "Pictures": file (PNG, JPEG or WebP, at most 2 MB, at most 8 a product), what it shows, where it comes from, "Right to use it", "Add picture". Then "Approve" | Not public until approved. Product picture uploaded, approved, removed |
+| Add a picture | "Pictures": file (PNG, JPEG or WebP, at most 2 MB, at most 8 a product), what it shows, where it comes from, "Right to use it", "Add picture". Then "Approve" | Not public until approved. "Sample from another site, without permission" is for trials on a development computer only: staging and production refuse it, and it disappears once the product has an approved picture of its own. Product picture uploaded, approved, removed |
 | Send for review | "Send for review" | Product sent for review |
 | Publish | "Publish" (or "Publish again"). The page lists what is missing and refuses | Public at once. Product published |
 | Send back | "Send back to draft", with a reason | Product sent back to draft |

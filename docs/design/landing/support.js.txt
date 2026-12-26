@@ -1,0 +1,303 @@
+/*
+ * LOCAL STAND-IN for the Design canvas runtime, for rendering a .dc.html file from disk.
+ * It is NOT published: on the canvas the real "./support.js" takes its place.
+ * It supports: {{ dotted.path }} holes in text and attributes, whole-value holes (raw values,
+ * event handlers, refs), <sc-for list as>, <sc-if value>, <helmet>, the logic class
+ * (props, state, setState, forceUpdate, componentDidMount, componentDidUpdate, renderVals).
+ * Props come from the address: Landing.dc.html#at=2&compact=true  (values arrive as strings,
+ * except "true"/"false"). A hole that is an expression, or that resolves to undefined, is
+ * reported on the console as "[dc] ...", because the real runtime fails silently there.
+ */
+(function () {
+  'use strict';
+
+  class DCLogic {
+    constructor(props) {
+      this.props = props || {};
+      this.state = {};
+    }
+    setState(update, cb) {
+      const next = typeof update === 'function' ? update(this.state, this.props) : update;
+      if (next) this.state = Object.assign({}, this.state, next);
+      if (this.__schedule) this.__schedule(cb);
+    }
+    forceUpdate(cb) {
+      if (this.__schedule) this.__schedule(cb);
+    }
+    renderVals() {
+      return {};
+    }
+  }
+  window.DCLogic = DCLogic;
+
+  const HOLE = /\{\{\s*([^{}]+?)\s*\}\}/g;
+  const WHOLE = /^\s*\{\{\s*([^{}]+?)\s*\}\}\s*$/;
+  const noop = () => {};
+  const warned = new Set();
+  function warn(msg) {
+    if (warned.has(msg)) return;
+    warned.add(msg);
+    console.error('[dc] ' + msg);
+  }
+
+  function look(path, scope) {
+    path = path.trim();
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (path === 'null') return null;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    const quoted = /^(['"])(.*)\1$/.exec(path);
+    if (quoted) return quoted[2];
+    if (!/^[\w$]+(\.[\w$]+)*$/.test(path)) {
+      warn('a hole must be a dotted path, not an expression: {{ ' + path + ' }}');
+      return undefined;
+    }
+    let value = scope;
+    for (const key of path.split('.')) {
+      if (value == null) {
+        warn('hole resolves to nothing: {{ ' + path + ' }}');
+        return undefined;
+      }
+      value = value[key];
+    }
+    if (value === undefined) warn('hole resolves to nothing: {{ ' + path + ' }}');
+    return value;
+  }
+
+  function fill(text, scope) {
+    return text.replace(HOLE, (m, p) => {
+      const v = look(p, scope);
+      return v == null ? '' : String(v);
+    });
+  }
+
+  function apply(el, name, v) {
+    if (name === 'value' && 'value' in el) {
+      const s = v == null ? '' : String(v);
+      if (el.value !== s) el.value = s;
+      return;
+    }
+    if (name === 'checked' && 'checked' in el) {
+      el.checked = !!v;
+      return;
+    }
+    const keepFalse = /^(aria-|data-)/.test(name);
+    if (v == null || (v === false && !keepFalse)) {
+      el.removeAttribute(name);
+      return;
+    }
+    const s = v === true ? (keepFalse ? 'true' : '') : String(v);
+    if (el.getAttribute(name) !== s) el.setAttribute(name, s);
+  }
+
+  const EVENT_ALIAS = { change: 'input', doubleclick: 'dblclick' };
+
+  function group(templateNodes, S) {
+    const parts = Array.from(templateNodes).map((n) => make(n, S));
+    return {
+      nodes: () => parts.flatMap((p) => p.nodes()),
+      update: () => parts.forEach((p) => p.update()),
+    };
+  }
+
+  function make(tn, S) {
+    if (tn.nodeType === 3) {
+      const text = tn.nodeValue;
+      const node = document.createTextNode('');
+      if (!text.includes('{{')) {
+        node.nodeValue = text;
+        return { nodes: () => [node], update: noop };
+      }
+      const up = () => {
+        const v = fill(text, S());
+        if (node.nodeValue !== v) node.nodeValue = v;
+      };
+      up();
+      return { nodes: () => [node], update: up };
+    }
+    if (tn.nodeType !== 1) return { nodes: () => [], update: noop };
+
+    const name = tn.localName;
+    if (name === 'sc-for') return makeFor(tn, S);
+    if (name === 'sc-if') return makeIf(tn, S);
+    if (name === 'helmet') {
+      const kept = Array.from(tn.childNodes).map((c) => c.cloneNode(true));
+      return { nodes: () => kept, update: noop };
+    }
+    if (name === 'dc-import') {
+      const box = document.createElement('div');
+      const size = (tn.getAttribute('hint-size') || '100%,120px').split(',');
+      box.setAttribute(
+        'style',
+        `box-sizing:border-box;width:${size[0]};height:${size[1]};border:2px dashed #888;font:14px sans-serif;padding:8px`,
+      );
+      box.textContent = 'dc-import ' + tn.getAttribute('name') + ' (not rendered by the local stand-in)';
+      return { nodes: () => [box], update: noop };
+    }
+
+    const el = document.createElementNS(tn.namespaceURI, tn.localName);
+    const binds = [];
+    for (const attr of Array.from(tn.attributes)) {
+      const an = attr.name;
+      const av = attr.value;
+      if (an.startsWith('hint-')) continue;
+      const whole = WHOLE.exec(av);
+      const lower = an.toLowerCase();
+      if (whole && /^on[a-z]/.test(lower)) {
+        const ev = lower.slice(2);
+        el.addEventListener(EVENT_ALIAS[ev] || ev, (e) => {
+          const fn = look(whole[1], S());
+          if (typeof fn === 'function') fn(e);
+          else warn('event handler is not a function: {{ ' + whole[1] + ' }}');
+        });
+        continue;
+      }
+      if (/^on[a-z]/.test(lower)) {
+        warn('an event attribute must be one whole hole: ' + an + '="' + av + '"');
+        continue;
+      }
+      if (whole && an === 'ref') {
+        const r = look(whole[1], S());
+        if (typeof r === 'function') r(el);
+        else if (r && typeof r === 'object') r.current = el;
+        continue;
+      }
+      if (!av.includes('{{')) {
+        el.setAttribute(an, av);
+        continue;
+      }
+      const up = whole
+        ? () => apply(el, an, look(whole[1], S()))
+        : () => apply(el, an, fill(av, S()));
+      up();
+      binds.push(up);
+    }
+    const kids = group(tn.childNodes, S);
+    kids.nodes().forEach((n) => el.appendChild(n));
+    return {
+      nodes: () => [el],
+      update: () => {
+        binds.forEach((b) => b());
+        kids.update();
+      },
+    };
+  }
+
+  function placeAfter(anchor, nodes) {
+    let ref = anchor;
+    for (const n of nodes) {
+      ref.after(n);
+      ref = n;
+    }
+  }
+
+  function makeFor(tn, S) {
+    const anchor = document.createComment('sc-for');
+    const whole = WHOLE.exec(tn.getAttribute('list') || '');
+    if (!whole) warn('sc-for needs list="{{ path }}"');
+    const as = tn.getAttribute('as') || 'item';
+    const list = () => {
+      const l = whole ? look(whole[1], S()) : [];
+      return Array.isArray(l) ? l : [];
+    };
+    let items = [];
+    const build = () => {
+      items = list().map((_, i) =>
+        group(tn.childNodes, () => {
+          const scope = Object.create(S());
+          scope[as] = list()[i];
+          scope.$index = i;
+          return scope;
+        }),
+      );
+    };
+    build();
+    return {
+      nodes: () => [anchor].concat(items.flatMap((it) => it.nodes())),
+      update: () => {
+        if (list().length !== items.length) {
+          items.forEach((it) => it.nodes().forEach((n) => n.remove()));
+          build();
+          if (anchor.parentNode) placeAfter(anchor, items.flatMap((it) => it.nodes()));
+        } else {
+          items.forEach((it) => it.update());
+        }
+      },
+    };
+  }
+
+  function makeIf(tn, S) {
+    const anchor = document.createComment('sc-if');
+    const whole = WHOLE.exec(tn.getAttribute('value') || '');
+    if (!whole) warn('sc-if needs value="{{ path }}"');
+    const on = () => (whole ? !!look(whole[1], S()) : false);
+    let shown = on();
+    let body = shown ? group(tn.childNodes, S) : null;
+    return {
+      nodes: () => [anchor].concat(body ? body.nodes() : []),
+      update: () => {
+        const now = on();
+        if (now === shown) {
+          if (body) body.update();
+          return;
+        }
+        shown = now;
+        if (body) body.nodes().forEach((n) => n.remove());
+        body = shown ? group(tn.childNodes, S) : null;
+        if (body && anchor.parentNode) placeAfter(anchor, body.nodes());
+      },
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const host = document.querySelector('x-dc');
+    const script = document.querySelector('script[data-dc-script]');
+    if (!host || !script) {
+      console.error('[dc] the file needs <x-dc> and <script type="text/x-dc" data-dc-script>');
+      return;
+    }
+    try {
+      JSON.parse(script.getAttribute('data-props') || '{}');
+    } catch (e) {
+      console.error('[dc] data-props is not valid JSON: ' + e.message);
+    }
+    const template = host.cloneNode(true);
+    host.textContent = '';
+
+    const props = {};
+    new URLSearchParams(location.hash.slice(1)).forEach((v, k) => {
+      props[k] = v === 'true' ? true : v === 'false' ? false : v;
+    });
+
+    let Component;
+    try {
+      Component = new Function('DCLogic', script.textContent + '\n;return Component;')(DCLogic);
+    } catch (e) {
+      console.error('[dc] the logic class did not compile: ' + e.message);
+      return;
+    }
+    const inst = new Component(props);
+    if (!inst.state) inst.state = {};
+    let vals = inst.renderVals();
+    const root = group(template.childNodes, () => vals);
+    root.nodes().forEach((n) => host.appendChild(n));
+
+    let pending = false;
+    const callbacks = [];
+    const flush = () => {
+      pending = false;
+      vals = inst.renderVals();
+      root.update();
+      if (typeof inst.componentDidUpdate === 'function') inst.componentDidUpdate();
+      callbacks.splice(0).forEach((cb) => cb());
+    };
+    inst.__schedule = (cb) => {
+      if (cb) callbacks.push(cb);
+      if (pending) return;
+      pending = true;
+      Promise.resolve().then(flush);
+    };
+    if (typeof inst.componentDidMount === 'function') inst.componentDidMount();
+    window.__dc = { inst, flush };
+  });
+})();

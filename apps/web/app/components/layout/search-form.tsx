@@ -24,6 +24,12 @@ interface SearchFormProps {
   label?: string;
   /** A shorter hint inside the box, for where the box is narrow at some screen width. */
   compact?: boolean;
+  /**
+   * For the header's row on a phone: no hint, because the box may be too short for a word
+   * until it is in use (its label and the magnifier beside it say what it is), and a list of suggestions as wide as
+   * the row and not as the box. The row has to be the positioned element around the form.
+   */
+  narrow?: boolean;
 }
 
 /**
@@ -75,6 +81,7 @@ export function SearchForm({
   tone = 'inverse',
   label,
   compact = false,
+  narrow = false,
 }: SearchFormProps) {
   const inputId = useId();
   const listId = useId();
@@ -138,7 +145,7 @@ export function SearchForm({
       action="/search"
       role="search"
       aria-label={label}
-      className="relative flex w-full"
+      className={`flex w-full ${narrow ? '' : 'relative'}`}
     >
       <label htmlFor={inputId} className="sr-only">
         Search products and categories
@@ -152,7 +159,9 @@ export function SearchForm({
         required
         maxLength={SEARCH_QUERY_MAX_LENGTH}
         defaultValue={defaultQuery}
-        placeholder={compact ? 'Search products' : 'Search by name, code or category'}
+        placeholder={
+          narrow ? undefined : compact ? 'Search products' : 'Search by name, code or category'
+        }
         autoComplete="off"
         enterKeyHint="search"
         onChange={(event) => {
@@ -176,9 +185,9 @@ export function SearchForm({
                 activeSuggestion === undefined ? undefined : `${listId}-${String(active)}`,
             }
           : {})}
-        className={`min-h-11 min-w-0 flex-1 rounded-l-sm border border-r-0 bg-surface px-3 text-base text-ink placeholder:text-ink-muted ${
-          tone === 'inverse' ? 'border-white' : 'border-border-strong'
-        }`}
+        className={`min-h-11 min-w-0 flex-1 rounded-l-sm border border-r-0 bg-surface text-base text-ink placeholder:text-ink-muted ${
+          narrow ? 'px-2' : 'px-3'
+        } ${tone === 'inverse' ? 'border-white' : 'border-border-strong'}`}
       />
       <button
         type="submit"
@@ -199,7 +208,9 @@ export function SearchForm({
             role="listbox"
             aria-label="Suggestions"
             hidden={!open}
-            className="absolute top-full right-0 left-0 z-40 mt-1 max-h-[70vh] overflow-y-auto rounded-sm border border-border-strong bg-surface py-1 text-left text-ink shadow-lg"
+            className={`absolute top-full z-40 max-h-[70vh] overflow-y-auto rounded-sm border border-border-strong bg-surface py-1 text-left text-ink shadow-lg ${
+              narrow ? 'right-4 left-4' : 'right-0 left-0 mt-1'
+            }`}
           >
             {suggestions.map((suggestion, index) => (
               <li

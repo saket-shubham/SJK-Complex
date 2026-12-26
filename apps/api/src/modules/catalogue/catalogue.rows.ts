@@ -1,7 +1,9 @@
 import {
   API_BASE_PATH,
+  STAND_IN_LICENCE,
   type Category,
   type ProductDetail,
+  type ProductImage,
   type ProductSummary,
   type ProductVariant,
   type SegmentCode,
@@ -91,27 +93,50 @@ const LISTED_VARIANTS = {
   include: WITH_SELLING_OFFER,
 } satisfies Prisma.Product$variantsArgs;
 
+/**
+ * The pictures the public may see: approved, and a stand-in only where demo data is allowed
+ * (`standIns`). The answers and the route that serves the files both use it.
+ */
+export function publicMedia(standIns: boolean) {
+  return {
+    approvedAt: { not: null },
+    ...(standIns ? {} : { licence: { not: STAND_IN_LICENCE } }),
+  } satisfies Prisma.ProductMediaWhereInput;
+}
+
+function mediaOf(standIns: boolean) {
+  return {
+    where: publicMedia(standIns),
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    select: { storageKey: true, altText: true, width: true, height: true, licence: true },
+  } satisfies Prisma.Product$mediaArgs;
+}
+
 /** What a product card needs. */
-export const SUMMARY_INCLUDE = {
-  category: { select: { slug: true, name: true } },
-  brand: { select: { slug: true, name: true } },
-  variants: ON_SALE_VARIANTS,
-} satisfies Prisma.ProductInclude;
-export type SummaryRow = Prisma.ProductGetPayload<{ include: typeof SUMMARY_INCLUDE }>;
+export function summaryInclude(standIns: boolean) {
+  return {
+    category: { select: { slug: true, name: true } },
+    brand: { select: { slug: true, name: true } },
+    variants: ON_SALE_VARIANTS,
+    media: mediaOf(standIns),
+  } satisfies Prisma.ProductInclude;
+}
+export type SummaryRow = Prisma.ProductGetPayload<{
+  include: ReturnType<typeof summaryInclude>;
+}>;
 
 /** What a product's own page needs. */
-export const DETAIL_INCLUDE = {
-  category: {
-    include: { attributes: true, parent: { include: { attributes: true } } },
-  },
-  brand: { select: { slug: true, name: true, status: true } },
-  variants: LISTED_VARIANTS,
-  media: {
-    where: { approvedAt: { not: null } },
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-  },
-} satisfies Prisma.ProductInclude;
-export type DetailRow = Prisma.ProductGetPayload<{ include: typeof DETAIL_INCLUDE }>;
+export function detailInclude(standIns: boolean) {
+  return {
+    category: {
+      include: { attributes: true, parent: { include: { attributes: true } } },
+    },
+    brand: { select: { slug: true, name: true, status: true } },
+    variants: LISTED_VARIANTS,
+    media: mediaOf(standIns),
+  } satisfies Prisma.ProductInclude;
+}
+export type DetailRow = Prisma.ProductGetPayload<{ include: ReturnType<typeof detailInclude> }>;
 
 /**
  * What filtering and sorting a list need of each product, and no more: lists are narrowed
@@ -266,11 +291,27 @@ export function toListingRow(row: ListingDbRow): ListingRow | undefined {
   };
 }
 
+/**
+ * The pictures to show, in order. A stand-in only fills an empty place: once a product has a
+ * picture the store may use, its stand-ins are left out.
+ */
+export function toImages(media: SummaryRow['media']): ProductImage[] {
+  const own = media.filter((picture) => picture.licence !== STAND_IN_LICENCE);
+  return (own.length > 0 ? own : media).map((picture) => ({
+    url: `${API_BASE_PATH}/media/${picture.storageKey}`,
+    alt: picture.altText,
+    width: picture.width,
+    height: picture.height,
+    ...(picture.licence === STAND_IN_LICENCE ? { standIn: true } : {}),
+  }));
+}
+
 /** A product card. `undefined` if the row has nothing on sale, which the queries exclude. */
 export function toSummary(row: SummaryRow): ProductSummary | undefined {
   const variants = row.variants.flatMap((variant) => toVariant(variant, []) ?? []);
   const [first] = variants;
   if (first === undefined) return undefined;
+  const [image] = toImages(row.media);
   return {
     slug: row.slug,
     title: row.title,
@@ -282,6 +323,7 @@ export function toSummary(row: SummaryRow): ProductSummary | undefined {
     price: first.price,
     saleMode: first.saleMode,
     demo: row.isDemo,
+    ...(image === undefined ? {} : { image }),
   };
 }
 
@@ -316,6 +358,7 @@ export function toDetail(row: DetailRow): ProductDetail | undefined {
     .flatMap((variant) => toVariant(variant, definitions) ?? []);
   const [first] = variants;
   if (first === undefined) return undefined;
+  const images = toImages(row.media);
   return {
     slug: row.slug,
     title: row.title,
@@ -334,12 +377,8 @@ export function toDetail(row: DetailRow): ProductDetail | undefined {
     unavailableVariants: row.variants
       .filter((variant) => variant.status === 'unavailable')
       .map((variant) => toUnavailable(variant, definitions)),
-    images: row.media.map((media) => ({
-      url: `${API_BASE_PATH}/media/${media.storageKey}`,
-      alt: media.altText,
-      width: media.width,
-      height: media.height,
-    })),
+    ...(images[0] === undefined ? {} : { image: images[0] }),
+    images,
     // A brand has a page of its own while the store uses it: this product is public, so the
     // page has something to show (Phase 11).
     brandPage: row.brand?.status === 'active',

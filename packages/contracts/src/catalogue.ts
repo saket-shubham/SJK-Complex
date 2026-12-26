@@ -84,6 +84,21 @@ export const specificationSchema = z.object({
 });
 export type Specification = z.infer<typeof specificationSchema>;
 
+/** A picture of a product that staff have approved. */
+export const productImageSchema = z.object({
+  /** Address of the file on this site. */
+  url: z.string().startsWith('/'),
+  alt: z.string().min(1).max(160),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  /**
+   * True for a stand-in: a picture the store has no permission to use, shown only where demo
+   * data is allowed. Every screen that shows it says "Sample picture". Left out otherwise.
+   */
+  standIn: z.boolean().optional(),
+});
+export type ProductImage = z.infer<typeof productImageSchema>;
+
 /**
  * What a product card shows. A product can come in several sizes or packs (its variants);
  * `sku`, `pack`, `price` and `saleMode` are those of the first one, and `variantCount` says
@@ -107,6 +122,8 @@ export const productSummarySchema = z.object({
    * demonstration. Every screen that shows such an item must label it.
    */
   demo: z.boolean(),
+  /** The product's first picture. Left out when it has none. */
+  image: productImageSchema.optional(),
 });
 export type ProductSummary = z.infer<typeof productSummarySchema>;
 
@@ -150,16 +167,6 @@ export const productVariantSchema = z.object({
   availability: availabilitySchema,
 });
 export type ProductVariant = z.infer<typeof productVariantSchema>;
-
-/** A picture of a product that staff have approved. */
-export const productImageSchema = z.object({
-  /** Address of the file on this site. */
-  url: z.string().startsWith('/'),
-  alt: z.string().min(1).max(160),
-  width: z.int().positive(),
-  height: z.int().positive(),
-});
-export type ProductImage = z.infer<typeof productImageSchema>;
 
 /** A specification a category asks for, whether or not a product gives it a value. */
 export const specificationFieldSchema = z.object({

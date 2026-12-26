@@ -468,15 +468,24 @@ export const MEDIA_LICENCES = [
   'supplier_permission',
   'licensed',
   'public_domain',
+  'stand_in',
 ] as const;
 export const mediaLicenceSchema = z.enum(MEDIA_LICENCES);
 export type MediaLicence = z.infer<typeof mediaLicenceSchema>;
+
+/**
+ * A picture copied from another site to fill a place until the store has its own photograph.
+ * The store has no permission to use it: it is shown only where demo data is allowed, and
+ * always with the words "Sample picture" (docs/adr/0028-stand-in-pictures.md).
+ */
+export const STAND_IN_LICENCE = 'stand_in' satisfies MediaLicence;
 
 export const MEDIA_LICENCE_LABELS: Record<MediaLicence, string> = {
   own_work: 'Our own photograph or drawing',
   supplier_permission: 'From the supplier, with written permission',
   licensed: 'Licensed from a picture library',
   public_domain: 'In the public domain',
+  stand_in: 'Sample from another site, without permission',
 };
 
 /** The largest picture file accepted, in bytes: 2 MB. */

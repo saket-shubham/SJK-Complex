@@ -1,3 +1,4 @@
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import barlowSemibold from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2?url';
 import interRegular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import interSemibold from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
@@ -29,24 +30,22 @@ import { getCategories } from './lib/catalogue.server';
 import { pageMeta } from './lib/seo';
 import { getViewer } from './lib/session.server';
 import { serverContext } from './server-context';
+import { BAND_COLOUR, paletteOf, type Palette } from './site/palette';
 import './styles/fonts.css';
 import './app.css';
 
-// The three font files nearly every page needs straight away. Asking for them early lets
-// text appear in its final shape; the other files are fetched only by pages that use them.
-const PRELOADED_FONTS = [interRegular, interSemibold, barlowSemibold];
+// The font files a page needs straight away, by the palette it is drawn in: the three that
+// nearly every page uses, or the one file of the home page's typeface. Asking for them early
+// lets text appear in its final shape; the other files are fetched only by pages that use
+// them. The document's head asks (see Layout), because a `links` export cannot tell which
+// page is being shown.
+const PRELOADED_FONTS: Readonly<Record<Palette, readonly string[]>> = {
+  default: [interRegular, interSemibold, barlowSemibold],
+  peacock: [archivo],
+};
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-  ...PRELOADED_FONTS.map((href) => ({
-    rel: 'preload',
-    href,
-    as: 'font',
-    type: 'font/woff2',
-    // Browsers fetch fonts without credentials; the preload must be made the same way or
-    // the file is downloaded twice.
-    crossOrigin: 'anonymous' as const,
-  })),
 ];
 
 /**
@@ -134,10 +133,19 @@ function useChrome(): 'store' | 'admin' {
   return admin && data?.viewer?.isStaff === true ? 'admin' : 'store';
 }
 
+/**
+ * Which colours and typeface the current page is drawn in. A page says so with
+ * `handle.palette` on its route (routes/home.tsx); every other page has the store's own.
+ */
+function usePalette(): Palette {
+  return paletteOf(useMatches());
+}
+
 /** The document around every page, including the error pages below. */
 export function Layout({ children }: { children: ReactNode }) {
   const data = useRouteLoaderData<typeof loader>('root');
   const chrome = useChrome();
+  const palette = usePalette();
   const categories = dataOr(data?.categories, []);
   const viewer = data?.viewer ?? null;
 
@@ -154,15 +162,33 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#14213d" />
+        <meta name="theme-color" content={BAND_COLOUR[palette]} />
         <Meta />
+        {PRELOADED_FONTS[palette].map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            href={href}
+            as="font"
+            type="font/woff2"
+            // Browsers fetch fonts without credentials; the preload must be made the same way
+            // or the file is downloaded twice.
+            crossOrigin="anonymous"
+          />
+        ))}
         <Links />
         {/* Shows what scripts would otherwise reveal, such as every panel of a set of tabs. */}
         <noscript>
           <link rel="stylesheet" href="/no-script.css" />
         </noscript>
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body
+        className={
+          palette === 'peacock'
+            ? 'flex min-h-screen flex-col palette-peacock'
+            : 'flex min-h-screen flex-col'
+        }
+      >
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"

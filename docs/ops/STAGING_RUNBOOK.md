@@ -30,7 +30,7 @@ Nothing below can start before the rows marked "before step 1".
 | 10 | **Payment provider's test keys (decision D5)** | not for the first staging | staging starts with `PAYMENT_PROVIDER=simulator`, which moves no money and says so on every page. A real provider, even in its test mode, is a new adapter and needs the owner's approval first |
 | 11 | **The first administrator (decision D17)** | before step 7 | one person with a real mailbox and an authenticator app on their phone |
 | 12 | **Real PIN codes and delivery charges (decisions D2, D7)** | before anybody tests an order | a new database delivers nowhere: the sample PIN codes exist only on a developer's machine |
-| 13 | **Who the site says it is (decisions D6, D12)** | before anybody outside sees it | the site is called "Fixwell Supply (demo)" and states no legal name, tax or tax number |
+| 13 | **Who the site says it is (decisions D6, D12)** | before anybody outside sees it | the site is called "KP (demo)" and states no legal name, tax or tax number |
 
 ## 1. Prepare the server
 

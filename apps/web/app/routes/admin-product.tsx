@@ -635,7 +635,10 @@ function Pictures({ product, csrfToken, outcome }: PartProps) {
       ) : (
         <>
           <p className="mt-1 mb-4 max-w-prose text-ink-muted">
-            Use only pictures the store has the right to use, and say where each one comes from.
+            Use only pictures the store has the right to use, and say where each one comes from. A
+            sample from another site is only for trying the store out on your own computer: it is
+            marked “Sample picture”, a public site refuses it, and it disappears from the store once
+            the product has a picture of your own.
           </p>
           <ValidatedForm
             kit={kit}

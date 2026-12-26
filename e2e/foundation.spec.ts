@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   CATEGORIES,
   expectNoAccessibilityViolations,
@@ -133,7 +133,96 @@ test.describe('the web server as the single origin', () => {
     );
     expect(loaded).toEqual(['Inter', 'Barlow Semi Condensed', 'JetBrains Mono']);
   });
+
+  test('sets the home page in Archivo, which it serves itself as well', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+
+    await openPage(page, '/');
+    await page.evaluate(() => document.fonts.ready);
+
+    const origin = new URL(page.url()).origin;
+    const elsewhere = requested.filter(
+      (url) => !url.startsWith(origin) && !url.startsWith('data:'),
+    );
+    expect(elsewhere).toEqual([]);
+
+    const fonts = requested
+      .filter((url) => url.endsWith('.woff2'))
+      .map((url) => new URL(url).pathname);
+    for (const path of fonts) expect(path).toMatch(/^\/assets\//);
+    expect(
+      fonts.filter((path) => /\/archivo-latin-wdth-normal-[^/]+\.woff2$/.test(path)),
+    ).toHaveLength(1);
+    // The page asks early for the one file of its own typeface, and not for the files of the
+    // typefaces the other pages are set in: it would fetch them for nothing.
+    expect(await preloadedFonts(page)).toEqual(['archivo-latin-wdth-normal']);
+    expect(fonts.filter((path) => /\/(inter|barlow)-/.test(path))).toEqual([]);
+
+    // Archivo itself has arrived, not only the stand-in face that shows until it does, and
+    // the text and the headings of the page are set in it.
+    const faces = await page.evaluate(() =>
+      [...document.fonts]
+        .filter((font) => font.status === 'loaded')
+        .map((font) => font.family.replace(/["']/g, '')),
+    );
+    expect(faces).toContain('Archivo');
+    for (const selector of ['body', 'main h1', 'main h2', 'header a', 'footer a']) {
+      const family = await page
+        .locator(selector)
+        .first()
+        .evaluate((element) => getComputedStyle(element).fontFamily);
+      expect(family, selector).toMatch(/^"?Archivo"?, "?Archivo Fallback"?, /);
+    }
+  });
+
+  test('keeps Archivo for the home page: no other page asks for it', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+
+    for (const path of ['/categories', `/c/${PRODUCT.category}`, '/help', '/login']) {
+      requested.length = 0;
+      await openPage(page, path);
+      await page.evaluate(() => document.fonts.ready);
+
+      expect(
+        requested.filter((url) => /archivo/i.test(url)),
+        path,
+      ).toEqual([]);
+      const used = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((font) => font.family.includes('Archivo') && font.status !== 'unloaded')
+          .map((font) => `${font.family} is ${font.status}`),
+      );
+      expect(used, path).toEqual([]);
+      // These pages ask early for the three files nearly every page needs, as they always did.
+      expect(await preloadedFonts(page), path).toEqual([
+        'inter-latin-400-normal',
+        'inter-latin-600-normal',
+        'barlow-semi-condensed-latin-600-normal',
+      ]);
+      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily), path).toMatch(
+        /^"?Inter"?, /,
+      );
+    }
+  });
 });
+
+/**
+ * The font files the page's head asks for early. A built file is named after its source with
+ * eight characters added that change with its content; the answer leaves those out.
+ */
+function preloadedFonts(page: Page): Promise<string[]> {
+  return page
+    .locator('head link[rel="preload"][as="font"]')
+    .evaluateAll((links) =>
+      links.map((link) =>
+        (link.getAttribute('href') ?? '')
+          .replace(/^\/assets\//, '')
+          .replace(/-[\w-]{8}\.woff2$/, ''),
+      ),
+    );
+}
 
 test.describe('an address that does not exist', () => {
   test('gets the "Page not found" page with status 404 and a way back', async ({ page }) => {

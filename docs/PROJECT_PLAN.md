@@ -147,7 +147,7 @@ Defaults let development continue. None of them is presented to customers as ver
 
 | # | Decision | Working default | Needed by |
 |---|---|---|---|
-| D1 | Brand name and domain | Neutral placeholder "Fixwell Supply (demo)" | Phase 13 |
+| D1 | Brand name and domain | Name chosen by the owner: "KP", short for "Krishna Ply", shown as "KP (demo)". The logo and the domain are open | Phase 13 |
 | D2 | Launch city and serviceable PIN codes | A short demo list, labelled. Built in Phase 5: eleven sample Bengaluru PIN codes on development machines, an empty list anywhere else, so a real site delivers nowhere until the owner supplies the list ([ADR 0018](adr/0018-discovery-as-built.md)) | Phase 13 |
 | D3 | Real catalogue and catalogue owner | Demo catalogue | Phase 13 |
 | D4 | Stock held locally or supplier-fulfilled | One demo warehouse. Built in Phase 6: stock is kept by warehouse, and the store can have several; a supplier is a record for buying and holds no stock of its own in the system ([ADR 0019](adr/0019-stock-suppliers-and-delivery-as-built.md)) | Before real stock is entered |
@@ -166,7 +166,7 @@ Defaults let development continue. None of them is presented to customers as ver
 | D17 | Who the first administrator is, and who holds which staff role | Demo staff accounts on development machines only; on a server the first administrator is made with `npm run admin:create` | Phase 13 |
 | D18 | Whether a second person must approve a product before it is published | No: catalogue staff and administrators may publish, including what they drafted themselves. Every step is in the audit log ([ADR 0017](adr/0017-catalogue-as-built.md)) | Before real products are published |
 | D19 | Which pictures the store may use, and who confirms the right to use each | None seeded. Every upload must state its source and right to use, and is shown only after a member of staff approves it | Before real products are published |
-| D20 | The real brands and products, their prices and their specifications | Demo brands and demo products only, all labelled | Before real products are published |
+| D20 | The real brands and products, their prices and their specifications | Since 25 December 2026 a list of common products, on quotation only ([ADR 0027](adr/0027-store-catalogue-beside-the-samples.md)). Open: which of them the store sells, its prices, and pictures it may use | Before real products are published |
 | D21 | The other words buyers use for the store's goods, and how forgiving search is of a misspelt word | Nineteen groups of synonyms written for the sample catalogue; one wrong letter forgiven in a short word, two in a longer one ([ADR 0018](adr/0018-discovery-as-built.md)) | Before real products are published |
 | D22 | Which specifications each category offers as filters, and whether a list is filtered and ordered by the price of a product's first size or of its cheapest | The specifications marked as filterable in Phase 4; the first size, which is the price the card shows | Before real products are published |
 | D23 | Who approves and suspends a supplier | Administrators only, with a reason that goes into the audit log; inventory staff keep the record and what it supplies ([ADR 0019](adr/0019-stock-suppliers-and-delivery-as-built.md)) | Before real suppliers are entered |
@@ -197,6 +197,7 @@ Each phase ends at its gate and waits for an explicit request to continue.
 | 12 QA (done; the builder's own review, not an independent audit) | Full suite; security review; load test; accessibility; backup restore | NFR-01 to NFR-06 | Evidence for every P0 row |
 | 13 Handover (done; nothing deployed, no staging server exists) | Staging config; runbooks; guides; release notes | All | Fresh setup from docs |
 | 14 Future (reviewed; nothing built) | Marketplace and mobile review, documents only | F | Migration plan |
+| 15 Landing page (asked for by the owner after Phase 14) | The approved cabinet story on the home page, its colours and typeface, the pinned header | FR-01, NFR-01, NFR-02 | `npm run check`, `npm run test:e2e`, the page measured before and after |
 
 ## 10. Build and test plan
 

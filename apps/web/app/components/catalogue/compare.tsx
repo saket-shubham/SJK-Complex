@@ -11,7 +11,7 @@ import {
   type CompareChoice,
 } from '~/lib/compare';
 import { formatMoney, formatPack, formatPerPack, keepUnitsTogether } from '~/lib/format';
-import { CategoryIllustration } from './category-illustration';
+import { ProductPicture, SamplePictureBadge } from './product-picture';
 
 const CHOICE_TEXT: Record<CompareChoice['state'], string> = {
   add: 'Compare',
@@ -145,14 +145,12 @@ export function CompareTable({ products, rows }: CompareTableProps) {
               <th key={product.slug} scope="col" className={`${CELL} font-normal`}>
                 <div className="min-w-36 sm:min-w-44">
                   <div className="rounded-sm bg-sunken p-3">
-                    <CategoryIllustration
-                      slug={product.category.slug}
-                      className="mx-auto aspect-4/3 w-full max-w-28"
-                    />
+                    <ProductPicture product={product} eager />
                   </div>
-                  {product.demo ? (
-                    <p className="mt-2">
-                      <Badge tone="demo">Demo product</Badge>
+                  {product.demo || product.image?.standIn === true ? (
+                    <p className="mt-2 flex flex-wrap gap-1">
+                      {product.demo ? <Badge tone="demo">Demo product</Badge> : null}
+                      <SamplePictureBadge image={product.image} />
                     </p>
                   ) : null}
                   <Link

@@ -7,6 +7,7 @@ import { PageHeader } from '~/components/ui/page-header';
 import { dataOr } from '~/lib/api-result';
 import { getCategories } from '~/lib/catalogue.server';
 import { carryComparison, compareHref, readCompared } from '~/lib/compare';
+import { pictureNote } from '~/lib/pictures';
 import { getComparison } from '~/lib/saved.server';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
@@ -115,12 +116,10 @@ export default function ComparePage({ loaderData }: Route.ComponentProps) {
             {products.some((product) => product.demo) ? (
               <p className="max-w-prose text-sm text-ink-muted">
                 Products marked “Demo” are samples: their names, codes, prices and specifications
-                are made up. The pictures are the category drawings, not photographs.
+                are made up. {pictureNote(products)}
               </p>
             ) : (
-              <p className="max-w-prose text-sm text-ink-muted">
-                The pictures are the category drawings, not photographs.
-              </p>
+              <p className="max-w-prose text-sm text-ink-muted">{pictureNote(products)}</p>
             )}
             <section aria-labelledby="add-another">
               <h2 id="add-another" className="text-2xl">

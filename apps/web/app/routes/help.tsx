@@ -47,8 +47,9 @@ export default function Help() {
           <Topic title="What is this site?">
             <p>
               A demonstration build of a hardware store. It shows how the shop will be organised and
-              how it will look. The products and prices are samples. An order can be placed and paid
-              for through a payment simulator, which moves no money. Nothing is delivered.
+              how it will look. A product marked “Demo” is a sample, and its price is made up. An
+              order can be placed and paid for through a payment simulator, which moves no money.
+              Nothing is delivered.
             </p>
           </Topic>
 
@@ -65,8 +66,8 @@ export default function Help() {
           <Topic title="How are prices shown?">
             <p>
               Every price is for one pack, and the size of the pack is printed with it: “per pack of
-              10”, “per pair”, “per piece”. On this build every price is a demo price and is
-              labelled as one.
+              10”, “per pair”, “per piece”. A price marked “demo price” is made up. Where a page
+              says “Price on quotation”, ask for a quotation and the store answers with its price.
             </p>
           </Topic>
 

@@ -144,17 +144,18 @@ Run these from the repository root.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Web, API, worker and contracts in watch mode. An edit to API code restarts the API and worker; an edit to a page shows on the next request; an edit to the contracts reaches both |
+| `npm run site` | Builds, then runs the site, the API and the worker without watching the files. The steady way to look at the site for a longer time. An edit shows only after it is started again |
 | `npm run check` | Everything CI checks except the browser tests: formatting, generated assets, lint, typecheck, unit and integration tests, production build. About ten minutes |
 | `npm run test:e2e` | Builds, then runs the browser tests against the production build: every test at desktop (1440 px) and phone (360 px) size, and the layout and accessibility pass also at 768 and 1024 px. Needs the test database and the mail catcher. About 47 minutes on the development machine with two browsers at a time (`npm run test:e2e -- --workers=2`). Empty the test database first if it has been through full runs before (`docker restart hardware-commerce-db-test-1`; it keeps nothing): some tests do not hold on a full one (known issue 117 of [PROJECT_STATUS.md](PROJECT_STATUS.md)) |
 | `npm run test` | Unit and integration tests in all workspaces. Needs the test database |
-| `npm run lint` | ESLint, no warnings allowed |
+| `npm run lint` | ESLint, no warnings allowed. The script gives Node 4 GB of memory, because the typed rules run out of the default. For single files: `npx eslint <files>` |
 | `npm run format` | Rewrites files to the Prettier style. `npm run format:check` only reports |
 | `npm run typecheck` | TypeScript in all workspaces and for the browser tests |
 | `npm run build` | Production build of the API and the web app |
 | `npm run start:api`, `start:worker`, `start:web` | Run the built application, one process each. Needs `npm run build` first |
 | `npm run codegen` | Rebuilds generated code (contracts output, Prisma client, route types). The commands above do this for you |
-| `npm run assets` | Rebuilds the two generated files in `apps/web/public`: the font licence file and the share image. Run it after changing the version of a font package, the brand name or the share drawing, and commit the result. Starts Chromium |
-| `npm run assets:check` | Fails if either of those files is missing, or if the licence file no longer matches the installed font packages. Part of `npm run check` |
+| `npm run assets` | Rebuilds the two generated files in `apps/web/public`: the font licence file and the share image. Run it after changing the version of a font package, the brand name or the share drawing, and commit the result. Starts Chromium. Since Phase 15 it also runs `scripts/make-landing-scene.mjs`, which makes the two `scene.generated` files of the home page's cabinet from `scene-def.ts` and `pose.ts`: run it after changing either |
+| `npm run assets:check` | Fails if either of those files is missing, or if the licence file no longer matches the installed font packages, or if the cabinet's generated files no longer match their source. Part of `npm run check` |
 
 Database:
 
@@ -164,6 +165,7 @@ Database:
 | `npm run db:deploy` | Applies migrations that have not been applied yet. Never changes or creates a migration |
 | `npm run db:status` | Shows which migrations are applied |
 | `npm run db:migrate -w @app/api -- --name what_changed` | After editing `schema.prisma`: creates a new migration and applies it. Development only |
+| `npm run db:store-catalogue` | Puts the store's own products into the development database and takes the sample products and collections out of the store ([ADR 0027](adr/0027-store-catalogue-beside-the-samples.md)). Run it after `npm run db:seed`. Never run it on the test database. Safe to run again |
 | `npm run db:seed` | Builds the API and runs the seeders: the launch categories, and the demo accounts, businesses, brands, products, collections, stock, delivery methods and suppliers. Safe to run again: it adds what is missing and overwrites nothing in the catalogue |
 | `npm run admin:create -- name@example.com` | Makes the first administrator of an installation that has none (section 2) |
 | `npm run db:reset` | Deletes everything in the development database and re-applies the migrations. Asks first |
@@ -206,9 +208,9 @@ Each service validates its settings at start-up and refuses to start if one is m
 | `STAFF_SESSION_IDLE_MINUTES`, `STAFF_SESSION_ABSOLUTE_HOURS` | API | `60`, `12` | The same for staff |
 | `STAFF_MFA_REQUIRED` | API | on in staging and production, off elsewhere | Keeps staff out of the back office until they switch on two-step sign-in. Cannot be off in staging or production |
 | `DEMO_USER_PASSWORD` | Seeder | none | Password of the demo accounts. Without it they are not created. Refused in staging and production |
-| `SITE_NAME` | API, worker | `Fixwell Supply (demo)` | The store's name in emails and in an authenticator app |
+| `SITE_NAME` | API, worker | `KP (demo)` | The store's name in emails and in an authenticator app |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Worker | `127.0.0.1`, `1025`, `false`, none, none | Where email is handed over. The defaults are the local mail catcher |
-| `MAIL_FROM` | Worker | `Fixwell Supply (demo) <no-reply@shop.example>` | Sender of every email |
+| `MAIL_FROM` | Worker | `KP (demo) <no-reply@shop.example>` | Sender of every email |
 | `MAIL_UI_PORT` | Docker Compose, browser tests | `8025` | Where the mail catcher shows what it caught |
 | `MEDIA_DIR` | API | `var/media` (inside `apps/api`) | The folder uploaded product pictures are kept in. Must be on a disk that survives a restart and is backed up with the database. The tests use a temporary folder of their own |
 | `OUTBOX_POLL_INTERVAL_MS`, `OUTBOX_BATCH_SIZE`, `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_LEASE_SECONDS`, `OUTBOX_RETRY_BASE_SECONDS`, `OUTBOX_RETRY_MAX_SECONDS` | Worker | `1000`, `20`, `8`, `60`, `5`, `900` | How the worker polls and retries |
@@ -257,17 +259,19 @@ apps/web                  web app
     components/ui/        design-system components
     components/layout/    header, footer, search form, back-office frame
     components/catalogue/ product and category cards, drawings, list filters and order, size chooser
+    components/landing/   the home page: the cabinet story, its bar and the shopping sections
+      scene/              the cabinet: its definition, its movement, the queries of its layouts, two generated files
     components/account/   address and business forms, business status
     components/checkout/  the lines and totals of a cart, a checkout and an order
     site/                 navigation, the route table (built pages; no planned ones today), policy drafts
     lib/                  API access, sessions and access checks, forms, page metadata, formatting
-    app.css, styles/      design tokens and fonts
+    app.css, styles/      design tokens, the home page's palette, and fonts (Archivo for the home page, three families for the rest)
     test/                 test setup and helpers
   public/                 files served as they are: favicon, share image, font licences, no-script styles
   server/, server.ts      the web server (run by Node as TypeScript, no build step)
 packages/contracts        Zod schemas and types shared by API and web
 e2e/                      browser tests (Playwright); support.ts, accounts.ts, shop.ts and settings.ts hold the shared helpers
-scripts/                  build helpers: empty a folder, make the generated assets
+scripts/                  build helpers: empty a folder, make the generated assets and the cabinet's files
 docs/                     plan, status, traceability, specifications, decisions
 ```
 
@@ -299,6 +303,24 @@ Rules, each enforced by a test or by lint:
 | The refunds of a payment never add up to more than was received | A CHECK constraint and a conditional update; `apps/api/test/payments.int-spec.ts` |
 | The returns of an order never add up to more packs of a line than were ordered, and a return's lines are never rewritten | Triggers in the migrations; `apps/api/test/returns.int-spec.ts` |
 | A cart or an order is read and changed by its owner only; anybody else gets "not found" | `apps/api/test/cart.int-spec.ts`, `apps/api/test/checkout.int-spec.ts`, `e2e/cart.spec.ts` |
+
+### The cabinet story of the home page
+
+How the story runs can be forced in the browser's console, for support and for looking at one state. Reload the page afterwards:
+
+```js
+localStorage.setItem('kp-story', 'steps'); // or 'plain', 'still', 'full'
+localStorage.removeItem('kp-story'); // back to normal
+```
+
+| Value | What runs |
+|---|---|
+| `plain` | Nothing moves: the page as the server sent it |
+| `steps` | One still picture for each chapter, as for visitors who ask for less motion |
+| `still` | The scroll moves the cabinet; no floating, no turning with the pointer, no guard against slow frames. Browsers driven by a program get this |
+| `full` | Everything. What visitors get |
+
+When the guard has found the device too slow, the page stays in steps for that session: remove `kp-story-guard` from the session storage to try again. A window under 480 px high is always plain.
 
 ## 7. Changing the database
 
@@ -377,8 +399,8 @@ Logs contain the method, the path without its query string, the status and the d
 | Tests fail with "Could not prepare the test database" | The test database is not running: `npm run db:up` |
 | The status page shows "Updates pending" for the database structure | Migrations are not applied: `npm run db:deploy` |
 | The status page says the web server could not reach the API | The API is not running, or `API_ORIGIN` points somewhere else |
-| A page says that the categories or products "could not be loaded" and answers 503 | The same cause. Right after `npm run dev` starts, the web server is ready a few seconds before the API: reload the page |
-| `npm run check` stops at `assets:check` | A font package changed version, or a generated file is missing: `npm run assets`, then commit the two files it writes |
+| A page says that the categories or products "could not be loaded" and answers 503 | The same cause. Right after `npm run dev` starts, the web server is ready a few seconds before the API: reload the page. If it comes back while nobody edits, use `npm run site`: in watch mode the API also restarts when another program touches its files. After the computer slept, look whether the database still answers: `docker compose ps` |
+| `npm run check` stops at `assets:check` | A font package changed version, or a generated file is missing: `npm run assets`, then commit the files it writes. The same after a change to the cabinet of the home page |
 | On Windows, starting Vitest directly (`npx vitest …`) fails with "Invalid Chai property: toBeInTheDocument" | The terminal's working directory is spelled with a lowercase drive letter (`c:\…`), as some editors start it, and the test libraries get loaded twice. Use `npm run test`, which is not affected, or `cd` to the same folder spelled `C:\…` |
 | `npm run start:web` says the web app has not been built | Run `npm run build` |
 | Signing in with a demo account says the email address or password is not right | The demo accounts have not been created, or their password was changed: `npm run db:seed` |

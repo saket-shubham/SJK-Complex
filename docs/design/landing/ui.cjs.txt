@@ -1,0 +1,245 @@
+// The page round the scene: header, the six chapter texts, the rail, and the shopping page after the story.
+// build.cjs puts the scene and the logic into the places marked <!--...--> and /*LOGIC*/.
+const FONT = "font-family:Archivo,'Arial Narrow',Arial,sans-serif";
+const PLY = 'linear-gradient(180deg,#b98d57 0 14.3%,#8a6238 14.3% 28.6%,#f1dfbd 28.6% 42.9%,#8a6238 42.9% 57.1%,#f1dfbd 57.1% 71.4%,#8a6238 71.4% 85.7%,#b98d57 85.7%)';
+const PEG = 'background-color:#00525b;background-image:radial-gradient(circle,#00323a 0 2.5px,rgba(0,50,58,0) 3.5px);background-size:30px 30px';
+const HIDE = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+const ARROW = '<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg>';
+const DOWN = (anim) => `<svg aria-hidden="true" viewBox="0 0 16 22" style="flex:none;width:14px;height:20px${anim ? ';animation:{{ cue }}' : ''}"><path d="M8 1v18M2 13l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>`;
+const MENU = '<svg aria-hidden="true" viewBox="0 0 20 20" style="width:18px;height:18px"><path d="M1 3h18v3H1zM1 8.5h18v3H1zM1 14h18v3H1z" fill="currentColor"></path></svg>';
+const CART = '<svg aria-hidden="true" viewBox="0 0 22 20" style="width:22px;height:20px"><path d="M1 2h3.4l2.2 10.5h11L20 5H6.2" fill="none" stroke="currentColor" stroke-width="2.2"></path><path d="M6.6 15.5h3v3h-3zM14.6 15.5h3v3h-3z" fill="currentColor"></path></svg>';
+const LEFT = '<svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px"><path d="M10 1L2 9l8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>';
+const RIGHT = '<svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px;transform:{{ nextTurn }}"><path d="M2 1l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>';
+const wide = (s) => `<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">${s}</sc-if>`;
+const compact = (s) => `<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">${s}</sc-if>`;
+
+// ---------- header ----------
+const menuPanel = (cols, pad, row) =>
+  `<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:0;top:100%;width:100%;height:{{ L.veil }}px;background:rgba(6,40,45,.62);pointer-events:none"></div><nav id="kp-menu" aria-label="Categories" style="position:absolute;left:0;top:100%;box-sizing:border-box;width:100%;padding:${pad};background:#06282d;border-top:3px solid #ff6b42"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:0 24px"><sc-for list="{{ cats }}" as="k" hint-placeholder-count="8"><li style="border-bottom:1px solid #36565a"><a href="#categories" onClick="{{ go.cat }}" style="display:flex;align-items:center;gap:12px;min-height:${row}px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none"><svg viewBox="0 0 100 100" aria-hidden="true" style="flex:none;width:28px;height:28px;color:#d5eae7"><use href="{{ k.ref }}"></use></svg><span>{{ k.name }}</span></a></li></sc-for></ul></nav></sc-if>`;
+const status = (place) =>
+  `<p role="status" style="position:absolute;${place};margin:0;background:#06282d;font-size:15px;line-height:1.3;font-weight:600;color:#ffffff;visibility:{{ msgVis }}">{{ msg }}</p>`;
+const search = (h, pad) =>
+  `<label for="kp-q" style="${HIDE}">Search products</label><input id="kp-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Name, size or product code" style="flex:1;min-width:0;box-sizing:border-box;height:${h}px;padding:0 ${pad}px;border:0;border-radius:0;background:#ffffff;color:#06282d;${FONT};font-size:16px"><button type="submit" style="height:${h}px;padding:0 ${pad + 6}px;border:0;border-radius:0;background:#06282d;color:#ffffff;${FONT};font-size:16px;font-weight:700;cursor:pointer">Search</button>`;
+const headerWide = `<header style="position:sticky;top:0;z-index:40;box-sizing:border-box;height:72px;background:#00464e;display:flex;align-items:center;gap:20px;padding:0 40px">
+<a href="#top" onClick="{{ go.top }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:36px;line-height:1;font-weight:800;font-stretch:125%;letter-spacing:-.05em;color:#ffffff;text-decoration:none">KP</a>
+<button type="button" aria-expanded="{{ menuOn }}" aria-controls="kp-menu" ref="{{ catRef }}" onClick="{{ go.menu }}" style="display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:2px solid #9fb4b6;border-radius:0;background:transparent;color:#ffffff;${FONT};font-size:16px;font-weight:650;cursor:pointer">${MENU}Categories</button>
+${menuPanel(4, '10px 40px 14px', 48)}
+<form role="search" onSubmit="{{ go.search }}" style="flex:1;display:flex;max-width:720px;margin:0 auto">${search(46, 16)}</form>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none">Sign in</a>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none">${CART}Cart</a>
+${status('right:40px;top:calc(100% + 8px);padding:10px 14px')}
+</header>`;
+const headerCompact = `<header style="position:sticky;top:0;z-index:40;box-sizing:border-box;height:108px;background:#00464e;padding:4px 16px 0">
+<div style="display:flex;align-items:center;gap:6px;height:48px">
+<a href="#top" onClick="{{ go.top }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:auto;font-size:30px;line-height:1;font-weight:800;font-stretch:125%;letter-spacing:-.05em;color:#ffffff;text-decoration:none">KP</a>
+<button type="button" aria-expanded="{{ menuOn }}" aria-controls="kp-menu" ref="{{ catRef }}" onClick="{{ go.menu }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:0;background:transparent;color:#ffffff;${FONT};font-size:15px;font-weight:650;cursor:pointer">${MENU}Categories</button>
+${menuPanel(2, '8px 16px 16px', 52)}
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:15px;font-weight:650;color:#ffffff;text-decoration:none">Sign in</a>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;font-size:15px;font-weight:650;color:#ffffff;text-decoration:none">Cart</a>
+</div>
+<form role="search" onSubmit="{{ go.search }}" style="display:flex;margin-top:4px">${search(44, 12)}</form>
+${status('left:0;top:{{ msgTop }};box-sizing:border-box;width:100%;padding:12px 16px')}
+</header>`;
+
+// ---------- the chapter texts ----------
+const H = (tag, size) => `margin:0;font-size:{{ L.${size} }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance`;
+const BODY = 'margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7';
+const BTN = 'display:inline-flex;align-items:center;min-height:{{ L.btn }}px;padding:0;padding-left:{{ L.btnPad }}px;padding-right:{{ L.btnPad }}px;font-size:{{ L.btnFont }}px;font-weight:750;text-decoration:none';
+const block = (i, inner) =>
+  `<div data-chapter="${i}" aria-hidden="{{ t${i}.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t${i}.o }};transform:{{ t${i}.t }};visibility:{{ t${i}.vis }};pointer-events:{{ t${i}.pe }}">\n${inner}\n</div>`;
+const num = (k) => wide(`<p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">0${k} <span style="font-weight:500">/ 05</span></p>`);
+const row = (name, pack, price) =>
+  `<li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">${name}</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">${pack} · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">${price}</span> demo price</span></li>`;
+const rows = (list) => `<ul style="list-style:none;margin:0;margin-top:{{ L.gapM }}px;padding:0;max-width:{{ L.listW }}px;border-bottom:1px solid #9fb4b6">${list.join('')}</ul>`;
+const shop = (text) => `<a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">${text}${ARROW}</a>`;
+const links = (first, rest) => `<p style="display:flex;flex-wrap:wrap;gap:{{ L.linkGap }};margin:6px 0 0">${shop(first)}${rest && rest.length ? wide(rest.map(shop).join('')) : ''}</p>`;
+const seg = (k, text) =>
+  `<button type="button" aria-pressed="{{ s.${k}.on }}" onClick="{{ s.${k}.pick }}" style="min-height:48px;padding:0;padding-left:{{ L.segPad }}px;padding-right:{{ L.segPad }}px;border:2px solid #9fb4b6;border-color:{{ s.${k}.line }};border-radius:0;background:{{ s.${k}.bg }};color:{{ s.${k}.fg }};${FONT};font-size:{{ L.segFont }}px;font-weight:700;cursor:pointer">${text}</button>`;
+
+const chapters = [
+  block(0, `<p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.eyebrow }}px;line-height:1.3;font-weight:650;letter-spacing:.01em;color:#d5eae7">Hardware and fittings, sold by the pack</p>
+<h1 style="${H('h1', 'h1')}"><span style="display:block">The right fitting,</span> <span style="display:block">in the quantity</span> <span style="display:block">the job needs</span></h1>
+<p style="${BODY}">Scroll to watch one cabinet come together. Every fitting in it is in the store, at a price for a stated pack.</p>
+<div style="display:flex;flex-wrap:wrap;gap:{{ L.gapB }}px;margin-top:{{ L.gapM }}px"><a href="#products" onClick="{{ go.products }}" style="${BTN};background:#ff6b42;color:#06282d">Browse products</a><a href="#bulk" onClick="{{ go.bulk }}" style="${BTN};color:#ffffff;box-shadow:inset 0 0 0 2px #ffffff">Request a bulk quote</a></div>
+<p style="display:flex;align-items:center;gap:10px;margin:0;margin-top:{{ L.gapM }}px;font-size:16px;font-weight:650;color:#ffffff">${DOWN(true)}Scroll to build</p>
+<sc-if value="{{ reduced }}" hint-placeholder-val="{{ false }}"><p style="margin:0;margin-top:{{ L.redGap }}px;font-size:{{ L.rowPack }}px;line-height:1.35;font-stretch:{{ L.rowStretch }};color:#d5eae7">Motion is reduced on this device: the cabinet is shown step by step.</p></sc-if>`),
+  block(1, `${num(1)}
+<h2 style="${H('h2', 'h2')}">Hinges first</h2>
+<p style="${BODY}">The door hangs on two concealed hinges. The soft-close kind shuts it slowly over the last part of its travel.</p>
+${rows([row('Soft-close concealed hinge, full overlay', 'Pack of 2', '₹220')])}
+${links('Shop cabinet hardware')}`),
+  block(2, `${num(2)}
+<h2 style="${H('h2', 'h2')}"><span style="display:block">Slides, handles,</span> <span style="display:block">a tray</span></h2>
+<p style="${BODY}">Slides carry the drawer, a bar handle pulls it, and a tray keeps the inside in order.</p>
+${rows([row('Cabinet bar handle, 160 mm centres', 'Pack of 5', '₹450'), row('Cutlery tray for 450 mm drawer', '1 piece', '₹650')])}
+${links('Shop cabinet hardware', ['Shop kitchen organisers'])}`),
+  block(3, `${num(3)}
+<h2 style="${H('h2', 'h2')}">Water in, towels up</h2>
+<p style="${BODY}">An elbow and a braided hose bring the supply to the tap. On the wall, a pair of brackets holds the shelf and a rail holds the towel.</p>
+${rows([row('CPVC elbow 90°, 20 mm', 'Pack of 10', '₹160'), row('Braided connection hose, 450 mm', '1 piece', '₹120'), row('Shelf bracket, 200 × 250 mm', '1 pair', '₹260'), row('Towel rail, 600 mm', '1 piece', '₹780')])}
+${links('Shop plumbing fittings', ['Shop storage and shelving', 'Shop bathroom accessories'])}`),
+  block(4, `${num(4)}
+<h2 style="${H('h2', 'h2')}">Fifty means fifty</h2>
+<p style="${BODY}">A pack says how many pieces are in it, and the price is for the whole pack. Here is one pack of hex bolts, counted out.</p>
+<p style="display:flex;align-items:baseline;gap:14px;margin:0;margin-top:{{ L.gapM }}px"><span style="flex:none;min-width:1.46em;text-align:right;font-size:{{ L.count }}px;line-height:.9;font-weight:800;font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums">{{ count }}</span><span style="font-size:{{ L.rowName }}px;line-height:1.25;font-weight:650;color:#ffffff">{{ countLabel }}</span></p>
+${rows([row('Hex bolt M8 × 40 mm, zinc plated', 'Pack of 50', '₹240')])}
+${links('Shop fasteners and fixings')}`),
+  block(5, `${num(5)}
+<h2 style="${H('h2', 'h2')}">What are you fitting out?</h2>
+<p style="${BODY}">Choose one and the fittings for it light up.</p>
+<div role="group" aria-label="What are you fitting out?" style="display:flex;flex-wrap:wrap;gap:{{ L.segGap }}px;margin-top:{{ L.gapM }}px">${seg('all', 'Everything')}${seg('home', 'A home')}${seg('office', 'An office')}${seg('project', 'A project')}</div>
+<p aria-live="polite" style="margin:14px 0 0;max-width:29em;min-height:3em;font-size:{{ L.noteFont }}px;line-height:1.5;font-weight:600;color:#ffffff">{{ note }}</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:{{ L.gapS }}px"><a href="#products" onClick="{{ go.products }}" style="${BTN};background:#ff6b42;color:#06282d">Browse products</a><span style="display:inline-flex;align-items:center;gap:10px;font-size:{{ L.linkFont }}px;font-weight:600;color:#ffffff">${DOWN(true)}Keep scrolling for categories and products</span></div>`),
+];
+
+// ---------- the rail ----------
+const STEP = `border:2px solid #9fb4b6;border-radius:0;background:transparent;${FONT};font-size:16px;font-weight:650`;
+const railWide = `<div style="position:absolute;left:0;bottom:0;z-index:6;box-sizing:border-box;width:100%;height:76px;background:#00464e;display:flex;align-items:center;gap:28px;padding:0 200px 0 40px">
+<div style="display:flex;gap:8px">
+<button type="button" aria-disabled="{{ backHid }}" onClick="{{ go.back }}" style="display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;${STEP};border-color:{{ backLine }};color:{{ backFg }};cursor:{{ backCur }}">${LEFT}Back</button>
+<button type="button" onClick="{{ go.next }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:46px;padding:0 12px 0 16px;${STEP};color:#ffffff;cursor:pointer">{{ nextLabel }}${RIGHT}</button>
+</div>
+<nav aria-label="Chapters" style="flex:1;display:flex;align-items:center;gap:4px">
+<sc-for list="{{ rail }}" as="m" hint-placeholder-count="6"><button type="button" aria-current="{{ m.cur }}" onClick="{{ m.go }}" style="position:relative;flex:1 1 0;min-width:0;height:60px;display:flex;align-items:center;gap:8px;padding:6px 2px 0;border:0;border-radius:0;background:transparent;color:{{ m.fg }};${FONT};font-size:15px;font-weight:{{ m.weight }};text-align:left;white-space:nowrap;cursor:pointer"><span style="position:absolute;left:0;top:-8px;width:100%;height:{{ m.lineH }};background:{{ m.line }}"></span><span style="font-variant-numeric:tabular-nums">{{ m.num }}</span> <span>{{ m.label }}</span></button></sc-for>
+</nav>
+</div>`;
+const ICONBTN = `display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:2px solid #9fb4b6;border-radius:0;background:transparent`;
+const railCompact = `<div style="position:absolute;left:0;bottom:0;z-index:6;box-sizing:border-box;width:100%;height:66px;background:#00464e;display:flex;align-items:center;gap:4px;padding:0 8px">
+<button type="button" aria-label="Back one chapter" aria-disabled="{{ backHid }}" onClick="{{ go.back }}" style="${ICONBTN};border-color:{{ backLine }};color:{{ backFg }};cursor:{{ backCur }}">${LEFT}</button>
+<nav aria-label="Chapters" style="position:relative;flex:1;align-self:stretch;display:flex">
+<p aria-hidden="true" style="position:absolute;left:0;top:9px;width:100%;margin:0;text-align:center;font-size:14px;line-height:1;font-weight:700;color:#ffffff;white-space:nowrap;pointer-events:none">{{ curNum }} {{ curLabel }}</p>
+<sc-for list="{{ rail }}" as="m" hint-placeholder-count="6"><button type="button" aria-label="{{ m.aria }}" aria-current="{{ m.cur }}" onClick="{{ m.go }}" style="flex:1 1 0;min-width:44px;display:flex;align-items:center;justify-content:center;padding:24px 0 0;border:0;border-radius:0;background:transparent;cursor:pointer"><span style="box-sizing:border-box;width:13px;height:13px;border:2px solid #9fb4b6;border-color:{{ m.edge }};background:{{ m.dot }}"></span></button></sc-for>
+</nav>
+<button type="button" aria-label="{{ nextAria }}" onClick="{{ go.next }}" style="${ICONBTN};color:#ffffff;cursor:pointer">${RIGHT}</button>
+</div>`;
+
+// ---------- the shopping page ----------
+const S2 = 'margin:0;font-size:{{ L.s2 }}px;line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance';
+const SECTION = 'box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto';
+const ex = (name, n) => `<li style="display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid #9fb4b6"><span>${name}</span><span style="white-space:nowrap;font-weight:700">${n}</span></li>`;
+const help = (title, text) => `<li style="border-top:3px solid #00525b;padding-top:14px"><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:21px;font-weight:700;color:#00525b">${title}</a><p style="margin:4px 0 0;font-size:16px;line-height:1.5;color:#36565a">${text}</p></li>`;
+const fl = (to, text) => `<li><a href="#${to}" onClick="{{ go.${to} }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">${text}</a></li>`;
+const fcol = (title, items) => `<div><h2 style="margin:0 0 6px;font-size:17px;font-weight:750;font-stretch:112%">${title}</h2><ul style="list-style:none;margin:0;padding:0">${items.map((x) => fl(x[0], x[1])).join('')}</ul></div>`;
+
+const shopping = `<div aria-hidden="true" style="height:16px;background:${PLY}"></div>
+<div style="background:#eaf1f0;color:#06282d">
+<section id="categories" ref="{{ secRef.categories }}" style="${SECTION};padding:{{ L.padCat }}">
+<h2 tabindex="-1" style="${S2}">Eight categories, one store</h2>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:{{ L.catCols }};border-top:3px solid #00525b;border-left:1px solid #9fb4b6">
+<sc-for list="{{ cats }}" as="k" hint-placeholder-count="8"><li style="border-right:1px solid #9fb4b6;border-bottom:1px solid #9fb4b6"><a href="#products" onClick="{{ go.products }}" style="display:flex;flex-direction:{{ L.catDir }};align-items:{{ L.catAlign }};gap:{{ L.catGap }};box-sizing:border-box;height:100%;min-height:{{ L.catMinH }}px;padding:{{ L.catPad }};font-size:16px;line-height:1.25;font-weight:650;color:#06282d;text-decoration:none"><svg viewBox="0 0 100 100" aria-hidden="true" style="flex:none;width:{{ L.catIcon }}px;height:{{ L.catIcon }}px;color:#00525b"><use href="{{ k.ref }}"></use></svg><span>{{ k.name }}</span><span style="display:inline-flex;margin:{{ L.catArrow }};color:#00525b">${ARROW}</span></a></li></sc-for>
+</ul>
+</section>
+<section id="products" ref="{{ secRef.products }}" style="${SECTION};padding:{{ L.pad }}">
+<h2 tabindex="-1" style="${S2}">See what is in the pack</h2>
+<p style="margin:14px 0 0;max-width:42em;color:#36565a">Each picture draws as many pieces as one pack holds; the orange ones are the fittings of the cabinet above. These are demo products: names, codes and prices are made up, and none of them is delivered.</p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(155px,22%),1fr));row-gap:36px;column-gap:{{ L.gapG }}px">
+<sc-for list="{{ products }}" as="p" hint-placeholder-count="8"><li style="display:flex;flex-direction:column">
+<a href="#products" onClick="{{ go.products }}" style="display:block;color:#06282d;text-decoration:none">
+<span style="display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2%;aspect-ratio:1.15;box-sizing:border-box;padding:7%;${PEG};color:{{ p.ink }}"><sc-for list="{{ p.units }}" as="u" hint-placeholder-count="2"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:{{ p.size }};aspect-ratio:1"><use href="{{ p.ref }}"></use></svg></sc-for></span>
+<span aria-hidden="true" style="display:block;height:12px;background:${PLY}"></span>
+<span style="display:block;margin-top:12px;font-size:15px;font-weight:600;color:#36565a">{{ p.pack }}</span>
+<span style="display:block;margin-top:2px;min-height:{{ L.nameMin }};font-size:18px;line-height:1.3;font-weight:650;text-decoration:underline;text-decoration-color:#9fb4b6;text-underline-offset:4px">{{ p.name }}</span>
+</a>
+<p style="margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px"><span style="font-size:{{ L.price }}px;line-height:1.2;font-weight:800;font-stretch:112%;letter-spacing:-.02em">{{ p.price }}</span><span style="font-size:15px;color:#36565a;white-space:nowrap">demo price</span></p>
+<sc-if value="{{ p.inStory }}" hint-placeholder-val="{{ true }}"><p style="margin:auto 0 0"><a href="#top" onClick="{{ p.back }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:650;color:#00525b;text-underline-offset:4px">{{ p.where }}</a></p></sc-if>
+</li></sc-for>
+</ul>
+</section>
+<section id="bulk" ref="{{ secRef.bulk }}" style="${PEG};color:#ffffff">
+<div style="${SECTION};padding:{{ L.pad }};display:flex;flex-wrap:wrap;align-items:center;gap:40px 80px">
+<div style="flex:1 1 340px;min-width:0"><h2 tabindex="-1" style="${S2}">Buying for a project? Send one list.</h2><p style="margin:18px 0 28px;max-width:36em;font-size:18px;color:#d5eae7">Get one quotation to review, instead of buying item by item. You sign in to send the list, and nothing is charged until you accept a quotation and pay for the order.</p><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:54px;padding:0 26px;font-size:17px;font-weight:750;text-decoration:none;background:#ff6b42;color:#06282d">Request a bulk quote</a></div>
+<div style="flex:1 1 340px;min-width:0;box-sizing:border-box;background:#eaf1f0;color:#06282d;padding:{{ L.card }};border-bottom:12px solid #b98d57"><h3 style="margin:0 0 8px;font-size:20px;font-weight:750;font-stretch:112%;letter-spacing:-.01em">An example list</h3><ul style="list-style:none;margin:0;padding:0;font-size:17px">${ex('Hex bolt M8 × 40 mm, zinc plated', '20 packs')}${ex('Stainless steel butt hinge, 100 mm', '50 packs')}${ex('Shelf bracket, 200 × 250 mm', '24 pairs')}${ex('Hydraulic door closer, silver finish', '6 pieces')}</ul><p style="margin:16px 0 0;font-size:15px;color:#36565a">Demo products. Prices are stated in the quotation.</p></div>
+</div>
+</section>
+<section id="help" ref="{{ secRef.help }}" style="${SECTION};padding:{{ L.pad }}">
+<h2 tabindex="-1" style="${S2}">Before you order</h2>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 24px">${help('Delivery', 'Check your PIN code to see which delivery methods serve it.')}${help('Returns and refunds', 'How a return is asked for and how it is decided.')}${help('Help', 'How to find products and how prices are shown.')}${help('Contact', 'How to reach the store once it opens.')}</ul>
+</section>
+</div>`;
+const footer = `<footer style="background:#06282d;color:#ffffff">
+<nav aria-label="Footer" style="${SECTION};padding:{{ L.padFoot }};display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px 20px">${fcol('Shop', [['categories', 'All categories'], ['products', 'Collections'], ['products', 'Brands']])}${fcol('Business buyers', [['bulk', 'Request a bulk quote'], ['bulk', 'Business purchasing'], ['bulk', 'Apply for an account']])}${fcol('Support', [['help', 'Help'], ['help', 'Contact'], ['help', 'Returns and refunds']])}${fcol('About this site', [['help', 'Privacy'], ['help', 'Terms of use'], ['top', 'Back to the cabinet']])}</nav>
+<p style="${SECTION};padding:{{ L.padNote }};font-size:15px;line-height:1.5;color:#d5eae7">Demonstration build. KP stands for Krishna Ply. Demo products: names, codes and prices are made up, and none of them is delivered. Payments are simulated: no money moves.</p>
+</footer>`;
+
+module.exports = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KP landing page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffffff;outline-offset:2px;box-shadow:0 0 0 7px #06282d}
+div[tabindex]:focus{outline:none}
+h2:focus{outline:none}
+@keyframes kp-cue{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" tabindex="-1" role="region" aria-label="KP landing page" onScroll="{{ onScroll }}" onKeyDown="{{ onKey }}" style="position:relative;width:100%;height:{{ H }}px;overflow-x:hidden;overflow-y:{{ flow }};${FONT};background:#00525b;color:#ffffff;font-size:17px;line-height:1.5">
+<!--SYMBOLS-->
+
+${wide(headerWide)}
+${compact(headerCompact)}
+
+<main>
+<section id="top" aria-label="How a cabinet comes together" style="position:relative;height:{{ trackH }}px;margin-top:{{ L.pull }}px">
+<div onMouseMove="{{ onMove }}" style="position:sticky;top:0;height:{{ H }}px;overflow:hidden;background:#00525b">
+
+<a href="#products" onClick="{{ go.skip }}" style="position:absolute;right:{{ L.skipR }}px;top:{{ L.skipT }}px;z-index:8;display:inline-flex;align-items:center;min-height:44px;font-size:{{ L.skipFont }}px;font-weight:650;color:#ffffff;text-underline-offset:4px;white-space:nowrap">Skip to products</a>
+
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;font-size:{{ unit }}px;perspective:48em;perspective-origin:{{ L.po }}">
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<!--ROOM-->
+</div>
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:{{ L.scrimA }}"></div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<!--OBJECTS-->
+</div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<!--FRONT-->
+</div>
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:{{ L.scrimB }}"></div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};width:0;height:0;font-size:15px;line-height:20px">
+<!--LABELS-->
+</div>
+</div>
+
+${compact('<div style="position:absolute;left:0;top:108px;z-index:7;box-sizing:border-box;width:100%;height:46px;background:#00464e;border-top:1px solid #00525b"></div>')}
+
+<div style="position:absolute;left:{{ L.tx }}px;top:{{ L.ty }}px;width:{{ L.tw }}px;height:{{ L.th }}px;z-index:5;pointer-events:none">
+
+${chapters.join('\n\n')}
+
+</div>
+
+<p style="position:absolute;left:{{ L.tx }}px;top:{{ L.noteT }}px;width:{{ L.noteW }}px;z-index:8;margin:0;font-size:14px;line-height:1.3;font-stretch:{{ L.noteStretch }};color:#d5eae7">Demo products: names, codes and prices are made up, and none of them is delivered.</p>
+
+${wide(railWide)}
+${compact(railCompact)}
+
+</div>
+</section>
+
+<sc-if value="{{ live }}" hint-placeholder-val="{{ true }}">
+${shopping}
+</sc-if>
+</main>
+<sc-if value="{{ live }}" hint-placeholder-val="{{ true }}">
+${footer}
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"at":{"editor":null,"default":null},"compact":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+/*LOGIC*/
+</script>
+</body>
+</html>
+`;

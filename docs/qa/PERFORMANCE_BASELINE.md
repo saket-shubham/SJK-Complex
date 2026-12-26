@@ -39,6 +39,25 @@ The mix, in parts of 100:
 | A delivery check, 7 in 10 for a PIN code the store serves | 4 | `GET /delivery/check` |
 | A search for a misspelt word | 1 | `GET /search?q=…` |
 
+**Since Phase 15 the script asks for another mix**, because the home page now asks for five things instead of three. The figures in this document were measured with the mix above, so a new run is not directly comparable with them. The new mix has not been run yet:
+
+| Request | Parts before | Parts now |
+| --- | ---: | ---: |
+| Category tree | 18 | 16 |
+| Filters of a category | 10 | 8 |
+| Suggestions | 10 | 8 |
+| A category's list | 10 | 8 |
+| A product | 9 | 8 |
+| Its related products | 9 | 8 |
+| A category | 8 | 7 |
+| A list, filtered and sorted | 8 | 6 |
+| A search | 7 | 6 |
+| The home page's featured products | 6 | 5 |
+| The home page's collections (`GET /collections`) | 0 | 5 |
+| The home page's story products (`GET /compare`, four at a time) | 0 | 10 |
+| A delivery check | 4 | 4 |
+| A search for a misspelt word | 1 | 1 |
+
 Categories, products, filter values and search words are read from the API when the run starts; none is written into the script.
 
 **Not in this load**, and so not covered by any number here:

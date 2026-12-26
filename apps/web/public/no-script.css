@@ -9,3 +9,18 @@
 [role='tabpanel'] {
   display: block;
 }
+
+/*
+ * The cabinet story of the home page: its choices, its cue line and the name of the current
+ * chapter work by script, and nothing moves that a chapter would need room for.
+ */
+.kps .kps-choices,
+.kps .kps-cue,
+.kps .kps-rail-now {
+  display: none;
+}
+
+.kps .kps-chapter {
+  min-height: 0;
+  padding-bottom: 2rem;
+}

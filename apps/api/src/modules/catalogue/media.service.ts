@@ -5,15 +5,17 @@ import {
   MEDIA_MAX_BYTES,
   MEDIA_MAX_DIMENSION,
   MEDIA_MAX_PER_PRODUCT,
+  STAND_IN_LICENCE,
   type AdminProduct,
   type MediaUpload,
 } from '@app/contracts';
-import { PrismaService } from '../../platform/database/index.js';
+import { AppConfig } from '../../platform/config/app-config.js';
+import { PrismaService, demoDataAllowed } from '../../platform/database/index.js';
 import { AppException } from '../../platform/errors/app-exception.js';
 import type { Principal } from '../../platform/http/access.js';
 import { AuditService } from '../audit/index.js';
 import { fieldProblem, isUniqueViolation } from './catalogue.errors.js';
-import { PUBLIC_PRODUCT } from './catalogue.rows.js';
+import { PUBLIC_PRODUCT, publicMedia } from './catalogue.rows.js';
 import { probeImage } from './image-probe.js';
 import { MEDIA_STORAGE, type MediaStorage } from './media.storage.js';
 import { ProductAdminService } from './product-admin.service.js';
@@ -39,16 +41,22 @@ const NAME_ENDINGS: Record<string, readonly string[]> = {
  * What is believed about an uploaded file is what its own bytes say. Its name is kept as a
  * label and never used as a path; the file is stored under a name made here. A picture is
  * served to the public only when a member of staff has approved it and its product is
- * public; staff can see the rest through a route of their own.
+ * public; staff can see the rest through a route of their own. A stand-in, which the store
+ * has no permission to use, is taken and served only where demo data is allowed (ADR 0028).
  */
 @Injectable()
 export class MediaService {
+  private readonly standIns: boolean;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly products: ProductAdminService,
     @Inject(MEDIA_STORAGE) private readonly storage: MediaStorage,
-  ) {}
+    config: AppConfig,
+  ) {
+    this.standIns = demoDataAllowed(config);
+  }
 
   async upload(
     actor: Principal,
@@ -56,6 +64,13 @@ export class MediaService {
     body: MediaUpload,
     requestId: string,
   ): Promise<AdminProduct> {
+    if (body.licence === STAND_IN_LICENCE && !this.standIns) {
+      throw fieldProblem(
+        'licence',
+        'NOT_ALLOWED_HERE',
+        'This store takes only pictures it has the right to use',
+      );
+    }
     const bytes = Buffer.from(body.contentBase64, 'base64');
     if (bytes.length === 0) throw fieldProblem('file', 'EMPTY', 'The file is empty');
     if (bytes.length > MEDIA_MAX_BYTES) {
@@ -149,7 +164,10 @@ export class MediaService {
     return this.products.get(productId);
   }
 
-  /** Says that the store may use the picture. From then on the public can see it. */
+  /**
+   * Lets the public see the picture. For a stand-in this does not say that the store may use
+   * it: it is shown as a sample, and only where demo data is allowed.
+   */
   async approve(actor: Principal, mediaId: string, requestId: string): Promise<AdminProduct> {
     const productId = await this.prisma.$transaction(async (transaction) => {
       const media = await transaction.productMedia.findUnique({
@@ -213,7 +231,7 @@ export class MediaService {
   /** A picture for anyone: only if it is approved and its product is public. */
   async openForPublic(storageKey: string): Promise<MediaFile> {
     const media = await this.prisma.productMedia.findFirst({
-      where: { storageKey, approvedAt: { not: null }, product: PUBLIC_PRODUCT },
+      where: { storageKey, ...publicMedia(this.standIns), product: PUBLIC_PRODUCT },
       select: { storageKey: true, contentType: true },
     });
     const file = media === null ? undefined : await this.storage.open(media.storageKey);

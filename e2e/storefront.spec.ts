@@ -59,19 +59,25 @@ test.describe('home page', () => {
     await openPage(page, '/');
 
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
-      'Shop by need',
-      'Product categories',
+      // The chapters of the cabinet story (Phase 15)
+      'Hinges first',
+      'Slides, handles, a tray',
+      'Water in, towels up',
+      'Fifty means fifty',
+      'What are you fitting out?',
+      // The shopping sections
+      'Eight categories, one store',
       // Collections put together by staff (Phase 11)
       'Shop by job',
-      'From the demo catalogue',
-      'Buying for a project or a workplace?',
-      'Help and policies',
+      'See what is in the pack',
+      'Buying for a project? Send one list.',
+      'Before you order',
     ]);
   });
 
   test('offers the three kinds of buyer a way in', async ({ page }) => {
     await openPage(page, '/');
-    const section = page.getByRole('region', { name: 'Shop by need' });
+    const section = page.getByRole('region', { name: 'What are you fitting out?' });
 
     await expect(section.getByRole('link')).toHaveText(
       SEGMENT_PAGES.map((segment) => segment.title),
@@ -80,7 +86,7 @@ test.describe('home page', () => {
     for (const segment of SEGMENT_PAGES) {
       await openPage(page, '/');
       await page
-        .getByRole('region', { name: 'Shop by need' })
+        .getByRole('region', { name: 'What are you fitting out?' })
         .getByRole('link', { name: segment.title })
         .click();
       await expect(page).toHaveURL(new RegExp(`/solutions/${segment.code}$`));
@@ -90,20 +96,20 @@ test.describe('home page', () => {
 
   test('shows every category, each leading to its own page', async ({ page }) => {
     await openPage(page, '/');
-    const section = page.getByRole('region', { name: 'Product categories' });
+    const section = page.getByRole('region', { name: 'Eight categories, one store' });
 
     await expect(section.getByRole('listitem').getByRole('link')).toHaveText(
-      CATEGORIES.map((category) => category.name),
+      CATEGORIES.map((category) => category.navLabel),
     );
 
-    await section.getByRole('link', { name: 'Fasteners and fixings' }).click();
+    await section.getByRole('link', { name: 'Fasteners' }).click();
     await expect(page).toHaveURL(/\/c\/fasteners-fixings$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fasteners and fixings');
   });
 
   test('shows sample products, every one labelled as a demo', async ({ page }) => {
     await openPage(page, '/');
-    const section = page.getByRole('region', { name: 'From the demo catalogue' });
+    const section = page.getByRole('region', { name: 'See what is in the pack' });
     const cards = section.getByRole('article');
 
     await expect(section).toContainText('Their names, codes and prices are made up');
@@ -121,7 +127,7 @@ test.describe('home page', () => {
 
   test('offers buyers of quantity a quotation, and says what it costs to ask', async ({ page }) => {
     await openPage(page, '/');
-    const band = page.getByRole('region', { name: 'Buying for a project or a workplace?' });
+    const band = page.getByRole('region', { name: 'Buying for a project? Send one list.' });
 
     await expect(band).toContainText('nothing is charged until you accept a quotation');
     await band.getByRole('link', { name: 'Request a bulk quote' }).click();
@@ -135,7 +141,7 @@ test.describe('home page', () => {
 
   test('links to help, contact, delivery and returns information', async ({ page }) => {
     await openPage(page, '/');
-    const section = page.getByRole('region', { name: 'Help and policies' });
+    const section = page.getByRole('region', { name: 'Before you order' });
 
     const links = await section
       .getByRole('link')

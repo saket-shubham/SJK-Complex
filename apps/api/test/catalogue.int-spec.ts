@@ -218,7 +218,12 @@ describe('catalogue endpoints', () => {
       for (const product of raw.items) {
         // Exactly the fields of the contract: nothing like `inStock`, `rating` or `deliveryDays`
         // can appear before the system that would make it true exists.
-        expect(Object.keys(product).sort()).toEqual(
+        // `image` is there only for a product that has a picture.
+        expect(
+          Object.keys(product)
+            .filter((key) => key !== 'image')
+            .sort(),
+        ).toEqual(
           [
             'brand',
             'category',

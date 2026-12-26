@@ -1,7 +1,7 @@
 import type { Category } from '@app/contracts';
 import { useId } from 'react';
 import { Link } from 'react-router';
-import { BRAND_NAME } from '~/lib/site';
+import { BRAND_FULL_NAME, BRAND_NAME } from '~/lib/site';
 import { FOOTER_GROUPS, type NavGroup } from '~/site/navigation';
 
 // The padding leaves a one-line link at its minimum height and keeps a link that wraps onto
@@ -64,8 +64,10 @@ export function StoreFooter({ categories }: StoreFooterProps) {
       <div className="border-t border-white/25">
         <div className="page-width flex flex-col gap-x-8 gap-y-2 py-5 text-sm text-white/85 md:flex-row md:items-center md:justify-between">
           <p className="max-w-prose">
-            Demonstration build. {BRAND_NAME} is a placeholder name. The products, prices and
-            drawings are samples. Payments are simulated: no money moves and nothing is delivered.
+            Demonstration build. {BRAND_NAME} stands for {BRAND_FULL_NAME}. Products marked “Demo”
+            are samples. A picture marked “Sample picture” is not of our own goods, and a drawing is
+            not a photograph of the product. Payments are simulated: no money moves and nothing is
+            delivered.
           </p>
           {/* A file, not a page of the app, so the browser must load it itself. */}
           <Link to="/font-licences.txt" reloadDocument className={`${FOOTER_LINK} shrink-0`}>

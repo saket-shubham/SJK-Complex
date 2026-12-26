@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { addAddress, createSignedInAccount, signInAsDemo } from './accounts.js';
 import { DEMO } from './settings.js';
 import { addressAt, addToCart, cancelOrder, closeShop, openShop, placeOrder } from './shop.js';
-import { CATEGORIES, HOME_HEADING, isPhone, PRODUCT } from './support.js';
+import { CHAPTERS } from './story.js';
+import { CATEGORIES, HOME_HEADING, horizontalOverflow, isPhone, PRODUCT } from './support.js';
 
 // Phase 2: the site is ordinary pages, links and forms first. With JavaScript switched off
 // everything can still be read and reached; scripts only make it smoother.
@@ -16,14 +17,41 @@ test.describe('without JavaScript', () => {
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
     await expect(
-      main.getByRole('region', { name: 'Product categories' }).getByRole('listitem'),
+      main.getByRole('region', { name: 'Eight categories, one store' }).getByRole('listitem'),
     ).toHaveCount(CATEGORIES.length);
     expect(
       await main
-        .getByRole('region', { name: 'From the demo catalogue' })
+        .getByRole('region', { name: 'See what is in the pack' })
         .getByRole('article')
         .count(),
     ).toBeGreaterThanOrEqual(4);
+  });
+
+  test('the cabinet story is a page to read: its words, products and links are all there', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const story = page.locator('.kps');
+
+    for (const chapter of CHAPTERS) {
+      await expect(story.getByRole('heading', { name: chapter.title, exact: true })).toBeVisible();
+    }
+    const rows = story.locator('.kps-row');
+    await expect(rows).toHaveCount(8);
+    for (const row of await rows.all()) {
+      await expect(row).toContainText('Demo');
+      await expect(row).toContainText('demo price');
+    }
+    // The choices work by script only, so they are not offered.
+    await expect(story.getByRole('button')).toHaveCount(0);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+
+    await page
+      .getByRole('navigation', { name: 'Chapters' })
+      .getByRole('link', { name: '01 Doors' })
+      .click();
+    await expect(page).toHaveURL(/\/#doors$/);
+    await expect(story.getByRole('heading', { name: 'Hinges first' })).toBeInViewport();
   });
 
   test('links lead from page to page', async ({ page }) => {

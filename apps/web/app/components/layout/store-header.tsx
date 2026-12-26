@@ -139,7 +139,7 @@ function DrawerSection({
 }
 
 function barLinkClasses({ isActive }: { isActive: boolean }): string {
-  return `inline-flex min-h-11 items-center border-b-4 px-3 text-sm font-semibold whitespace-nowrap hover:border-border-strong ${
+  return `inline-flex min-h-11 items-center border-b-4 px-2 text-sm xl:px-3 font-semibold whitespace-nowrap hover:border-border-strong ${
     isActive ? 'border-accent' : 'border-transparent'
   }`;
 }
@@ -169,8 +169,13 @@ interface StoreHeaderProps {
  *           sign in, cart (with the number of lines in it, when there are any)
  *   bar     the categories, from 1024 px. Below that they are in the menu drawer.
  *
- * Below 768 px the search box moves to a row of its own under the band. There are two copies
- * of the form for that; whichever does not fit the width is not displayed at all.
+ * Below 768 px the band is still one row, with little room for the search box: while the box
+ * is in use the store's name, the account and the cart fold away and leave it their place.
+ * They stay reachable with the keyboard, and leaving the box brings them back. There are two copies of the form, one for each side of
+ * that width; the other is not displayed at all.
+ *
+ * On the home page the band stays at the top of the window while the page scrolls. That is the
+ * peacock palette's doing (`store-band` in app.css); this markup is the same on every page.
  */
 export function StoreHeader({ categories, signedIn = false, cartLines = null }: StoreHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -196,12 +201,12 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
   ];
 
   return (
-    <header>
+    <header className="store-header">
       <div className="bg-sunken text-sm">
         <div className="page-width flex items-center justify-between gap-x-6">
           <p className="flex items-center gap-2 py-1.5">
             <Badge tone="demo">Demo</Badge>
-            <span>Sample products and prices. Payments are simulated: no money moves.</span>
+            <span>Trial store. Payments are simulated: no money moves.</span>
           </p>
           <nav aria-label="Buyer types and help" className="hidden lg:block">
             <ul className="flex items-center gap-x-5">
@@ -220,14 +225,19 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
         </div>
       </div>
 
-      <div className="on-inverse bg-ink text-white">
-        <div className="page-width flex items-center gap-1 py-2 md:gap-4 md:py-3">
+      <div className="store-band on-inverse bg-band text-white">
+        <div className="group page-width relative flex items-center gap-1 py-2 md:gap-4 md:py-3">
           <MenuButton controls={menuId} expanded={menuOpen} onOpen={() => setMenuOpen(true)} />
-          <BrandLink />
+          <div className="shrink-0 max-md:group-has-[form:focus-within]:w-0 max-md:group-has-[form:focus-within]:relative max-md:group-has-[form:focus-within]:overflow-hidden">
+            <BrandLink />
+          </div>
+          <div className="min-w-0 flex-1 md:hidden">
+            <SearchForm defaultQuery={query} narrow />
+          </div>
           <div className="hidden min-w-0 flex-1 md:block">
             <SearchForm defaultQuery={query} />
           </div>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="flex shrink-0 items-center max-md:group-has-[form:focus-within]:w-0 max-md:group-has-[form:focus-within]:relative max-md:group-has-[form:focus-within]:overflow-hidden md:gap-1">
             {/* The wrapper does the hiding: a button has a display class of its own, and two
                 display classes on one element do not reliably leave the right one in charge. */}
             <div className="mr-1 hidden lg:block">
@@ -238,9 +248,6 @@ export function StoreHeader({ categories, signedIn = false, cartLines = null }: 
             <HeaderAction link={signedIn ? ACCOUNT_LINK : SIGN_IN_LINK} icon="user" />
             <HeaderAction link={CART_LINK} icon="cart" count={cartCount(cartLines)} />
           </div>
-        </div>
-        <div className="page-width pb-3 md:hidden">
-          <SearchForm defaultQuery={query} compact />
         </div>
       </div>
 

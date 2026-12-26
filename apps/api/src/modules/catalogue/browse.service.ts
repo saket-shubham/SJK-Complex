@@ -14,7 +14,7 @@ import {
 } from '@app/contracts';
 import { PrismaService, type Prisma } from '../../platform/database/index.js';
 import { displayValue } from './attributes.js';
-import { DETAIL_INCLUDE, PUBLIC_PRODUCT, definitionsOf, valuesOf } from './catalogue.rows.js';
+import { PUBLIC_PRODUCT, definitionsOf, detailInclude, valuesOf } from './catalogue.rows.js';
 import { CatalogueService } from './catalogue.service.js';
 
 // More ways into the catalogue (Phase 11): brand pages, collections and the comparison.
@@ -183,7 +183,8 @@ export class BrowseService {
 
     const found = await this.prisma.product.findMany({
       where: { AND: [PUBLIC_PRODUCT, { slug: { in: asked } }] },
-      include: DETAIL_INCLUDE,
+      // The cards carry the pictures, so none is needed here.
+      include: detailInclude(false),
     });
     const cards = await this.catalogue.cards(found.map((row) => row.id));
     const cardBySlug = new Map(cards.map((card) => [card.slug, card]));

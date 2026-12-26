@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KP landing page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffffff;outline-offset:2px;box-shadow:0 0 0 7px #06282d}
+div[tabindex]:focus{outline:none}
+h2:focus{outline:none}
+@keyframes kp-cue{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" tabindex="-1" role="region" aria-label="KP landing page" onScroll="{{ onScroll }}" onKeyDown="{{ onKey }}" style="position:relative;width:100%;height:{{ H }}px;overflow-x:hidden;overflow-y:{{ flow }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;background:#00525b;color:#ffffff;font-size:17px;line-height:1.5">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="kp-hinge" viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M12 12h31v76H12zM23 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM17 41a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM17 59a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM23 76a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM57 12h31v76H57zM69 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM75 41a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM75 59a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM69 76a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"></path><path d="M45 9h10v15H45zM45 26h10v15H45zM45 43h10v14H45zM45 59h10v15H45zM45 76h10v15H45z"></path></g></symbol><symbol id="kp-cup" viewBox="0 0 100 100"><g fill="currentColor" transform="translate(7 5) scale(.86 .9)"><path fill-rule="evenodd" d="M4 50a22 22 0 1 0 44 0a22 22 0 1 0-44 0zM10 50a16 16 0 1 0 32 0a16 16 0 1 0-32 0zM16 50a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"></path><path fill-rule="evenodd" d="M19 8h14a4 4 0 0 1 4 4v19H15V12a4 4 0 0 1 4-4zM22.5 17a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0zM15 69h22v19a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4zM22.5 83a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z"></path><path d="M26 43h46v14H26zM50 39h12v22H50z"></path><path fill-rule="evenodd" d="M75 20h12a3 3 0 0 1 3 3v17h8v20h-8v17a3 3 0 0 1-3 3H75a3 3 0 0 1-3-3V60h-6V40h6V23a3 3 0 0 1 3-3zM77 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM77 70a4 4 0 1 0 8 0a4 4 0 1 0-8 0z"></path></g></symbol><symbol id="kp-tray" viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M12 8h76a5 5 0 0 1 5 5v74a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5zM14 15v50h15V15zM35 15v50h13V15zM54 15v50h13V15zM73 15v50h13V15zM14 71v14h72V71z"></path></g></symbol><symbol id="kp-elbow" viewBox="0 0 100 100"><g fill="currentColor"><path d="M14 10h40v19H14zM18 32h32v9a13 13 0 0 0 13 13h4v32h-4a45 45 0 0 1-45-45zM70 50h19v40H70z"></path></g></symbol><symbol id="kp-bolt" viewBox="0 0 100 100"><g fill="currentColor"><path d="M27 8h10v20H27zM39 8h22v20H39zM63 8h10v20H63zM41 31h18v25H41zM39 60l22-3v5l-22 3zM39 68l22-3v5l-22 3zM39 76l22-3v5l-22 3zM39 84l22-3v5l-22 3zM41 91l18-2-3 6H44z"></path></g></symbol><symbol id="kp-rail" viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M3 50a12 12 0 1 0 24 0a12 12 0 1 0 -24 0zM11 50a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM73 50a12 12 0 1 0 24 0a12 12 0 1 0 -24 0zM81 50a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"></path><path d="M29 45h42v10H29z"></path></g></symbol><symbol id="kp-bracket" viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M14 10h76v13H27v67H14zM17.5 36a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM17.5 78a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM45 16.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM77 16.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM31 62L67 27h15L31 77z"></path></g></symbol><symbol id="kp-closer" viewBox="0 0 100 100"><g fill="currentColor"><path fill-rule="evenodd" d="M10 52h64a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM11 67a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM65 67a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"></path><path d="M36 42h12v7H36zM40 36l50-9 1 7-50 9zM89 24L58 11l-3 6 32 14zM46 8h12v11H46z"></path></g></symbol></svg>
+
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><header style="position:sticky;top:0;z-index:40;box-sizing:border-box;height:72px;background:#00464e;display:flex;align-items:center;gap:20px;padding:0 40px">
+<a href="#top" onClick="{{ go.top }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:36px;line-height:1;font-weight:800;font-stretch:125%;letter-spacing:-.05em;color:#ffffff;text-decoration:none">KP</a>
+<button type="button" aria-expanded="{{ menuOn }}" aria-controls="kp-menu" ref="{{ catRef }}" onClick="{{ go.menu }}" style="display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:2px solid #9fb4b6;border-radius:0;background:transparent;color:#ffffff;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px;font-weight:650;cursor:pointer"><svg aria-hidden="true" viewBox="0 0 20 20" style="width:18px;height:18px"><path d="M1 3h18v3H1zM1 8.5h18v3H1zM1 14h18v3H1z" fill="currentColor"></path></svg>Categories</button>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:0;top:100%;width:100%;height:{{ L.veil }}px;background:rgba(6,40,45,.62);pointer-events:none"></div><nav id="kp-menu" aria-label="Categories" style="position:absolute;left:0;top:100%;box-sizing:border-box;width:100%;padding:10px 40px 14px;background:#06282d;border-top:3px solid #ff6b42"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 24px"><sc-for list="{{ cats }}" as="k" hint-placeholder-count="8"><li style="border-bottom:1px solid #36565a"><a href="#categories" onClick="{{ go.cat }}" style="display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none"><svg viewBox="0 0 100 100" aria-hidden="true" style="flex:none;width:28px;height:28px;color:#d5eae7"><use href="{{ k.ref }}"></use></svg><span>{{ k.name }}</span></a></li></sc-for></ul></nav></sc-if>
+<form role="search" onSubmit="{{ go.search }}" style="flex:1;display:flex;max-width:720px;margin:0 auto"><label for="kp-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search products</label><input id="kp-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Name, size or product code" style="flex:1;min-width:0;box-sizing:border-box;height:46px;padding:0 16px;border:0;border-radius:0;background:#ffffff;color:#06282d;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px"><button type="submit" style="height:46px;padding:0 22px;border:0;border-radius:0;background:#06282d;color:#ffffff;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px;font-weight:700;cursor:pointer">Search</button></form>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none">Sign in</a>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none"><svg aria-hidden="true" viewBox="0 0 22 20" style="width:22px;height:20px"><path d="M1 2h3.4l2.2 10.5h11L20 5H6.2" fill="none" stroke="currentColor" stroke-width="2.2"></path><path d="M6.6 15.5h3v3h-3zM14.6 15.5h3v3h-3z" fill="currentColor"></path></svg>Cart</a>
+<p role="status" style="position:absolute;right:40px;top:calc(100% + 8px);padding:10px 14px;margin:0;background:#06282d;font-size:15px;line-height:1.3;font-weight:600;color:#ffffff;visibility:{{ msgVis }}">{{ msg }}</p>
+</header></sc-if>
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}"><header style="position:sticky;top:0;z-index:40;box-sizing:border-box;height:108px;background:#00464e;padding:4px 16px 0">
+<div style="display:flex;align-items:center;gap:6px;height:48px">
+<a href="#top" onClick="{{ go.top }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:auto;font-size:30px;line-height:1;font-weight:800;font-stretch:125%;letter-spacing:-.05em;color:#ffffff;text-decoration:none">KP</a>
+<button type="button" aria-expanded="{{ menuOn }}" aria-controls="kp-menu" ref="{{ catRef }}" onClick="{{ go.menu }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:0;background:transparent;color:#ffffff;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:15px;font-weight:650;cursor:pointer"><svg aria-hidden="true" viewBox="0 0 20 20" style="width:18px;height:18px"><path d="M1 3h18v3H1zM1 8.5h18v3H1zM1 14h18v3H1z" fill="currentColor"></path></svg>Categories</button>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:0;top:100%;width:100%;height:{{ L.veil }}px;background:rgba(6,40,45,.62);pointer-events:none"></div><nav id="kp-menu" aria-label="Categories" style="position:absolute;left:0;top:100%;box-sizing:border-box;width:100%;padding:8px 16px 16px;background:#06282d;border-top:3px solid #ff6b42"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px"><sc-for list="{{ cats }}" as="k" hint-placeholder-count="8"><li style="border-bottom:1px solid #36565a"><a href="#categories" onClick="{{ go.cat }}" style="display:flex;align-items:center;gap:12px;min-height:52px;font-size:16px;font-weight:650;color:#ffffff;text-decoration:none"><svg viewBox="0 0 100 100" aria-hidden="true" style="flex:none;width:28px;height:28px;color:#d5eae7"><use href="{{ k.ref }}"></use></svg><span>{{ k.name }}</span></a></li></sc-for></ul></nav></sc-if>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:15px;font-weight:650;color:#ffffff;text-decoration:none">Sign in</a>
+<a href="#top" onClick="{{ go.away }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;font-size:15px;font-weight:650;color:#ffffff;text-decoration:none">Cart</a>
+</div>
+<form role="search" onSubmit="{{ go.search }}" style="display:flex;margin-top:4px"><label for="kp-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search products</label><input id="kp-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Name, size or product code" style="flex:1;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border:0;border-radius:0;background:#ffffff;color:#06282d;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px"><button type="submit" style="height:44px;padding:0 18px;border:0;border-radius:0;background:#06282d;color:#ffffff;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px;font-weight:700;cursor:pointer">Search</button></form>
+<p role="status" style="position:absolute;left:0;top:{{ msgTop }};box-sizing:border-box;width:100%;padding:12px 16px;margin:0;background:#06282d;font-size:15px;line-height:1.3;font-weight:600;color:#ffffff;visibility:{{ msgVis }}">{{ msg }}</p>
+</header></sc-if>
+
+<main>
+<section id="top" aria-label="How a cabinet comes together" style="position:relative;height:{{ trackH }}px;margin-top:{{ L.pull }}px">
+<div onMouseMove="{{ onMove }}" style="position:sticky;top:0;height:{{ H }}px;overflow:hidden;background:#00525b">
+
+<a href="#products" onClick="{{ go.skip }}" style="position:absolute;right:{{ L.skipR }}px;top:{{ L.skipT }}px;z-index:8;display:inline-flex;align-items:center;min-height:44px;font-size:{{ L.skipFont }}px;font-weight:650;color:#ffffff;text-underline-offset:4px;white-space:nowrap">Skip to products</a>
+
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;font-size:{{ unit }}px;perspective:48em;perspective-origin:{{ L.po }}">
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<div style="position:absolute;left:0;top:0;width:110em;height:44em;transform-origin:0 0;transform:translate3d(-48em,-44em,0);background-color:#00525b;background-image:radial-gradient(closest-side,rgba(207,225,223,.16),rgba(207,225,223,0)),radial-gradient(circle,#00323a 0 0.075em,rgba(0,50,58,0) 0.095em);background-size:34em 30em,1.2em 1.2em;background-position:35.6em 22em,0.1em 0.2em;background-repeat:no-repeat,repeat"></div>
+<div style="position:absolute;left:0;top:0;width:110em;height:40em;transform-origin:0 0;transform:translate3d(-48em,0,0) rotateX(90deg);background-color:#2c6f76;background-image:linear-gradient(180deg,rgba(0,50,58,.55),rgba(0,50,58,0) 10%),radial-gradient(closest-side,rgba(207,225,223,.2),rgba(207,225,223,0));background-size:100% 100%,44em 30em;background-position:0 0,32em -4em;background-repeat:no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:8em;height:7.4em;transform-origin:0 0;transform:translate3d(1.6em,-7.4em,0.05em);background:rgba(0,35,41,.3);box-shadow:0 0 1.5em 1em rgba(0,35,41,.3);opacity:{{ sd.cab }}"></div>
+<div style="position:absolute;left:0;top:0;width:9.4em;height:5.6em;transform-origin:0 0;transform:translate3d(0.1em,-0.04em,0.1em) rotateX(90deg);background:rgba(0,35,41,.62);box-shadow:0.5em 0.3em 0.9em 0.45em rgba(0,35,41,.62);opacity:{{ sd.cab }}"></div>
+<div style="position:absolute;left:0;top:0;width:7.2em;height:1.1em;transform-origin:0 0;transform:translate3d(1.75em,-12.62em,0.04em);background:linear-gradient(180deg,rgba(0,35,41,.6),rgba(0,35,41,0));opacity:{{ sd.sh }}"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:2.1em;transform-origin:0 0;transform:translate3d(2.86em,-12.6em,0.04em);background:rgba(0,35,41,.5);box-shadow:0 0 0.2em 0.04em rgba(0,35,41,.5);opacity:{{ sd.b1 }}"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:2.1em;transform-origin:0 0;transform:translate3d(7.66em,-12.6em,0.04em);background:rgba(0,35,41,.5);box-shadow:0 0 0.2em 0.04em rgba(0,35,41,.5);opacity:{{ sd.b2 }}"></div>
+<div style="position:absolute;left:0;top:0;width:6.3em;height:0.2em;transform-origin:0 0;transform:translate3d(0.9em,-9.95em,0.04em);background:rgba(0,35,41,.45);box-shadow:0 0 0.25em 0.08em rgba(0,35,41,.45);opacity:{{ sd.tl }}"></div>
+<div style="position:absolute;left:0;top:0;width:0.66em;height:0.66em;transform-origin:0 0;transform:translate3d(0.82em,-10.52em,0.04em);border-radius:50%;background:rgba(0,35,41,.5);opacity:{{ sd.tl }}"></div>
+<div style="position:absolute;left:0;top:0;width:0.66em;height:0.66em;transform-origin:0 0;transform:translate3d(6.02em,-10.52em,0.04em);border-radius:50%;background:rgba(0,35,41,.5);opacity:{{ sd.tl }}"></div>
+<div style="position:absolute;left:0;top:0;width:1.5em;height:1.1em;transform-origin:0 0;transform:translate3d(9.85em,-0.04em,12.4em) rotateX(90deg);background:rgba(0,35,41,.55);box-shadow:0.2em 0.1em 0.5em 0.2em rgba(0,35,41,.55);opacity:{{ sd.pk }}"></div>
+</div>
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:{{ L.scrimA }}"></div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.cab.t }};visibility:{{ v.cab.vis }}">
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.sl.t }};visibility:{{ v.sl.vis }}">
+<div style="position:absolute;left:0;top:0;width:5.4em;height:8.2em;transform-origin:0 0;transform:translate3d(0em,-8.2em,0em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.3),rgba(138,98,56,0)),repeating-linear-gradient(180deg,rgba(138,98,56,0) 0 0.46em,rgba(138,98,56,.04) 0.46em 0.5em,rgba(138,98,56,0) 0.5em 1.12em,rgba(138,98,56,.03) 1.12em 1.18em,rgba(138,98,56,0) 1.18em 1.7em)"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:8.2em;transform-origin:0 0;transform:translate3d(0em,-8.2em,5.4em);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:5.4em;transform-origin:0 0;transform:translate3d(0em,-8.2em,0em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.sr.t }};visibility:{{ v.sr.vis }}">
+<div style="position:absolute;left:0;top:0;width:5.4em;height:8.2em;transform-origin:0 0;transform:translate3d(0em,-8.2em,0em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.6),rgba(138,98,56,0.15))"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:8.2em;transform-origin:0 0;transform:translate3d(0em,-8.2em,5.4em);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:5.4em;transform-origin:0 0;transform:translate3d(0em,-8.2em,0em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.bt.t }};visibility:{{ v.bt.vis }}">
+<div style="position:absolute;left:0;top:0;width:8.4em;height:5.4em;transform-origin:0 0;transform:translate3d(0em,-0.3em,0em) rotateX(90deg);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(138,98,56,0.55),rgba(138,98,56,0.1))"></div>
+<div style="position:absolute;left:0;top:0;width:8.4em;height:0.3em;transform-origin:0 0;transform:translate3d(0em,-0.3em,5.4em);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:5.4em;height:0.3em;transform-origin:0 0;transform:translate3d(0em,-0.3em,0em) rotateY(-90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:8.4em;height:1em;transform-origin:0 0;transform:translate3d(0em,0em,4.86em);background:linear-gradient(180deg,#00323a,#06282d)"></div>
+<div style="position:absolute;left:0;top:0;width:4.86em;height:1em;transform-origin:0 0;transform:translate3d(0em,0em,0em) rotateY(-90deg);background:#06282d"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.bk.t }};visibility:{{ v.bk.vis }}">
+<div style="position:absolute;left:0;top:0;width:8.4em;height:6.9em;transform-origin:0 0;transform:translate3d(0em,-6.9em,0.2em);background-color:#cfae7c;background-image:linear-gradient(180deg,rgba(138,98,56,0.25),rgba(138,98,56,0.6))"></div>
+<div style="position:absolute;left:0;top:0;width:8.4em;height:0.2em;transform-origin:0 0;transform:translate3d(0em,-6.9em,0em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.dv.t }};visibility:{{ v.dv.vis }}">
+<div style="position:absolute;left:0;top:0;width:5.2em;height:6.9em;transform-origin:0 0;transform:translate3d(0em,-6.9em,0em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.6),rgba(138,98,56,0.15))"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:6.9em;transform-origin:0 0;transform:translate3d(0em,-6.9em,5.2em);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:5.2em;transform-origin:0 0;transform:translate3d(0em,-6.9em,0em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.dr.t }};visibility:{{ v.dr.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.46em;height:7.16em;transform-origin:0 0;transform:translate3d(-4.46em,-7.16em,0.26em);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0)),repeating-linear-gradient(90deg,rgba(138,98,56,0) 0 0.46em,rgba(138,98,56,.04) 0.46em 0.5em,rgba(138,98,56,0) 0.5em 1.12em,rgba(138,98,56,.03) 1.12em 1.18em,rgba(138,98,56,0) 1.18em 1.7em)"></div>
+<div style="position:absolute;left:0;top:0;width:3.3em;height:5.1em;overflow:hidden;transform-origin:0 0;transform:translate3d(-4.46em,-7.16em,0.272em)"><div style="position:absolute;left:0;top:0;width:100%;height:100%;filter:blur(0.15em)"><div style="position:absolute;left:-0.5em;top:-0.5em;width:3em;height:2.5em;background:rgba(108,74,38,.56);opacity:{{ sd.dt }}"></div><div style="position:absolute;left:-0.5em;top:2em;width:1.75em;height:2.75em;background:rgba(108,74,38,.56);opacity:{{ sd.dm }}"></div></div></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:7.16em;transform-origin:0 0;transform:translate3d(0em,-7.16em,0em) rotateY(180deg);background-color:#cfae7c;background-image:linear-gradient(180deg,rgba(138,98,56,0.05),rgba(138,98,56,0.3))"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:7.16em;transform-origin:0 0;transform:translate3d(-4.46em,-7.16em,0em) rotateY(-90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:0.26em;transform-origin:0 0;transform:translate3d(-4.46em,-7.16em,0em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.hc1.t }};visibility:{{ v.hc1.vis }}">
+<svg viewBox="0 0 70 80" style="position:absolute;left:0;top:0;width:0.7em;height:0.8em;transform-origin:0 0;transform:translate3d(0.35em,-0.4em,-0.02em) rotateY(180deg)"><path d="M12 4H58a8 8 0 0 1 8 8V68a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="{{ c.hinge.m }}" style="transition:fill .3s"></path><circle cx="35" cy="40" r="23" fill="{{ c.hinge.d }}" style="transition:fill .3s"></circle><circle cx="35" cy="40" r="23" fill="none" stroke="{{ c.hinge.l }}" stroke-width="4" style="transition:stroke .3s"></circle><path d="M0 29H38V51H0z" fill="{{ c.hinge.l }}" style="transition:fill .3s"></path><path d="M35 9a4 4 0 1 0 .1 0zM35 63a4 4 0 1 0 .1 0z" fill="#06282d" fill-opacity=".55"></path></svg>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.hc2.t }};visibility:{{ v.hc2.vis }}">
+<svg viewBox="0 0 70 80" style="position:absolute;left:0;top:0;width:0.7em;height:0.8em;transform-origin:0 0;transform:translate3d(0.35em,-0.4em,-0.02em) rotateY(180deg)"><path d="M12 4H58a8 8 0 0 1 8 8V68a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="{{ c.hinge.m }}" style="transition:fill .3s"></path><circle cx="35" cy="40" r="23" fill="{{ c.hinge.d }}" style="transition:fill .3s"></circle><circle cx="35" cy="40" r="23" fill="none" stroke="{{ c.hinge.l }}" stroke-width="4" style="transition:stroke .3s"></circle><path d="M0 29H38V51H0z" fill="{{ c.hinge.l }}" style="transition:fill .3s"></path><path d="M35 9a4 4 0 1 0 .1 0zM35 63a4 4 0 1 0 .1 0z" fill="#06282d" fill-opacity=".55"></path></svg>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.hd.t }};visibility:{{ v.hd.vis }}">
+<div style="position:absolute;left:0;top:0;width:0.18em;height:1.9em;transform-origin:0 0;transform:translate3d(0em,-1.9em,0.52em);background-color:{{ c.pull.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-1.9em,0.34em) rotateX(90deg);background-color:{{ c.pull.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:1.9em;transform-origin:0 0;transform:translate3d(0em,-1.9em,0.34em) rotateY(-90deg);background-color:{{ c.pull.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.34em,0em) rotateY(-90deg);background-color:{{ c.pull.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(0em,-0.34em,0em) rotateX(90deg);background-color:{{ c.pull.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-1.74em,0em) rotateY(-90deg);background-color:{{ c.pull.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(0em,-1.74em,0em) rotateX(90deg);background-color:{{ c.pull.l }};transition:background-color .3s"></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.hp1.t }};visibility:{{ v.hp1.vis }}">
+<svg viewBox="0 0 115 84" style="position:absolute;left:0;top:0;width:1.15em;height:0.84em;transform-origin:0 0;transform:translate3d(-0.02em,-0.42em,-1.5em) rotateY(-90deg)"><path d="M0 22H38V0H78V22H115V62H78V84H38V62H0z" fill="{{ c.hinge.d }}" style="transition:fill .3s"></path><path d="M58 6a5 5 0 1 0 .1 0zM58 68a5 5 0 1 0 .1 0z" fill="#06282d" fill-opacity=".6"></path></svg>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.ha1.t }};visibility:{{ v.ha1.vis }}">
+<div style="position:absolute;left:0;top:0;width:0.26em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,0.55em);background-color:{{ c.hinge.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:1.9em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,-1.35em) rotateX(90deg);background-color:{{ c.hinge.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,-1.35em) rotateY(-90deg);background-color:{{ c.hinge.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.46em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.04em,-0.17em,0.55em);background-color:{{ c.hinge.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.46em;height:0.22em;transform-origin:0 0;transform:translate3d(-0.04em,-0.17em,0.33em) rotateX(90deg);background-color:{{ c.hinge.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:translate3d(0.28em,0,0.02em) rotateY(108deg);visibility:{{ v.hu.vis }}"><svg viewBox="0 0 70 80" style="position:absolute;left:0;top:0;width:0.7em;height:0.8em;transform-origin:0 0;transform:translate3d(-0.27em,-0.4em,-0.02em) rotateY(180deg)"><path d="M12 4H58a8 8 0 0 1 8 8V68a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="{{ c.hinge.m }}" style="transition:fill .3s"></path><circle cx="35" cy="40" r="23" fill="{{ c.hinge.d }}" style="transition:fill .3s"></circle><circle cx="35" cy="40" r="23" fill="none" stroke="{{ c.hinge.l }}" stroke-width="4" style="transition:stroke .3s"></circle><path d="M0 29H38V51H0z" fill="{{ c.hinge.l }}" style="transition:fill .3s"></path><path d="M35 9a4 4 0 1 0 .1 0zM35 63a4 4 0 1 0 .1 0z" fill="#06282d" fill-opacity=".55"></path></svg></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.hp2.t }};visibility:{{ v.hp2.vis }}">
+<svg viewBox="0 0 115 84" style="position:absolute;left:0;top:0;width:1.15em;height:0.84em;transform-origin:0 0;transform:translate3d(-0.02em,-0.42em,-1.5em) rotateY(-90deg)"><path d="M0 22H38V0H78V22H115V62H78V84H38V62H0z" fill="{{ c.hinge.d }}" style="transition:fill .3s"></path><path d="M58 6a5 5 0 1 0 .1 0zM58 68a5 5 0 1 0 .1 0z" fill="#06282d" fill-opacity=".6"></path></svg>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.ha2.t }};visibility:{{ v.ha2.vis }}">
+<div style="position:absolute;left:0;top:0;width:0.26em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,0.55em);background-color:{{ c.hinge.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:1.9em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,-1.35em) rotateX(90deg);background-color:{{ c.hinge.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.3em,-0.17em,-1.35em) rotateY(-90deg);background-color:{{ c.hinge.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.46em;height:0.34em;transform-origin:0 0;transform:translate3d(-0.04em,-0.17em,0.55em);background-color:{{ c.hinge.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.46em;height:0.22em;transform-origin:0 0;transform:translate3d(-0.04em,-0.17em,0.33em) rotateX(90deg);background-color:{{ c.hinge.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:translate3d(0.28em,0,0.02em) rotateY(108deg);visibility:{{ v.hu.vis }}"><svg viewBox="0 0 70 80" style="position:absolute;left:0;top:0;width:0.7em;height:0.8em;transform-origin:0 0;transform:translate3d(-0.27em,-0.4em,-0.02em) rotateY(180deg)"><path d="M12 4H58a8 8 0 0 1 8 8V68a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" fill="{{ c.hinge.m }}" style="transition:fill .3s"></path><circle cx="35" cy="40" r="23" fill="{{ c.hinge.d }}" style="transition:fill .3s"></circle><circle cx="35" cy="40" r="23" fill="none" stroke="{{ c.hinge.l }}" stroke-width="4" style="transition:stroke .3s"></circle><path d="M0 29H38V51H0z" fill="{{ c.hinge.l }}" style="transition:fill .3s"></path><path d="M35 9a4 4 0 1 0 .1 0zM35 63a4 4 0 1 0 .1 0z" fill="#06282d" fill-opacity=".55"></path></svg></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.s1.t }};visibility:{{ v.s1.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.8em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.8em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,4.8em);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.s2.t }};visibility:{{ v.s2.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.8em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.8em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,4.8em);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.s3.t }};visibility:{{ v.s3.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.8em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.8em;transform-origin:0 0;transform:translate3d(0em,-0.54em,0em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:0.54em;transform-origin:0 0;transform:translate3d(0em,-0.54em,4.8em);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.sm.t }};visibility:{{ v.sm.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.7em;height:0.74em;transform-origin:0 0;transform:translate3d(0em,-0.74em,0em) rotateY(-90deg);background-color:{{ c.slide.d }};transition:background-color .3s;background-image:linear-gradient(180deg,rgba(255,255,255,.28) 0 12%,rgba(255,255,255,0) 12% 88%,rgba(6,40,45,.3) 88%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.7em;transform-origin:0 0;transform:translate3d(0em,-0.74em,0em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:0.74em;transform-origin:0 0;transform:translate3d(0em,-0.74em,4.7em);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.d1.t }};visibility:{{ v.d1.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.46em;height:1.6em;transform-origin:0 0;transform:translate3d(0em,-1.6em,0.26em);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0)),repeating-linear-gradient(180deg,rgba(138,98,56,0) 0 0.46em,rgba(138,98,56,.04) 0.46em 0.5em,rgba(138,98,56,0) 0.5em 1.12em,rgba(138,98,56,.03) 1.12em 1.18em,rgba(138,98,56,0) 1.18em 1.7em);box-shadow:inset -0.05em 0 0 #b98d57"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:0.26em;transform-origin:0 0;transform:translate3d(0em,-1.6em,0em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:1.6em;transform-origin:0 0;transform:translate3d(0em,-1.6em,0em) rotateY(-90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.08em;transform-origin:0 0;transform:translate3d(0.46em,-1.3em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.3),rgba(138,98,56,0.05))"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.08em;transform-origin:0 0;transform:translate3d(3.82em,-1.3em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.6),rgba(138,98,56,0.3))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:0.94em;transform-origin:0 0;transform:translate3d(0.6em,-1.3em,-4.76em);background-color:#cfae7c;background-image:linear-gradient(180deg,rgba(138,98,56,0.3),rgba(138,98,56,0.6))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:4.76em;transform-origin:0 0;transform:translate3d(0.6em,-0.36em,-4.76em) rotateX(90deg);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(138,98,56,0.45),rgba(138,98,56,0.12))"></div>
+<div style="position:absolute;left:0;top:0;width:0.14em;height:4.9em;transform-origin:0 0;transform:translate3d(0.46em,-1.3em,-4.9em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.14em;height:4.9em;transform-origin:0 0;transform:translate3d(3.82em,-1.3em,-4.9em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:0.14em;transform-origin:0 0;transform:translate3d(0.6em,-1.3em,-4.9em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.7em;height:0.54em;transform-origin:0 0;transform:translate3d(0.3em,-1.02em,-4.8em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.7em;transform-origin:0 0;transform:translate3d(0.3em,-1.02em,-4.8em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.g1.t }};visibility:{{ v.g1.vis }}">
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.52em);background-color:{{ c.handle.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.tr.t }};visibility:{{ v.tr.vis }}">
+<div style="position:absolute;left:0;top:0;width:3.1em;height:3.9em;transform-origin:0 0;transform:translate3d(0em,-0.04em,0em) rotateX(90deg);background-color:{{ c.tray.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:3.1em;height:0.44em;transform-origin:0 0;transform:translate3d(0em,-0.44em,0.05em);background-color:{{ c.tray.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:3.1em;height:0.44em;transform-origin:0 0;transform:translate3d(0em,-0.44em,3.9em);background-color:{{ c.tray.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:3.9em;height:0.44em;transform-origin:0 0;transform:translate3d(0em,-0.44em,0em) rotateY(-90deg);background-color:{{ c.tray.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:3.9em;height:0.44em;transform-origin:0 0;transform:translate3d(3.05em,-0.44em,0em) rotateY(-90deg);background-color:{{ c.tray.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:2.8em;height:0.44em;transform-origin:0 0;transform:translate3d(0.78em,-0.44em,0em) rotateY(-90deg);background-color:{{ c.tray.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:2.8em;height:0.44em;transform-origin:0 0;transform:translate3d(1.55em,-0.44em,0em) rotateY(-90deg);background-color:{{ c.tray.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:2.8em;height:0.44em;transform-origin:0 0;transform:translate3d(2.32em,-0.44em,0em) rotateY(-90deg);background-color:{{ c.tray.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:3.1em;height:0.44em;transform-origin:0 0;transform:translate3d(0em,-0.44em,2.8em);background-color:{{ c.tray.m }};transition:background-color .3s"></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.d2.t }};visibility:{{ v.d2.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.46em;height:2.74em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0.26em);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0)),repeating-linear-gradient(180deg,rgba(138,98,56,0) 0 0.46em,rgba(138,98,56,.04) 0.46em 0.5em,rgba(138,98,56,0) 0.5em 1.12em,rgba(138,98,56,.03) 1.12em 1.18em,rgba(138,98,56,0) 1.18em 1.7em);box-shadow:inset -0.05em 0 0 #b98d57"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:0.26em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:2.74em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0em) rotateY(-90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.9em;transform-origin:0 0;transform:translate3d(0.46em,-2.2em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.3),rgba(138,98,56,0.05))"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.9em;transform-origin:0 0;transform:translate3d(3.82em,-2.2em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.6),rgba(138,98,56,0.3))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:1.76em;transform-origin:0 0;transform:translate3d(0.6em,-2.2em,-4.76em);background-color:#cfae7c;background-image:linear-gradient(180deg,rgba(138,98,56,0.3),rgba(138,98,56,0.6))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:4.76em;transform-origin:0 0;transform:translate3d(0.6em,-0.44em,-4.76em) rotateX(90deg);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(138,98,56,0.45),rgba(138,98,56,0.12))"></div>
+<div style="position:absolute;left:0;top:0;width:0.14em;height:4.9em;transform-origin:0 0;transform:translate3d(0.46em,-2.2em,-4.9em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.14em;height:4.9em;transform-origin:0 0;transform:translate3d(3.82em,-2.2em,-4.9em) rotateX(90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:0.14em;transform-origin:0 0;transform:translate3d(0.6em,-2.2em,-4.9em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.7em;height:0.54em;transform-origin:0 0;transform:translate3d(0.3em,-1.1em,-4.8em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.7em;transform-origin:0 0;transform:translate3d(0.3em,-1.1em,-4.8em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:1.25em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0.272em);background:linear-gradient(180deg,rgba(108,74,38,.62),rgba(108,74,38,0));opacity:{{ sd.f2 }}"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.g2.t }};visibility:{{ v.g2.vis }}">
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.52em);background-color:{{ c.handle.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.d3.t }};visibility:{{ v.d3.vis }}">
+<div style="position:absolute;left:0;top:0;width:4.46em;height:2.74em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0.26em);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0)),repeating-linear-gradient(180deg,rgba(138,98,56,0) 0 0.46em,rgba(138,98,56,.04) 0.46em 0.5em,rgba(138,98,56,0) 0.5em 1.12em,rgba(138,98,56,.03) 1.12em 1.18em,rgba(138,98,56,0) 1.18em 1.7em);box-shadow:inset -0.05em 0 0 #b98d57"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:0.26em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0em) rotateX(90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.26em;height:2.74em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0em) rotateY(-90deg);background:linear-gradient(90deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.9em;transform-origin:0 0;transform:translate3d(0.46em,-2.2em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.3),rgba(138,98,56,0.05))"></div>
+<div style="position:absolute;left:0;top:0;width:4.9em;height:1.9em;transform-origin:0 0;transform:translate3d(3.82em,-2.2em,-4.9em) rotateY(-90deg);background-color:#cfae7c;background-image:linear-gradient(90deg,rgba(138,98,56,0.6),rgba(138,98,56,0.3))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:1.76em;transform-origin:0 0;transform:translate3d(0.6em,-2.2em,-4.76em);background-color:#cfae7c;background-image:linear-gradient(180deg,rgba(138,98,56,0.3),rgba(138,98,56,0.6))"></div>
+<div style="position:absolute;left:0;top:0;width:3.22em;height:4.76em;transform-origin:0 0;transform:translate3d(0.6em,-0.44em,-4.76em) rotateX(90deg);background-color:#e7cfa4;background-image:linear-gradient(180deg,rgba(138,98,56,0.45),rgba(138,98,56,0.12))"></div>
+<div style="position:absolute;left:0;top:0;width:4.7em;height:0.54em;transform-origin:0 0;transform:translate3d(0.3em,-1.1em,-4.8em) rotateY(-90deg);background-color:{{ c.slide.m }};transition:background-color .3s;background-image:radial-gradient(circle,rgba(255,255,255,.7) 0 0.045em,rgba(255,255,255,0) 0.06em),linear-gradient(180deg,rgba(6,40,45,0) 0 30%,rgba(6,40,45,.36) 30% 70%,rgba(6,40,45,0) 70%);background-size:0.3em 100%,100% 100%;background-position:0 50%,0 0;background-repeat:repeat-x,no-repeat"></div>
+<div style="position:absolute;left:0;top:0;width:0.16em;height:4.7em;transform-origin:0 0;transform:translate3d(0.3em,-1.1em,-4.8em) rotateX(90deg);background-color:{{ c.slide.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:4.46em;height:0.85em;transform-origin:0 0;transform:translate3d(0em,-2.74em,0.272em);background:linear-gradient(180deg,rgba(108,74,38,.62),rgba(108,74,38,0));opacity:{{ sd.f3 }}"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.g3.t }};visibility:{{ v.g3.vis }}">
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.52em);background-color:{{ c.handle.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:1.9em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.18em;transform-origin:0 0;transform:translate3d(0em,-0.18em,0.34em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(0.16em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.34em;height:0.18em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateY(-90deg);background-color:{{ c.handle.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.34em;transform-origin:0 0;transform:translate3d(1.56em,-0.18em,0em) rotateX(90deg);background-color:{{ c.handle.l }};transition:background-color .3s"></div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.wt.t }};visibility:{{ v.wt.vis }}">
+<div style="position:absolute;left:0;top:0;width:9.4em;height:1.72em;transform-origin:0 0;transform:translate3d(0em,-0.4em,0em) rotateX(90deg);background:#f1dfbd"></div>
+<div style="position:absolute;left:0;top:0;width:9.4em;height:1.42em;transform-origin:0 0;transform:translate3d(0em,-0.4em,4.48em) rotateX(90deg);background:#f1dfbd"></div>
+<div style="position:absolute;left:0;top:0;width:5.82em;height:2.8em;transform-origin:0 0;transform:translate3d(0em,-0.4em,1.7em) rotateX(90deg);background:#f1dfbd"></div>
+<div style="position:absolute;left:0;top:0;width:0.62em;height:2.8em;transform-origin:0 0;transform:translate3d(8.78em,-0.4em,1.7em) rotateX(90deg);background:#f1dfbd"></div>
+<div style="position:absolute;left:0;top:0;width:9.4em;height:0.4em;transform-origin:0 0;transform:translate3d(0em,-0.4em,5.9em);background:linear-gradient(180deg,#b98d57 0% 14.3%,#8a6238 14.3% 28.6%,#f1dfbd 28.6% 42.9%,#8a6238 42.9% 57.1%,#f1dfbd 57.1% 71.4%,#8a6238 71.4% 85.7%,#b98d57 85.7% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:5.9em;height:0.4em;transform-origin:0 0;transform:translate3d(0em,-0.4em,0em) rotateY(-90deg);background:linear-gradient(180deg,#b98d57 0% 14.3%,#8a6238 14.3% 28.6%,#f1dfbd 28.6% 42.9%,#8a6238 42.9% 57.1%,#f1dfbd 57.1% 71.4%,#8a6238 71.4% 85.7%,#b98d57 85.7% 100%)"></div>
+<div style="position:absolute;left:0;top:0;box-sizing:border-box;width:3.3em;height:3.1em;transform-origin:0 0;transform:translate3d(5.65em,-0.43em,1.55em) rotateX(90deg);border:0.15em solid #dfe9e8"></div>
+<div style="position:absolute;left:0;top:0;width:3em;height:1.5em;transform-origin:0 0;transform:translate3d(5.8em,-0.4em,1.7em);background:linear-gradient(180deg,#9fb4b6,#5d7275)"></div>
+<div style="position:absolute;left:0;top:0;width:2.8em;height:1.5em;transform-origin:0 0;transform:translate3d(8.8em,-0.4em,1.7em) rotateY(-90deg);background:linear-gradient(180deg,#5d7275,#36565a)"></div>
+<div style="position:absolute;left:0;top:0;width:2.8em;height:1.5em;transform-origin:0 0;transform:translate3d(5.8em,-0.4em,1.7em) rotateY(-90deg);background:#5d7275"></div>
+<div style="position:absolute;left:0;top:0;width:3em;height:1.5em;transform-origin:0 0;transform:translate3d(5.8em,-0.4em,4.5em);background:#9fb4b6"></div>
+<div style="position:absolute;left:0;top:0;width:3em;height:2.8em;transform-origin:0 0;transform:translate3d(5.8em,1.1em,1.7em) rotateX(90deg);background-color:#dfe9e8;background-image:radial-gradient(circle,#06282d 0 0.16em,#5d7275 0.17em 0.26em,rgba(93,114,117,0) 0.27em)"></div>
+<div style="position:absolute;left:0;top:0;width:0.64em;height:0.64em;transform-origin:0 0;transform:translate3d(6.98em,-0.43em,0.66em) rotateX(90deg);background:#9fb4b6;border-radius:50%"></div>
+<div style="position:absolute;left:0;top:0;width:0.2em;height:1.6em;transform-origin:0 0;transform:translate3d(7.2em,-2em,1.08em);background-color:#9fb4b6;background-image:linear-gradient(90deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.2em;height:1.6em;transform-origin:0 0;transform:translate3d(7.2em,-2em,0.88em) rotateY(-90deg);background:#5d7275"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:1.8em;transform-origin:0 0;transform:translate3d(7.21em,-2em,0.88em) rotateX(90deg);background:#dfe9e8"></div>
+<div style="position:absolute;left:0;top:0;width:1.8em;height:0.16em;transform-origin:0 0;transform:translate3d(7.21em,-2em,0.88em) rotateY(-90deg);background:#5d7275"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.16em;transform-origin:0 0;transform:translate3d(7.21em,-2em,2.68em);background:#9fb4b6"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.24em;transform-origin:0 0;transform:translate3d(7.21em,-1.84em,2.68em);background:#9fb4b6"></div>
+<div style="position:absolute;left:0;top:0;width:0.18em;height:0.24em;transform-origin:0 0;transform:translate3d(7.21em,-1.84em,2.5em) rotateY(-90deg);background:#5d7275"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.1em;transform-origin:0 0;transform:translate3d(7.4em,-1.3em,0.93em) rotateX(90deg);background:#dfe9e8"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.1em;transform-origin:0 0;transform:translate3d(7.4em,-1.3em,1.03em);background:#9fb4b6"></div>
+<div style="position:absolute;left:0;top:0;width:0.36em;height:1.3em;transform-origin:0 0;transform:translate3d(6.3em,1.1em,2.36em);background-color:#eaf1f0;background-image:linear-gradient(90deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.36em;height:1.3em;transform-origin:0 0;transform:translate3d(6.3em,1.1em,2em) rotateY(-90deg);background:#cfe1df"></div>
+<div style="position:absolute;left:0;top:0;width:2.06em;height:0.36em;transform-origin:0 0;transform:translate3d(6.3em,2.4em,0.3em) rotateY(-90deg);background:#cfe1df"></div>
+<div style="position:absolute;left:0;top:0;width:0.36em;height:2.06em;transform-origin:0 0;transform:translate3d(6.3em,2.4em,0.3em) rotateX(90deg);background:#eaf1f0"></div>
+<div style="position:absolute;left:0;top:0;width:0.36em;height:0.36em;transform-origin:0 0;transform:translate3d(6.3em,2.4em,2.36em);background:#eaf1f0"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.el.t }};visibility:{{ v.el.vis }}">
+<div style="position:absolute;left:0;top:0;width:0.92em;height:0.92em;transform-origin:0 0;transform:translate3d(8.69em,-3.78em,3.14em) rotateY(-90deg);box-sizing:border-box;background:#eaf1f0;border:0.07em solid #9fb4b6;border-radius:50%"></div>
+<div style="position:absolute;left:0;top:0;width:0.42em;height:0.44em;transform-origin:0 0;transform:translate3d(8.28em,-3.54em,3.82em);background-color:#eaf1f0;background-image:linear-gradient(180deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.42em;height:0.44em;transform-origin:0 0;transform:translate3d(8.28em,-3.54em,3.38em) rotateX(90deg);background:#ffffff"></div>
+<div style="position:absolute;left:0;top:0;width:0.55em;height:0.6em;transform-origin:0 0;transform:translate3d(7.55em,-3.62em,3.9em);background-color:{{ c.plumb.m }};transition:background-color .3s;background-image:linear-gradient(180deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.55em;height:0.6em;transform-origin:0 0;transform:translate3d(7.55em,-3.62em,3.3em) rotateX(90deg);background-color:{{ c.plumb.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.24em;height:0.78em;transform-origin:0 0;transform:translate3d(8.06em,-3.71em,3.99em);background-color:{{ c.plumb.m }};transition:background-color .3s;background-image:linear-gradient(180deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.24em;height:0.78em;transform-origin:0 0;transform:translate3d(8.06em,-3.71em,3.21em) rotateX(90deg);background-color:{{ c.plumb.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.78em;height:0.78em;transform-origin:0 0;transform:translate3d(8.06em,-3.71em,3.21em) rotateY(-90deg);background-color:{{ c.plumb.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:1.2em;transform-origin:0 0;transform:translate3d(6.95em,-4.22em,3.9em);background-color:{{ c.plumb.m }};transition:background-color .3s;background-image:linear-gradient(90deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%);border-radius:0 0 0 0.3em"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:1.2em;transform-origin:0 0;transform:translate3d(6.95em,-4.22em,3.3em) rotateY(-90deg);background-color:{{ c.plumb.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.78em;height:0.26em;transform-origin:0 0;transform:translate3d(6.86em,-4.38em,3.99em);background-color:{{ c.plumb.m }};transition:background-color .3s;background-image:linear-gradient(90deg,rgba(255,255,255,.34) 0 24%,rgba(255,255,255,0) 24% 66%,rgba(6,40,45,.26) 66%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.78em;height:0.26em;transform-origin:0 0;transform:translate3d(6.86em,-4.38em,3.21em) rotateY(-90deg);background-color:{{ c.plumb.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.78em;height:0.78em;transform-origin:0 0;transform:translate3d(6.86em,-4.38em,3.21em) rotateX(90deg);background-color:{{ c.plumb.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.48em;height:0.32em;transform-origin:0 0;transform:translate3d(7.01em,-4.7em,3.84em);background-color:{{ c.plumb.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.48em;height:0.32em;transform-origin:0 0;transform:translate3d(7.01em,-4.7em,3.36em) rotateY(-90deg);background-color:{{ c.plumb.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.48em;height:0.48em;transform-origin:0 0;transform:translate3d(7.01em,-4.7em,3.36em) rotateX(90deg);background-color:{{ c.plumb.l }};transition:background-color .3s"></div>
+<svg viewBox="0 0 160 240" style="position:absolute;left:0;top:0;width:1.6em;height:2.4em;transform-origin:0 0;transform:translate3d(6.9em,-7.1em,3.6em);clip-path:{{ v.el.clip }}"><path d="M35 222 C35 150 125 152 125 76 V0" fill="none" stroke="{{ c.plumb.m }}" stroke-width="30" style="transition:stroke .3s"></path><path d="M35 222 C35 150 125 152 125 76 V0" fill="none" stroke="#06282d" stroke-opacity=".36" stroke-width="30" stroke-dasharray="5 7"></path><path d="M27 222 C27 146 117 148 117 76 V0" fill="none" stroke="#ffffff" stroke-opacity=".4" stroke-width="5"></path><path d="M103 0H147V24H103z" fill="{{ c.plumb.l }}" style="transition:fill .3s"></path></svg>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.b1.t }};visibility:{{ v.b1.vis }}">
+<svg viewBox="0 0 240 200" style="position:absolute;left:0;top:0;width:2.4em;height:2em;transform-origin:0 0;transform:translate3d(0,-2em,0.02em) rotateY(-90deg)"><path fill-rule="evenodd" fill="{{ c.bracket.m }}" d="M0 0H240V22H205L22 188V200H0zM22 22V146L160 22z" style="transition:fill .3s"></path></svg>
+<svg viewBox="0 0 240 200" style="position:absolute;left:0;top:0;width:2.4em;height:2em;transform-origin:0 0;transform:translate3d(0.3em,-2em,0.02em) rotateY(-90deg)"><path fill-rule="evenodd" fill="{{ c.bracket.d }}" d="M0 0H240V22H205L22 188V200H0zM22 22V146L160 22z" style="transition:fill .3s"></path></svg>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:2em;transform-origin:0 0;transform:translate3d(0em,-2em,0.24em);background-color:{{ c.bracket.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:0.22em;transform-origin:0 0;transform:translate3d(0em,-2em,2.42em);background-color:{{ c.bracket.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.b2.t }};visibility:{{ v.b2.vis }}">
+<svg viewBox="0 0 240 200" style="position:absolute;left:0;top:0;width:2.4em;height:2em;transform-origin:0 0;transform:translate3d(0,-2em,0.02em) rotateY(-90deg)"><path fill-rule="evenodd" fill="{{ c.bracket.m }}" d="M0 0H240V22H205L22 188V200H0zM22 22V146L160 22z" style="transition:fill .3s"></path></svg>
+<svg viewBox="0 0 240 200" style="position:absolute;left:0;top:0;width:2.4em;height:2em;transform-origin:0 0;transform:translate3d(0.3em,-2em,0.02em) rotateY(-90deg)"><path fill-rule="evenodd" fill="{{ c.bracket.d }}" d="M0 0H240V22H205L22 188V200H0zM22 22V146L160 22z" style="transition:fill .3s"></path></svg>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:2em;transform-origin:0 0;transform:translate3d(0em,-2em,0.24em);background-color:{{ c.bracket.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.3em;height:0.22em;transform-origin:0 0;transform:translate3d(0em,-2em,2.42em);background-color:{{ c.bracket.l }};transition:background-color .3s"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.sh.t }};visibility:{{ v.sh.vis }}">
+<div style="position:absolute;left:0;top:0;width:7em;height:2.6em;transform-origin:0 0;transform:translate3d(0em,-0.3em,0em) rotateX(90deg);background-color:#f1dfbd;background-image:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.12))"></div>
+<div style="position:absolute;left:0;top:0;width:7em;height:0.3em;transform-origin:0 0;transform:translate3d(0em,-0.3em,2.6em);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+<div style="position:absolute;left:0;top:0;width:2.6em;height:0.3em;transform-origin:0 0;transform:translate3d(0em,-0.3em,0em) rotateY(-90deg);background:linear-gradient(180deg,#b98d57 0% 20%,#8a6238 20% 40%,#f1dfbd 40% 60%,#8a6238 60% 80%,#b98d57 80% 100%)"></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.tl.t }};visibility:{{ v.tl.vis }}">
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.6em;transform-origin:0 0;transform:translate3d(0.1em,-0.4em,0.03em);background-color:{{ c.rail.m }};transition:background-color .3s;border-radius:50%"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.6em;transform-origin:0 0;transform:translate3d(5.3em,-0.4em,0.03em);background-color:{{ c.rail.m }};transition:background-color .3s;border-radius:50%"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.2em;transform-origin:0 0;transform:translate3d(0.3em,-0.2em,0.03em) rotateY(-90deg);background-color:{{ c.rail.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.2em;height:0.6em;transform-origin:0 0;transform:translate3d(0.3em,-0.2em,0.03em) rotateX(90deg);background-color:{{ c.rail.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.6em;height:0.2em;transform-origin:0 0;transform:translate3d(5.5em,-0.2em,0.03em) rotateY(-90deg);background-color:{{ c.rail.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.2em;height:0.6em;transform-origin:0 0;transform:translate3d(5.5em,-0.2em,0.03em) rotateX(90deg);background-color:{{ c.rail.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:6em;height:0.2em;transform-origin:0 0;transform:translate3d(0em,-0.2em,0.82em);background-color:{{ c.rail.m }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:6em;height:0.2em;transform-origin:0 0;transform:translate3d(0em,-0.2em,0.62em) rotateX(90deg);background-color:{{ c.rail.l }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;width:0.2em;height:0.2em;transform-origin:0 0;transform:translate3d(0em,-0.2em,0.62em) rotateY(-90deg);background-color:{{ c.rail.d }};transition:background-color .3s"></div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.tw.t }};visibility:{{ v.tw.vis }}">
+<div style="position:absolute;left:0;top:0;width:1.7em;height:1.5em;transform-origin:0 0;transform:translate3d(1em,0em,0.84em);background:linear-gradient(180deg,#eaf1f0 0 68%,#cfe1df 68% 76%,#eaf1f0 76% 82%,#cfe1df 82% 90%,#eaf1f0 90%)"></div>
+<div style="position:absolute;left:0;top:0;width:0.28em;height:1.5em;transform-origin:0 0;transform:translate3d(1em,0em,0.56em) rotateY(-90deg);background:#cfe1df"></div>
+<div style="position:absolute;left:0;top:0;width:1.7em;height:0.3em;transform-origin:0 0;transform:translate3d(1em,-0.02em,0.56em) rotateX(90deg);background:#ffffff"></div>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};transform-style:preserve-3d;transform:{{ cam }}">
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.bs.t }};visibility:{{ v.bs.vis }}">
+<div style="position:absolute;left:0;top:0;width:11.35em;height:7.6em;transform-origin:0 0;transform:translate3d(-1.85em,-0.03em,6.6em) rotateX(90deg);background-color:#eaf1f0;background-image:linear-gradient(180deg,rgba(159,180,182,0) 0 1.41em,#9fb4b6 1.41em 1.45em);background-size:100% 1.45em;background-position:0 0.175em;background-repeat:repeat-y;box-shadow:0 0 0.5em 0.1em rgba(0,35,41,.45)"></div>
+<div style="position:absolute;left:0;top:0;width:4.5em;height:7.25em;transform-origin:0 0;transform:translate3d(-1.65em,-0.04em,6.775em) rotateX(90deg);background-image:radial-gradient(circle,#cfe1df 0 0.33em,rgba(207,225,223,0) 0.35em);background-size:0.9em 1.45em"></div>
+<div style="position:absolute;left:0;top:0;width:4.5em;height:7.25em;transform-origin:0 0;transform:translate3d(3.15em,-0.04em,6.775em) rotateX(90deg);background-image:radial-gradient(circle,#cfe1df 0 0.33em,rgba(207,225,223,0) 0.35em);background-size:0.9em 1.45em"></div>
+<div style="position:absolute;left:0;top:0;width:1.3em;height:1.45em;transform-origin:0 0;transform:translate3d(8.08em,-0.05em,6.775em) rotateX(90deg);display:flex;align-items:center;justify-content:center"><span style="font-size:0.7em;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#36565a">10</span></div>
+<div style="position:absolute;left:0;top:0;width:1.3em;height:1.45em;transform-origin:0 0;transform:translate3d(8.08em,-0.05em,8.225em) rotateX(90deg);display:flex;align-items:center;justify-content:center"><span style="font-size:0.7em;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#36565a">20</span></div>
+<div style="position:absolute;left:0;top:0;width:1.3em;height:1.45em;transform-origin:0 0;transform:translate3d(8.08em,-0.05em,9.675em) rotateX(90deg);display:flex;align-items:center;justify-content:center"><span style="font-size:0.7em;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#36565a">30</span></div>
+<div style="position:absolute;left:0;top:0;width:1.3em;height:1.45em;transform-origin:0 0;transform:translate3d(8.08em,-0.05em,11.125em) rotateX(90deg);display:flex;align-items:center;justify-content:center"><span style="font-size:0.7em;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#36565a">40</span></div>
+<div style="position:absolute;left:0;top:0;width:1.3em;height:1.45em;transform-origin:0 0;transform:translate3d(8.08em,-0.05em,12.575em) rotateX(90deg);display:flex;align-items:center;justify-content:center"><span style="font-size:0.7em;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#36565a">50</span></div>
+</div>
+<div style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:{{ v.pk.t }};visibility:{{ v.pk.vis }}">
+<div style="position:absolute;left:0;top:0;width:1.4em;height:1.7em;transform-origin:0 0;transform:translate3d(0,-1.7em,1em);background:#b98d57;color:#06282d"><svg viewBox="0 0 100 100" style="position:absolute;left:0.25em;top:0.4em;width:0.9em;height:0.9em"><use href="#kp-bolt"></use></svg></div>
+<div style="position:absolute;left:0;top:0;width:1.4em;height:1.7em;transform-origin:0 0;transform:translate3d(1.4em,-1.7em,0em) rotateY(180deg);background:#8a6238"></div>
+<div style="position:absolute;left:0;top:0;width:1em;height:1.7em;transform-origin:0 0;transform:translate3d(0em,-1.7em,0em) rotateY(-90deg);background:#8a6238"></div>
+<div style="position:absolute;left:0;top:0;width:1em;height:1.7em;transform-origin:0 0;transform:translate3d(1.4em,-1.7em,1em) rotateY(90deg);background:#8a6238"></div>
+<div style="position:absolute;left:0;top:0;width:1.4em;height:1em;transform-origin:0 0;transform:translate3d(0em,0em,1em) rotateX(-90deg);background:#8a6238"></div>
+<div style="position:absolute;left:0;top:0;width:1.4em;height:1em;transform-origin:0 0;transform:translate3d(0em,-1.7em,0em) rotateX(90deg);box-sizing:border-box;border:0.09em solid #b98d57;background:#06282d"></div>
+</div>
+<sc-for list="{{ bolts }}" as="b" hint-placeholder-count="50"><div style="position:absolute;left:-0.3em;top:-1.05em;width:0.6em;height:1.05em;transform-origin:50% 100%;transform-style:preserve-3d;transform:{{ b.t }};visibility:{{ b.vis }};background-image:{{ boltImg }};background-size:100% 0.2em,0.24em 0.34em,0.24em 0.52em;background-position:0 100%,50% 0.52em,50% 0;background-repeat:no-repeat"><div style="position:absolute;left:0;top:0;width:0.6em;height:0.52em;transform-origin:0 0;transform:translate3d(0,0.85em,-0.26em) rotateX(90deg);background-color:{{ c.bolt.l }};transition:background-color .3s;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"></div></div></sc-for>
+</div>
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:{{ L.scrimB }}"></div>
+<div style="position:absolute;left:{{ L.ax }};top:{{ L.ay }};width:0;height:0;font-size:15px;line-height:20px">
+<sc-if value="{{ lk.g }}" hint-placeholder-val="{{ true }}">
+<span style="position:absolute;left:0;top:-1px;height:2px;width:{{ gl.g0.len }}px;transform-origin:0 50%;transform:{{ gl.g0.t }};visibility:{{ gl.g0.vis }};background:repeating-linear-gradient(90deg,#d5eae7 0 7px,rgba(213,234,231,0) 7px 13px)"></span>
+<span style="position:absolute;left:0;top:-1px;height:2px;width:{{ gl.g1.len }}px;transform-origin:0 50%;transform:{{ gl.g1.t }};visibility:{{ gl.g1.vis }};background:repeating-linear-gradient(90deg,#d5eae7 0 7px,rgba(213,234,231,0) 7px 13px)"></span>
+<span style="position:absolute;left:0;top:-1px;height:2px;width:{{ gl.g2.len }}px;transform-origin:0 50%;transform:{{ gl.g2.t }};visibility:{{ gl.g2.vis }};background:repeating-linear-gradient(90deg,#d5eae7 0 7px,rgba(213,234,231,0) 7px 13px)"></span>
+<span style="position:absolute;left:0;top:-1px;height:2px;width:{{ gl.g3.len }}px;transform-origin:0 50%;transform:{{ gl.g3.t }};visibility:{{ gl.g3.vis }};background:repeating-linear-gradient(90deg,#d5eae7 0 7px,rgba(213,234,231,0) 7px 13px)"></span>
+</sc-if>
+<sc-if value="{{ lk.a }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a0.t }};opacity:{{ lb.a0.o }};visibility:{{ lb.a0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Concealed hinge</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a1.t }};opacity:{{ lb.a1.o }};visibility:{{ lb.a1.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a1.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a1.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a1.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Drawer slide</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a2.t }};opacity:{{ lb.a2.o }};visibility:{{ lb.a2.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a2.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a2.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a2.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Bar handle</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a3.t }};opacity:{{ lb.a3.o }};visibility:{{ lb.a3.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a3.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a3.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a3.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Elbow and hose</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a4.t }};opacity:{{ lb.a4.o }};visibility:{{ lb.a4.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a4.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a4.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a4.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Hex bolt</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.a5.t }};opacity:{{ lb.a5.o }};visibility:{{ lb.a5.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.a5.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.a5.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.a5.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Shelf bracket</span></div>
+</sc-if>
+<sc-if value="{{ lk.b }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.b0.t }};opacity:{{ lb.b0.o }};visibility:{{ lb.b0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.b0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.b0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.b0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Cup, set in the door</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.b1.t }};opacity:{{ lb.b1.o }};visibility:{{ lb.b1.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.b1.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.b1.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.b1.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Plate, on the cabinet side</span></div>
+</sc-if>
+<sc-if value="{{ lk.c }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.c0.t }};opacity:{{ lb.c0.o }};visibility:{{ lb.c0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.c0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.c0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.c0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Drawer slide</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.c1.t }};opacity:{{ lb.c1.o }};visibility:{{ lb.c1.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.c1.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.c1.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.c1.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Cutlery tray</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.c2.t }};opacity:{{ lb.c2.o }};visibility:{{ lb.c2.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.c2.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.c2.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.c2.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Bar handle</span></div>
+</sc-if>
+<sc-if value="{{ lk.d }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.d0.t }};opacity:{{ lb.d0.o }};visibility:{{ lb.d0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.d0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.d0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.d0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">CPVC elbow</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.d1.t }};opacity:{{ lb.d1.o }};visibility:{{ lb.d1.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.d1.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.d1.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.d1.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Braided hose</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.d2.t }};opacity:{{ lb.d2.o }};visibility:{{ lb.d2.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.d2.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.d2.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.d2.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Shelf bracket</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.d3.t }};opacity:{{ lb.d3.o }};visibility:{{ lb.d3.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.d3.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.d3.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.d3.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Towel rail</span></div>
+</sc-if>
+<sc-if value="{{ lk.e }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.e0.t }};opacity:{{ lb.e0.o }};visibility:{{ lb.e0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.e0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.e0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffffff"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.e0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:#ffffff">Pack of 50</span></div>
+</sc-if>
+<sc-if value="{{ lk.f }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f0.t }};opacity:{{ lb.f0.o }};visibility:{{ lb.f0.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f0.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f0.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f0.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f0.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f0.fg }};text-decoration:{{ lb.f0.deco }}">{{ lb.f0.txt }}</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f1.t }};opacity:{{ lb.f1.o }};visibility:{{ lb.f1.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f1.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f1.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f1.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f1.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f1.fg }};text-decoration:{{ lb.f1.deco }}">{{ lb.f1.txt }}</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f2.t }};opacity:{{ lb.f2.o }};visibility:{{ lb.f2.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f2.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f2.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f2.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f2.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f2.fg }};text-decoration:{{ lb.f2.deco }}">{{ lb.f2.txt }}</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f3.t }};opacity:{{ lb.f3.o }};visibility:{{ lb.f3.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f3.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f3.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f3.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f3.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f3.fg }};text-decoration:{{ lb.f3.deco }}">{{ lb.f3.txt }}</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f4.t }};opacity:{{ lb.f4.o }};visibility:{{ lb.f4.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f4.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f4.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f4.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f4.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f4.fg }};text-decoration:{{ lb.f4.deco }}">{{ lb.f4.txt }}</span></div>
+<div style="position:absolute;left:0;top:0;width:0;height:0;transform:{{ lb.f5.t }};opacity:{{ lb.f5.o }};visibility:{{ lb.f5.vis }}"><span style="position:absolute;left:0;top:-1px;height:2px;width:{{ lb.f5.len }}px;background:#ffffff;transform-origin:0 50%;transform:{{ lb.f5.rot }}"></span><span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{{ lb.f5.dot }}"></span><span style="position:absolute;left:0;top:0;transform:{{ lb.f5.at }};white-space:nowrap;padding:3px 9px;background:#00323a;font-size:15px;line-height:20px;font-weight:650;color:{{ lb.f5.fg }};text-decoration:{{ lb.f5.deco }}">{{ lb.f5.txt }}</span></div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:108px;z-index:7;box-sizing:border-box;width:100%;height:46px;background:#00464e;border-top:1px solid #00525b"></div></sc-if>
+
+<div style="position:absolute;left:{{ L.tx }}px;top:{{ L.ty }}px;width:{{ L.tw }}px;height:{{ L.th }}px;z-index:5;pointer-events:none">
+
+<div data-chapter="0" aria-hidden="{{ t0.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t0.o }};transform:{{ t0.t }};visibility:{{ t0.vis }};pointer-events:{{ t0.pe }}">
+<p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.eyebrow }}px;line-height:1.3;font-weight:650;letter-spacing:.01em;color:#d5eae7">Hardware and fittings, sold by the pack</p>
+<h1 style="margin:0;font-size:{{ L.h1 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance"><span style="display:block">The right fitting,</span> <span style="display:block">in the quantity</span> <span style="display:block">the job needs</span></h1>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">Scroll to watch one cabinet come together. Every fitting in it is in the store, at a price for a stated pack.</p>
+<div style="display:flex;flex-wrap:wrap;gap:{{ L.gapB }}px;margin-top:{{ L.gapM }}px"><a href="#products" onClick="{{ go.products }}" style="display:inline-flex;align-items:center;min-height:{{ L.btn }}px;padding:0;padding-left:{{ L.btnPad }}px;padding-right:{{ L.btnPad }}px;font-size:{{ L.btnFont }}px;font-weight:750;text-decoration:none;background:#ff6b42;color:#06282d">Browse products</a><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:{{ L.btn }}px;padding:0;padding-left:{{ L.btnPad }}px;padding-right:{{ L.btnPad }}px;font-size:{{ L.btnFont }}px;font-weight:750;text-decoration:none;color:#ffffff;box-shadow:inset 0 0 0 2px #ffffff">Request a bulk quote</a></div>
+<p style="display:flex;align-items:center;gap:10px;margin:0;margin-top:{{ L.gapM }}px;font-size:16px;font-weight:650;color:#ffffff"><svg aria-hidden="true" viewBox="0 0 16 22" style="flex:none;width:14px;height:20px;animation:{{ cue }}"><path d="M8 1v18M2 13l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>Scroll to build</p>
+<sc-if value="{{ reduced }}" hint-placeholder-val="{{ false }}"><p style="margin:0;margin-top:{{ L.redGap }}px;font-size:{{ L.rowPack }}px;line-height:1.35;font-stretch:{{ L.rowStretch }};color:#d5eae7">Motion is reduced on this device: the cabinet is shown step by step.</p></sc-if>
+</div>
+
+<div data-chapter="1" aria-hidden="{{ t1.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t1.o }};transform:{{ t1.t }};visibility:{{ t1.vis }};pointer-events:{{ t1.pe }}">
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">01 <span style="font-weight:500">/ 05</span></p></sc-if>
+<h2 style="margin:0;font-size:{{ L.h2 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance">Hinges first</h2>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">The door hangs on two concealed hinges. The soft-close kind shuts it slowly over the last part of its travel.</p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapM }}px;padding:0;max-width:{{ L.listW }}px;border-bottom:1px solid #9fb4b6"><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Soft-close concealed hinge, full overlay</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">Pack of 2 · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹220</span> demo price</span></li></ul>
+<p style="display:flex;flex-wrap:wrap;gap:{{ L.linkGap }};margin:6px 0 0"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop cabinet hardware<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a></p>
+</div>
+
+<div data-chapter="2" aria-hidden="{{ t2.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t2.o }};transform:{{ t2.t }};visibility:{{ t2.vis }};pointer-events:{{ t2.pe }}">
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">02 <span style="font-weight:500">/ 05</span></p></sc-if>
+<h2 style="margin:0;font-size:{{ L.h2 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance"><span style="display:block">Slides, handles,</span> <span style="display:block">a tray</span></h2>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">Slides carry the drawer, a bar handle pulls it, and a tray keeps the inside in order.</p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapM }}px;padding:0;max-width:{{ L.listW }}px;border-bottom:1px solid #9fb4b6"><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Cabinet bar handle, 160 mm centres</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">Pack of 5 · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹450</span> demo price</span></li><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Cutlery tray for 450 mm drawer</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">1 piece · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹650</span> demo price</span></li></ul>
+<p style="display:flex;flex-wrap:wrap;gap:{{ L.linkGap }};margin:6px 0 0"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop cabinet hardware<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop kitchen organisers<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a></sc-if></p>
+</div>
+
+<div data-chapter="3" aria-hidden="{{ t3.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t3.o }};transform:{{ t3.t }};visibility:{{ t3.vis }};pointer-events:{{ t3.pe }}">
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">03 <span style="font-weight:500">/ 05</span></p></sc-if>
+<h2 style="margin:0;font-size:{{ L.h2 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance">Water in, towels up</h2>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">An elbow and a braided hose bring the supply to the tap. On the wall, a pair of brackets holds the shelf and a rail holds the towel.</p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapM }}px;padding:0;max-width:{{ L.listW }}px;border-bottom:1px solid #9fb4b6"><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">CPVC elbow 90°, 20 mm</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">Pack of 10 · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹160</span> demo price</span></li><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Braided connection hose, 450 mm</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">1 piece · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹120</span> demo price</span></li><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Shelf bracket, 200 × 250 mm</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">1 pair · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹260</span> demo price</span></li><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Towel rail, 600 mm</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">1 piece · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹780</span> demo price</span></li></ul>
+<p style="display:flex;flex-wrap:wrap;gap:{{ L.linkGap }};margin:6px 0 0"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop plumbing fittings<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop storage and shelving<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop bathroom accessories<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a></sc-if></p>
+</div>
+
+<div data-chapter="4" aria-hidden="{{ t4.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t4.o }};transform:{{ t4.t }};visibility:{{ t4.vis }};pointer-events:{{ t4.pe }}">
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">04 <span style="font-weight:500">/ 05</span></p></sc-if>
+<h2 style="margin:0;font-size:{{ L.h2 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance">Fifty means fifty</h2>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">A pack says how many pieces are in it, and the price is for the whole pack. Here is one pack of hex bolts, counted out.</p>
+<p style="display:flex;align-items:baseline;gap:14px;margin:0;margin-top:{{ L.gapM }}px"><span style="flex:none;min-width:1.46em;text-align:right;font-size:{{ L.count }}px;line-height:.9;font-weight:800;font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums">{{ count }}</span><span style="font-size:{{ L.rowName }}px;line-height:1.25;font-weight:650;color:#ffffff">{{ countLabel }}</span></p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapM }}px;padding:0;max-width:{{ L.listW }}px;border-bottom:1px solid #9fb4b6"><li style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:{{ L.li }};border-top:1px solid #9fb4b6;font-stretch:{{ L.rowStretch }}"><span style="font-size:{{ L.rowName }}px;line-height:1.3;font-weight:650">Hex bolt M8 × 40 mm, zinc plated</span><span style="flex:none;font-size:{{ L.rowPack }}px;line-height:1.3;color:#d5eae7;white-space:nowrap">Pack of 50 · <span style="font-size:{{ L.rowName }}px;font-weight:750;color:#ffffff">₹240</span> demo price</span></li></ul>
+<p style="display:flex;flex-wrap:wrap;gap:{{ L.linkGap }};margin:6px 0 0"><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:{{ L.linkFont }}px;font-weight:650;font-stretch:{{ L.linkStretch }};color:#ffffff;text-underline-offset:4px;white-space:nowrap">Shop fasteners and fixings<svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></a></p>
+</div>
+
+<div data-chapter="5" aria-hidden="{{ t5.hid }}" style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:{{ L.just }};opacity:{{ t5.o }};transform:{{ t5.t }};visibility:{{ t5.vis }};pointer-events:{{ t5.pe }}">
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><p style="margin:0;margin-bottom:{{ L.gapS }}px;font-size:{{ L.num }}px;line-height:1;font-weight:750;font-stretch:112%;color:#d5eae7">05 <span style="font-weight:500">/ 05</span></p></sc-if>
+<h2 style="margin:0;font-size:{{ L.h2 }}px;line-height:.96;font-weight:800;font-stretch:118%;letter-spacing:-.035em;text-wrap:balance">What are you fitting out?</h2>
+<p style="margin:0;margin-top:{{ L.gapM }}px;max-width:29em;font-size:{{ L.body }}px;line-height:1.45;color:#d5eae7">Choose one and the fittings for it light up.</p>
+<div role="group" aria-label="What are you fitting out?" style="display:flex;flex-wrap:wrap;gap:{{ L.segGap }}px;margin-top:{{ L.gapM }}px"><button type="button" aria-pressed="{{ s.all.on }}" onClick="{{ s.all.pick }}" style="min-height:48px;padding:0;padding-left:{{ L.segPad }}px;padding-right:{{ L.segPad }}px;border:2px solid #9fb4b6;border-color:{{ s.all.line }};border-radius:0;background:{{ s.all.bg }};color:{{ s.all.fg }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:{{ L.segFont }}px;font-weight:700;cursor:pointer">Everything</button><button type="button" aria-pressed="{{ s.home.on }}" onClick="{{ s.home.pick }}" style="min-height:48px;padding:0;padding-left:{{ L.segPad }}px;padding-right:{{ L.segPad }}px;border:2px solid #9fb4b6;border-color:{{ s.home.line }};border-radius:0;background:{{ s.home.bg }};color:{{ s.home.fg }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:{{ L.segFont }}px;font-weight:700;cursor:pointer">A home</button><button type="button" aria-pressed="{{ s.office.on }}" onClick="{{ s.office.pick }}" style="min-height:48px;padding:0;padding-left:{{ L.segPad }}px;padding-right:{{ L.segPad }}px;border:2px solid #9fb4b6;border-color:{{ s.office.line }};border-radius:0;background:{{ s.office.bg }};color:{{ s.office.fg }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:{{ L.segFont }}px;font-weight:700;cursor:pointer">An office</button><button type="button" aria-pressed="{{ s.project.on }}" onClick="{{ s.project.pick }}" style="min-height:48px;padding:0;padding-left:{{ L.segPad }}px;padding-right:{{ L.segPad }}px;border:2px solid #9fb4b6;border-color:{{ s.project.line }};border-radius:0;background:{{ s.project.bg }};color:{{ s.project.fg }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:{{ L.segFont }}px;font-weight:700;cursor:pointer">A project</button></div>
+<p aria-live="polite" style="margin:14px 0 0;max-width:29em;min-height:3em;font-size:{{ L.noteFont }}px;line-height:1.5;font-weight:600;color:#ffffff">{{ note }}</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:{{ L.gapS }}px"><a href="#products" onClick="{{ go.products }}" style="display:inline-flex;align-items:center;min-height:{{ L.btn }}px;padding:0;padding-left:{{ L.btnPad }}px;padding-right:{{ L.btnPad }}px;font-size:{{ L.btnFont }}px;font-weight:750;text-decoration:none;background:#ff6b42;color:#06282d">Browse products</a><span style="display:inline-flex;align-items:center;gap:10px;font-size:{{ L.linkFont }}px;font-weight:600;color:#ffffff"><svg aria-hidden="true" viewBox="0 0 16 22" style="flex:none;width:14px;height:20px;animation:{{ cue }}"><path d="M8 1v18M2 13l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>Keep scrolling for categories and products</span></div>
+</div>
+
+</div>
+
+<p style="position:absolute;left:{{ L.tx }}px;top:{{ L.noteT }}px;width:{{ L.noteW }}px;z-index:8;margin:0;font-size:14px;line-height:1.3;font-stretch:{{ L.noteStretch }};color:#d5eae7">Demo products: names, codes and prices are made up, and none of them is delivered.</p>
+
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:0;bottom:0;z-index:6;box-sizing:border-box;width:100%;height:76px;background:#00464e;display:flex;align-items:center;gap:28px;padding:0 200px 0 40px">
+<div style="display:flex;gap:8px">
+<button type="button" aria-disabled="{{ backHid }}" onClick="{{ go.back }}" style="display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border:2px solid #9fb4b6;border-radius:0;background:transparent;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px;font-weight:650;border-color:{{ backLine }};color:{{ backFg }};cursor:{{ backCur }}"><svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px"><path d="M10 1L2 9l8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>Back</button>
+<button type="button" onClick="{{ go.next }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:46px;padding:0 12px 0 16px;border:2px solid #9fb4b6;border-radius:0;background:transparent;font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:16px;font-weight:650;color:#ffffff;cursor:pointer">{{ nextLabel }}<svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px;transform:{{ nextTurn }}"><path d="M2 1l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg></button>
+</div>
+<nav aria-label="Chapters" style="flex:1;display:flex;align-items:center;gap:4px">
+<sc-for list="{{ rail }}" as="m" hint-placeholder-count="6"><button type="button" aria-current="{{ m.cur }}" onClick="{{ m.go }}" style="position:relative;flex:1 1 0;min-width:0;height:60px;display:flex;align-items:center;gap:8px;padding:6px 2px 0;border:0;border-radius:0;background:transparent;color:{{ m.fg }};font-family:Archivo,'Arial Narrow',Arial,sans-serif;font-size:15px;font-weight:{{ m.weight }};text-align:left;white-space:nowrap;cursor:pointer"><span style="position:absolute;left:0;top:-8px;width:100%;height:{{ m.lineH }};background:{{ m.line }}"></span><span style="font-variant-numeric:tabular-nums">{{ m.num }}</span> <span>{{ m.label }}</span></button></sc-for>
+</nav>
+</div></sc-if>
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;bottom:0;z-index:6;box-sizing:border-box;width:100%;height:66px;background:#00464e;display:flex;align-items:center;gap:4px;padding:0 8px">
+<button type="button" aria-label="Back one chapter" aria-disabled="{{ backHid }}" onClick="{{ go.back }}" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:2px solid #9fb4b6;border-radius:0;background:transparent;border-color:{{ backLine }};color:{{ backFg }};cursor:{{ backCur }}"><svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px"><path d="M10 1L2 9l8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg></button>
+<nav aria-label="Chapters" style="position:relative;flex:1;align-self:stretch;display:flex">
+<p aria-hidden="true" style="position:absolute;left:0;top:9px;width:100%;margin:0;text-align:center;font-size:14px;line-height:1;font-weight:700;color:#ffffff;white-space:nowrap;pointer-events:none">{{ curNum }} {{ curLabel }}</p>
+<sc-for list="{{ rail }}" as="m" hint-placeholder-count="6"><button type="button" aria-label="{{ m.aria }}" aria-current="{{ m.cur }}" onClick="{{ m.go }}" style="flex:1 1 0;min-width:44px;display:flex;align-items:center;justify-content:center;padding:24px 0 0;border:0;border-radius:0;background:transparent;cursor:pointer"><span style="box-sizing:border-box;width:13px;height:13px;border:2px solid #9fb4b6;border-color:{{ m.edge }};background:{{ m.dot }}"></span></button></sc-for>
+</nav>
+<button type="button" aria-label="{{ nextAria }}" onClick="{{ go.next }}" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:2px solid #9fb4b6;border-radius:0;background:transparent;color:#ffffff;cursor:pointer"><svg aria-hidden="true" viewBox="0 0 12 18" style="width:10px;height:16px;transform:{{ nextTurn }}"><path d="M2 1l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg></button>
+</div></sc-if>
+
+</div>
+</section>
+
+<sc-if value="{{ live }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="height:16px;background:linear-gradient(180deg,#b98d57 0 14.3%,#8a6238 14.3% 28.6%,#f1dfbd 28.6% 42.9%,#8a6238 42.9% 57.1%,#f1dfbd 57.1% 71.4%,#8a6238 71.4% 85.7%,#b98d57 85.7%)"></div>
+<div style="background:#eaf1f0;color:#06282d">
+<section id="categories" ref="{{ secRef.categories }}" style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.padCat }}">
+<h2 tabindex="-1" style="margin:0;font-size:{{ L.s2 }}px;line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance">Eight categories, one store</h2>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:{{ L.catCols }};border-top:3px solid #00525b;border-left:1px solid #9fb4b6">
+<sc-for list="{{ cats }}" as="k" hint-placeholder-count="8"><li style="border-right:1px solid #9fb4b6;border-bottom:1px solid #9fb4b6"><a href="#products" onClick="{{ go.products }}" style="display:flex;flex-direction:{{ L.catDir }};align-items:{{ L.catAlign }};gap:{{ L.catGap }};box-sizing:border-box;height:100%;min-height:{{ L.catMinH }}px;padding:{{ L.catPad }};font-size:16px;line-height:1.25;font-weight:650;color:#06282d;text-decoration:none"><svg viewBox="0 0 100 100" aria-hidden="true" style="flex:none;width:{{ L.catIcon }}px;height:{{ L.catIcon }}px;color:#00525b"><use href="{{ k.ref }}"></use></svg><span>{{ k.name }}</span><span style="display:inline-flex;margin:{{ L.catArrow }};color:#00525b"><svg aria-hidden="true" viewBox="0 0 20 14" style="flex:none;width:18px;height:12px"><path d="M1 7h16M12 1.5L18 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></span></a></li></sc-for>
+</ul>
+</section>
+<section id="products" ref="{{ secRef.products }}" style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.pad }}">
+<h2 tabindex="-1" style="margin:0;font-size:{{ L.s2 }}px;line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance">See what is in the pack</h2>
+<p style="margin:14px 0 0;max-width:42em;color:#36565a">Each picture draws as many pieces as one pack holds; the orange ones are the fittings of the cabinet above. These are demo products: names, codes and prices are made up, and none of them is delivered.</p>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(155px,22%),1fr));row-gap:36px;column-gap:{{ L.gapG }}px">
+<sc-for list="{{ products }}" as="p" hint-placeholder-count="8"><li style="display:flex;flex-direction:column">
+<a href="#products" onClick="{{ go.products }}" style="display:block;color:#06282d;text-decoration:none">
+<span style="display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2%;aspect-ratio:1.15;box-sizing:border-box;padding:7%;background-color:#00525b;background-image:radial-gradient(circle,#00323a 0 2.5px,rgba(0,50,58,0) 3.5px);background-size:30px 30px;color:{{ p.ink }}"><sc-for list="{{ p.units }}" as="u" hint-placeholder-count="2"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:{{ p.size }};aspect-ratio:1"><use href="{{ p.ref }}"></use></svg></sc-for></span>
+<span aria-hidden="true" style="display:block;height:12px;background:linear-gradient(180deg,#b98d57 0 14.3%,#8a6238 14.3% 28.6%,#f1dfbd 28.6% 42.9%,#8a6238 42.9% 57.1%,#f1dfbd 57.1% 71.4%,#8a6238 71.4% 85.7%,#b98d57 85.7%)"></span>
+<span style="display:block;margin-top:12px;font-size:15px;font-weight:600;color:#36565a">{{ p.pack }}</span>
+<span style="display:block;margin-top:2px;min-height:{{ L.nameMin }};font-size:18px;line-height:1.3;font-weight:650;text-decoration:underline;text-decoration-color:#9fb4b6;text-underline-offset:4px">{{ p.name }}</span>
+</a>
+<p style="margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px"><span style="font-size:{{ L.price }}px;line-height:1.2;font-weight:800;font-stretch:112%;letter-spacing:-.02em">{{ p.price }}</span><span style="font-size:15px;color:#36565a;white-space:nowrap">demo price</span></p>
+<sc-if value="{{ p.inStory }}" hint-placeholder-val="{{ true }}"><p style="margin:auto 0 0"><a href="#top" onClick="{{ p.back }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:650;color:#00525b;text-underline-offset:4px">{{ p.where }}</a></p></sc-if>
+</li></sc-for>
+</ul>
+</section>
+<section id="bulk" ref="{{ secRef.bulk }}" style="background-color:#00525b;background-image:radial-gradient(circle,#00323a 0 2.5px,rgba(0,50,58,0) 3.5px);background-size:30px 30px;color:#ffffff">
+<div style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.pad }};display:flex;flex-wrap:wrap;align-items:center;gap:40px 80px">
+<div style="flex:1 1 340px;min-width:0"><h2 tabindex="-1" style="margin:0;font-size:{{ L.s2 }}px;line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance">Buying for a project? Send one list.</h2><p style="margin:18px 0 28px;max-width:36em;font-size:18px;color:#d5eae7">Get one quotation to review, instead of buying item by item. You sign in to send the list, and nothing is charged until you accept a quotation and pay for the order.</p><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:54px;padding:0 26px;font-size:17px;font-weight:750;text-decoration:none;background:#ff6b42;color:#06282d">Request a bulk quote</a></div>
+<div style="flex:1 1 340px;min-width:0;box-sizing:border-box;background:#eaf1f0;color:#06282d;padding:{{ L.card }};border-bottom:12px solid #b98d57"><h3 style="margin:0 0 8px;font-size:20px;font-weight:750;font-stretch:112%;letter-spacing:-.01em">An example list</h3><ul style="list-style:none;margin:0;padding:0;font-size:17px"><li style="display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid #9fb4b6"><span>Hex bolt M8 × 40 mm, zinc plated</span><span style="white-space:nowrap;font-weight:700">20 packs</span></li><li style="display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid #9fb4b6"><span>Stainless steel butt hinge, 100 mm</span><span style="white-space:nowrap;font-weight:700">50 packs</span></li><li style="display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid #9fb4b6"><span>Shelf bracket, 200 × 250 mm</span><span style="white-space:nowrap;font-weight:700">24 pairs</span></li><li style="display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid #9fb4b6"><span>Hydraulic door closer, silver finish</span><span style="white-space:nowrap;font-weight:700">6 pieces</span></li></ul><p style="margin:16px 0 0;font-size:15px;color:#36565a">Demo products. Prices are stated in the quotation.</p></div>
+</div>
+</section>
+<section id="help" ref="{{ secRef.help }}" style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.pad }}">
+<h2 tabindex="-1" style="margin:0;font-size:{{ L.s2 }}px;line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance">Before you order</h2>
+<ul style="list-style:none;margin:0;margin-top:{{ L.gapL }}px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 24px"><li style="border-top:3px solid #00525b;padding-top:14px"><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:21px;font-weight:700;color:#00525b">Delivery</a><p style="margin:4px 0 0;font-size:16px;line-height:1.5;color:#36565a">Check your PIN code to see which delivery methods serve it.</p></li><li style="border-top:3px solid #00525b;padding-top:14px"><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:21px;font-weight:700;color:#00525b">Returns and refunds</a><p style="margin:4px 0 0;font-size:16px;line-height:1.5;color:#36565a">How a return is asked for and how it is decided.</p></li><li style="border-top:3px solid #00525b;padding-top:14px"><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:21px;font-weight:700;color:#00525b">Help</a><p style="margin:4px 0 0;font-size:16px;line-height:1.5;color:#36565a">How to find products and how prices are shown.</p></li><li style="border-top:3px solid #00525b;padding-top:14px"><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:21px;font-weight:700;color:#00525b">Contact</a><p style="margin:4px 0 0;font-size:16px;line-height:1.5;color:#36565a">How to reach the store once it opens.</p></li></ul>
+</section>
+</div>
+</sc-if>
+</main>
+<sc-if value="{{ live }}" hint-placeholder-val="{{ true }}">
+<footer style="background:#06282d;color:#ffffff">
+<nav aria-label="Footer" style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.padFoot }};display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px 20px"><div><h2 style="margin:0 0 6px;font-size:17px;font-weight:750;font-stretch:112%">Shop</h2><ul style="list-style:none;margin:0;padding:0"><li><a href="#categories" onClick="{{ go.categories }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">All categories</a></li><li><a href="#products" onClick="{{ go.products }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Collections</a></li><li><a href="#products" onClick="{{ go.products }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Brands</a></li></ul></div><div><h2 style="margin:0 0 6px;font-size:17px;font-weight:750;font-stretch:112%">Business buyers</h2><ul style="list-style:none;margin:0;padding:0"><li><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Request a bulk quote</a></li><li><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Business purchasing</a></li><li><a href="#bulk" onClick="{{ go.bulk }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Apply for an account</a></li></ul></div><div><h2 style="margin:0 0 6px;font-size:17px;font-weight:750;font-stretch:112%">Support</h2><ul style="list-style:none;margin:0;padding:0"><li><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Help</a></li><li><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Contact</a></li><li><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Returns and refunds</a></li></ul></div><div><h2 style="margin:0 0 6px;font-size:17px;font-weight:750;font-stretch:112%">About this site</h2><ul style="list-style:none;margin:0;padding:0"><li><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Privacy</a></li><li><a href="#help" onClick="{{ go.help }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Terms of use</a></li><li><a href="#top" onClick="{{ go.top }}" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#d5eae7;font-size:16px;text-decoration:none">Back to the cabinet</a></li></ul></div></nav>
+<p style="box-sizing:border-box;width:100%;max-width:1360px;margin:0 auto;padding:{{ L.padNote }};font-size:15px;line-height:1.5;color:#d5eae7">Demonstration build. KP stands for Krishna Ply. Demo products: names, codes and prices are made up, and none of them is delivered. Payments are simulated: no money moves.</p>
+</footer>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"at":{"editor":null,"default":null},"compact":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 0, seg: 'all', tick: 0, reduced: false, menu: false, msg: '', flash: false };
+    this.root = null;
+    this.sec = {};
+    this.live = false;
+    this.wide = true;
+    this.H = 900;
+    this.hH = 72;
+    this.px = 0; this.py = 0; this.tx = 0; this.ty = 0;
+    this.clock = 0; this.raf = 0; this.last = 0; this.wake = 0; this.flashEnd = 0;
+    this.goal = null; this.goalY = 0; this.goalAt = 0; this.msgY = 0; this.asked = false; this.curWas = 0;
+    this.box = null; this.boxAt = 0;
+    this.rootRef = (el) => { this.root = el; };
+    this.catBtn = null; this.msgT = 0; this.msgIn = true; this.held = false;
+    this.catRef = (el) => { this.catBtn = el; };
+    this.secRef = {};
+    ['categories', 'products', 'bulk', 'help'].forEach((k) => {
+      this.secRef[k] = (el) => { this.sec[k] = el; };
+    });
+
+    // Scroll: a short hold at the start, then five chapters, each a flight and a rest (in screens).
+    this.R0 = 0.1; this.FL = 0.82; this.RS = 0.3; this.CH = 1.12;
+    this.STORY = this.R0 + 5 * this.CH;
+
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : 0);
+    this.onScroll = () => {
+      if (!this.live || !this.root) return;
+      const y = this.root.scrollTop;
+      const p = this.pOf(y);
+      if (this.goal != null && Math.abs(y - this.goalY) < 3) this.goal = null;
+      this.keepKeys(this.curOf(this.state.reduced ? Math.round(p) : p));
+      const next = {};
+      if (p !== this.state.p) next.p = p;
+      if (this.state.msg && Math.abs(y - this.msgY) > 60) next.msg = '';
+      if (this.state.menu && Math.abs(y - this.msgY) > 60) { next.menu = false; this.leaveMenu(); }
+      if (next.p != null || next.msg != null || next.menu != null) this.setState(next);
+      this.wake = now();
+      this.kick();
+    };
+    this.onMove = (e) => {
+      if (!this.live || !this.wide || this.state.reduced) return;
+      const t = now();
+      if (!this.box || t - this.boxAt > 400) { this.box = e.currentTarget.getBoundingClientRect(); this.boxAt = t; }
+      const b = this.box;
+      this.tx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width - 0.5) * 2));
+      this.ty = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height - 0.5) * 2));
+      this.wake = t;
+      this.kick();
+    };
+    this.tickFn = (t) => {
+      this.raf = 0;
+      if (!this.live) return;
+      if (this.state.flash) {
+        if (t >= this.flashEnd) this.setState({ flash: false });
+        else this.kick();
+      }
+      if (this.state.reduced) return;
+      const dx = this.tx - this.px;
+      const dy = this.ty - this.py;
+      const turning = Math.abs(dx) + Math.abs(dy) > 0.004;
+      // the opening drifts for a few seconds after the last scroll or pointer move, then holds still
+      const drifting = this.state.p < 0.36 && t - this.wake < 8000;
+      if (!turning && !drifting) return;
+      if (t - this.last > 30) {
+        this.last = t;
+        this.clock = t / 1000;
+        this.px += dx * 0.14;
+        this.py += dy * 0.14;
+        this.setState({ tick: t });
+      }
+      this.kick();
+    };
+    this.toY = (y) => {
+      if (!this.live || !this.root) return;
+      this.root.scrollTo({ top: Math.max(0, Math.round(y)), behavior: this.state.reduced ? 'auto' : 'smooth' });
+    };
+    this.restY = (k) => (k <= 0 ? 0 : Math.round((this.R0 + k * this.CH - this.RS * 0.55) * this.H));
+    this.toChapter = (k) => {
+      const y = this.restY(k);
+      this.goal = k; this.goalY = y; this.goalAt = now();
+      this.toY(y);
+    };
+    // The chapter a press of Back or Next starts from: where an earlier press is still heading, or where the page is.
+    this.from = () => (this.goal != null && now() - this.goalAt < 2500 ? this.goal : this.cur());
+    this.toSection = (k, focus) => (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      this.goal = null;
+      if (this.state.menu) this.setState({ menu: false });
+      const el = this.sec[k];
+      if (!el) return;
+      this.toY(el.offsetTop - this.hH);
+      if (focus) { const h = el.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
+    };
+    this.go = {
+      top: (e) => { e.preventDefault(); this.goal = null; this.toY(0); },
+      categories: this.toSection('categories'),
+      cat: this.toSection('categories', true),
+      products: this.toSection('products'),
+      skip: this.toSection('products', true),
+      bulk: this.toSection('bulk'),
+      help: this.toSection('help'),
+      search: this.toSection('products'),
+      back: () => { this.toChapter(Math.max(0, this.from() - 1)); },
+      next: () => {
+        const k = this.from();
+        if (k >= 5) this.toSection('categories', true)(); else this.toChapter(k + 1);
+      },
+      menu: () => { this.msgY = this.root ? this.root.scrollTop : 0; this.setState({ menu: !this.state.menu, msg: '' }); },
+      // Sign in and the cart are not built in this mock-up: say so, and stay where the visitor is.
+      away: (e) => {
+        e.preventDefault();
+        this.msgY = this.root ? this.root.scrollTop : 0;
+        this.msgIn = !this.live || this.msgY < this.STORY * this.H;
+        this.setState({ msg: 'Sign in and the cart are not part of this demonstration.', menu: false });
+        // the line goes by itself after a while, as well as on a scroll or Escape
+        if (this.msgT) clearTimeout(this.msgT);
+        this.msgT = setTimeout(() => { this.msgT = 0; if (this.state.msg) this.setState({ msg: '' }); }, 7000);
+      },
+    };
+    this.onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (this.state.menu || this.state.msg) {
+          // the focus goes back to the button that opened the menu, never to nothing
+          if (this.state.menu && this.catBtn) this.catBtn.focus({ preventScroll: true });
+          this.setState({ menu: false, msg: '' });
+        }
+        return;
+      }
+      if (!this.live || !this.root) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const control = tag === 'BUTTON' || tag === 'A';
+      const inStory = this.root.scrollTop < this.STORY * this.H - 4;
+      if (e.key === 'Home') { e.preventDefault(); this.goal = null; this.toY(0); return; }
+      if (!inStory) return; // below the story the page scrolls as any page does
+      if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey && !control)) { e.preventDefault(); this.go.next(); }
+      else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey && !control)) { e.preventDefault(); this.go.back(); }
+    };
+    this.pick = {};
+    ['all', 'home', 'office', 'project'].forEach((k) => {
+      this.pick[k] = () => {
+        const pulse = this.live && !this.state.reduced;
+        this.flashEnd = now() + 260;
+        this.setState({ seg: k, flash: pulse });
+        this.kick();
+      };
+    });
+    this.NAMES = ['Start', 'Doors', 'Drawers', 'Sink and wall', 'Bolts', 'Your room'];
+    this.marks = this.NAMES.map((label, i) => ({ label: label, num: '0' + i, aria: 'Go to ' + label, go: () => this.toChapter(i) }));
+
+    this.TONES = {
+      on: { l: '#ff8f6d', m: '#ff6b42', d: '#d6532e' },
+      hi: { l: '#ffd9cc', m: '#ffb199', d: '#ff8f6d' },
+      steel: { l: '#dfe9e8', m: '#9fb4b6', d: '#5d7275' },
+    };
+    this.BOLT = {};
+    Object.keys(this.TONES).forEach((k) => {
+      const t = this.TONES[k];
+      this.BOLT[k] = 'linear-gradient(90deg,' + t.d + ' 0 18%,' + t.m + ' 18% 82%,' + t.d + ' 82%),linear-gradient(90deg,' + t.l + ' 0 34%,' + t.m + ' 34% 72%,' + t.d + ' 72%),repeating-linear-gradient(180deg,' + t.m + ' 0 0.055em,' + t.d + ' 0.055em 0.1em)';
+    });
+    // When each kind of fitting is the one in focus (orange), before the choice at the end lights them all.
+    this.FOCUS = {
+      hinge: [[0, 1.42]], slide: [[0, 2.3]], handle: [[0, 2.3]], pull: [[0, 0.3], [1.86, 2.3]], tray: [[0, 2.3]],
+      plumb: [[0, 3.3]], bracket: [[0, 3.3]], rail: [[0, 3.3]], bolt: [[0, 9]],
+    };
+    // The six kinds of fitting, as the store's categories name them, and which the choices leave out.
+    this.KIND = { hinge: 'cab', slide: 'cab', handle: 'cab', pull: 'cab', tray: 'kit', plumb: 'plu', bracket: 'sto', rail: 'bat', bolt: 'fas' };
+    this.OFF = { all: {}, home: {}, office: { kit: 1 }, project: { kit: 1, bat: 1 } };
+    this.NOTES = {
+      all: 'Six kinds of fitting in one cabinet and the wall behind it.',
+      home: 'Fittings, fixings and storage for repairs and improvements around the house.',
+      office: 'Upkeep supplies for offices, shops and commercial buildings.',
+      project: 'Pack quantities for projects, with quotations for larger orders.',
+    };
+
+    // Camera per chapter: yaw, pitch (degrees), zoom, the point looked at (x, height, z), pan (em).
+    this.CAM_WIDE = [
+      [31, 17, 0.74, 5, 7, 4.5, -1.18, 0.18],
+      [36, 14, 0.94, 6, 4.4, 5, 0.3, -0.43],
+      [27, 26, 1.15, 4, 5, 6, 1.0, 0.3],
+      [30, 16, 0.96, 5, 6.5, 3.5, -0.84, -0.35],
+      [13, 41, 0.67, 4.4, 2.5, 8, -0.45, 2.1],
+      [24, 34, 0.68, 4.6, 4.5, 6, -0.65, 0],
+    ];
+    this.CAM_COMPACT = [
+      [31, 17, 0.63, 5, 7, 4.5, -1.1, 0.03],
+      [40, 12, 1.25, 8.2, 4.7, 5.6, 0.2, 0.2],
+      [27, 28, 1.14, 3, 6.4, 7, 0.53, -0.45],
+      [30, 16, 0.79, 5, 7.2, 3.5, -0.8, -1],
+      [13, 50, 1.01, 3.4, 0.5, 10.4, -1.43, 1.2],
+      [24, 34, 0.8, 4.6, 5, 6, -0.37, 1.72],
+    ];
+    this.LAY_WIDE = {
+      H: 900, hH: 72, veil: 828, nameMin: '2.6em', redGap: 12, pull: -72, unit: 50, ax: '74%', ay: '50%', po: '74% 50%',
+      scrimA: 'linear-gradient(90deg,#00525b 0,#00525b 43%,rgba(0,82,91,0) 60%)', scrimB: 'none',
+      tx: 64, ty: 86, tw: 640, th: 696, just: 'center', eyebrow: 19, h1: 70, h2: 70, body: 19, count: 124, num: 22,
+      li: '11px 0', rowName: 17, rowPack: 15, rowStretch: '100%', listW: 600, linkGap: '0 20px', linkFont: 16, linkStretch: '88%',
+      segFont: 16, segGap: 8, noteFont: 17, gapS: 18, gapM: 24, gapB: 12, gapL: 32, gapG: 24, btn: 54, btnPad: 26, btnFont: 17, segPad: 20,
+      noteT: 790, noteW: 600, noteStretch: '100%', skipT: 840, skipR: 40, skipFont: 16,
+      s2: 44, price: 27, pad: '84px 40px', padCat: '72px 40px 0', card: '32px', padFoot: '48px 40px 36px', padNote: '0 40px 36px',
+      catCols: 'repeat(8,1fr)', catDir: 'column', catAlign: 'flex-start', catGap: '14px', catPad: '22px 14px 18px', catIcon: 60, catMinH: 172, catArrow: 'auto 0 0',
+    };
+    this.LAY_COMPACT = {
+      H: 844, hH: 108, veil: 736, nameMin: '3.9em', redGap: 2, pull: -108, unit: 24, ax: '50%', ay: '36%', po: '50% 36%',
+      scrimA: 'none', scrimB: 'linear-gradient(180deg,rgba(0,82,91,0) 0,rgba(0,82,91,0) 52%,#00525b 55%)',
+      tx: 16, ty: 462, tw: 358, th: 312, just: 'flex-start', eyebrow: 16, h1: 33, h2: 33, body: 16, count: 50, num: 16,
+      li: '6px 0', rowName: 15, rowPack: 14, rowStretch: '75%', listW: 358, linkGap: '0 18px', linkFont: 16, linkStretch: '100%',
+      segFont: 15, segGap: 4, noteFont: 16, gapS: 6, gapM: 10, gapB: 8, gapL: 22, gapG: 12, btn: 46, btnPad: 13, btnFont: 16, segPad: 7,
+      noteT: 113, noteW: 250, noteStretch: '84%', skipT: 109, skipR: 12, skipFont: 15,
+      s2: 30, price: 24, pad: '52px 16px', padCat: '44px 16px 0', card: '20px', padFoot: '40px 16px 28px', padNote: '0 16px 32px',
+      catCols: 'repeat(2,1fr)', catDir: 'row', catAlign: 'center', catGap: '10px', catPad: '0 6px 0 0', catIcon: 28, catMinH: 56, catArrow: '0 0 0 auto',
+    };
+
+    // Leader labels: chapter, the point of the scene each names, where its text stands (px from that point; with 'c'
+    // the text is centred over the end of the line, otherwise it stands to the side the line leans to).
+    this.LABELS = [
+      { id: 'a0', k: 0, at: 'hinge', d: [54, -110, 'c'] },
+      { id: 'a1', k: 0, at: 'slide0', d: [-90, 120] },
+      { id: 'a2', k: 0, at: 'handle0', d: [-150, 46] },
+      { id: 'a3', k: 0, at: 'elbow', d: [110, -14] },
+      { id: 'a4', k: 0, at: 'bolt0', d: [70, 44] },
+      { id: 'a5', k: 0, at: 'bracket', d: [70, -40] },
+      { id: 'b0', k: 1, at: 'cup', d: [-44, 118], dc: [-30, 70] },
+      { id: 'b1', k: 1, at: 'plate', d: [-150, -150], dc: [-10, -40, 'c'] },
+      { id: 'c0', k: 2, at: 'slide2', d: [-120, 90] },
+      { id: 'c1', k: 2, at: 'trayMid', d: [150, -130] },
+      { id: 'c2', k: 2, at: 'handle2', d: [80, 110] },
+      { id: 'd0', k: 3, at: 'elbow', d: [-70, 190] },
+      { id: 'd1', k: 3, at: 'hose', d: [112, 120] },
+      { id: 'd2', k: 3, at: 'bracket', d: [90, -30] },
+      { id: 'd3', k: 3, at: 'rail', d: [-56, 52] },
+      { id: 'e0', k: 4, at: 'pack', d: [4, -80] },
+      { id: 'f0', k: 5, at: 'cup', d: [70, -60], kind: 'cab', name: 'Cabinet hardware' },
+      { id: 'f1', k: 5, at: 'tray', d: [-130, -50], kind: 'kit', name: 'Kitchen organisers' },
+      { id: 'f2', k: 5, at: 'elbow', d: [80, 10], kind: 'plu', name: 'Plumbing fittings' },
+      { id: 'f3', k: 5, at: 'bracket', d: [80, -40], kind: 'sto', name: 'Storage and shelving' },
+      { id: 'f4', k: 5, at: 'rail', d: [-130, -40], kind: 'bat', name: 'Bathroom accessories' },
+      { id: 'f5', k: 5, at: 'sheet', d: [-56, 6], kind: 'fas', name: 'Fasteners and fixings' },
+    ];
+
+    const size = { 1: '72%', 2: '46%', 10: '17%', 50: '8%' };
+    this.products = [
+      ['hinge', 2, 'Pack of 2', 'Stainless steel butt hinge, 100 mm', '₹180', 0],
+      ['bolt', 50, 'Pack of 50', 'Hex bolt M8 × 40 mm, zinc plated', '₹240', 4],
+      ['cup', 2, 'Pack of 2', 'Soft-close concealed hinge, full overlay', '₹220', 1],
+      ['elbow', 10, 'Pack of 10', 'CPVC elbow 90°, 20 mm', '₹160', 3],
+      ['tray', 1, '1 piece', 'Cutlery tray for 450 mm drawer', '₹650', 2],
+      ['bracket', 2, '1 pair', 'Shelf bracket, 200 × 250 mm', '₹260', 3],
+      ['rail', 1, '1 piece', 'Towel rail, 600 mm', '₹780', 3],
+      ['closer', 1, '1 piece', 'Hydraulic door closer, silver finish', '₹1,250', 0],
+    ].map((r) => ({
+      ref: '#kp-' + r[0], units: Array.from({ length: r[1] }, (_, i) => i), size: size[r[1]], pack: r[2], name: r[3], price: r[4],
+      ink: r[5] ? '#ff6b42' : '#dfe9e8', inStory: r[5] > 0, where: r[5] ? 'In the cabinet: 0' + r[5] + ' ' + this.NAMES[r[5]] : '',
+      back: (e) => { e.preventDefault(); this.toChapter(r[5]); },
+    }));
+    this.cats = [
+      ['hinge', 'Door & window'], ['cup', 'Cabinet & furniture'], ['tray', 'Kitchen'], ['elbow', 'Plumbing'],
+      ['bolt', 'Fasteners'], ['rail', 'Bathroom'], ['bracket', 'Storage'], ['closer', 'Office'],
+    ].map((r) => ({ ref: '#kp-' + r[0], name: r[1] }));
+  }
+
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.onMq = () => { this.setState({ reduced: this.mq.matches }); this.kick(); };
+      if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+      if (this.mq.matches) this.setState({ reduced: true });
+    }
+    this.wake = typeof performance !== 'undefined' ? performance.now() : 0;
+    if (this.root && this.root.scrollTop > 0) { this.asked = true; this.onScroll(); }
+    this.kick();
+  }
+
+  // The page scrolls inside this element, so the keys reach it only while the focus is inside it. The focus is
+  // never taken from anything outside: it is moved to this element only when the visitor scrolls it for the
+  // first time with nothing focused, and when a link that had the focus belongs to a chapter that has left.
+  keepKeys(cur) {
+    if (!this.root || typeof document === 'undefined') return;
+    const a = document.activeElement;
+    if (!a || a === document.body) {
+      // "held" covers the browser dropping the focus itself, when the chapter of the focused link is hidden a
+      // moment before the next chapter counts as the current one
+      if (!this.asked || this.held) this.root.focus({ preventScroll: true });
+      this.held = false;
+    } else {
+      const b = a !== this.root && this.root.contains(a) && a.closest ? a.closest('[data-chapter]') : null;
+      this.held = !!b;
+      if (b && cur !== this.curWas && Number(b.getAttribute('data-chapter')) !== cur) { this.root.focus({ preventScroll: true }); this.held = false; }
+    }
+    this.asked = true;
+    this.curWas = cur;
+  }
+
+  // A menu that closes by itself must not take the focus away with it.
+  leaveMenu() {
+    if (!this.root || typeof document === 'undefined') return;
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#kp-menu')) this.root.focus({ preventScroll: true });
+  }
+
+  componentWillUnmount() {
+    if (this.msgT) clearTimeout(this.msgT);
+    this.msgT = 0;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+  }
+
+  kick() {
+    if (!this.raf && this.live && typeof requestAnimationFrame === 'function') this.raf = requestAnimationFrame(this.tickFn);
+  }
+
+  // Scroll position to progress: flights are eased, rests hold a key frame still.
+  pOf(y) {
+    const u = y / this.H - this.R0;
+    if (u <= 0) return 0;
+    const i = Math.floor(u / this.CH);
+    if (i >= 5) return 5;
+    const t = Math.min(1, (u - i * this.CH) / this.FL);
+    return i + t * t * (3 - 2 * t);
+  }
+
+  // Which chapter's text is showing.
+  cur() {
+    return this.curOf(this.pNow == null ? 0 : this.pNow);
+  }
+
+  curOf(p) {
+    return p < 0.2 ? 0 : Math.min(5, Math.floor(p - 0.2) + 1);
+  }
+
+  // Every part's place at progress p. cam is the chapter camera (yaw, pitch, zoom): parts come from, and leave to,
+  // places off the stage that are worked out from it. Nothing is ever faded: a part is solid or hidden.
+  scene(p, amb, cam) {
+    const v = {};
+    const A = {};
+    const OA = 108;
+    const FT = 0.26;
+    const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+    const w = (a, b) => cl((p - a) / (b - a));
+    const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const soft = (t) => 1 - Math.pow(1 - t, 3.4);
+    const r = (x) => Math.round(x * 1000) / 1000;
+    const ck = this.clock;
+    const bob = (i) => (amb ? Math.sin(ck * 0.9 + i * 1.7) * 0.14 * amb : 0);
+    const yw = (cam[0] * Math.PI) / 180;
+    const pt = (cam[1] * Math.PI) / 180;
+    const cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt), zm = cam[2];
+    // A move of so many em on the screen: to the right, downwards, towards the camera.
+    const off = (rx, dn, tw) => [(rx * cy - dn * sp * sy - tw * cp * sy) / zm, (-dn * cp + tw * sp) / zm, (rx * sy + dn * sp * cy + tw * cp * cy) / zm];
+    const put = (name, x, y, z, vis, more, child) => {
+      v[name] = { t: 'translate3d(' + r(x) + 'em,' + r(-y) + 'em,' + r(z) + 'em)' + (more || ''), vis: vis ? (child ? 'inherit' : 'visible') : 'hidden' };
+    };
+    const opening = p < 0.5;
+    const exit = (i) => eio(w(0.06 + 0.02 * i, 0.24 + 0.02 * i)); // the later chapters' parts step off the stage, one after another
+
+    // The carcass closes up and settles on the floor.
+    const e0 = 1 - eio(w(0.04, 0.36));
+    const g0 = 1 - eio(w(0.04, 0.4));
+    const CY = 0.8 * g0, CZ = 1.6 * g0;
+    const C = (x, y, z) => [x, y + CY, z + CZ];
+    put('cab', 0, CY, CZ, true);
+    put('sl', -2.0 * e0, bob(1) * e0, 0.1, true, '', true);
+    put('sr', 8.7 + 2.0 * e0, bob(2) * e0, 0.1, true, '', true);
+    put('bt', 0.3, 1.0 - 0.6 * e0, 0.1, true, '', true);
+    put('bk', 0.3, 1.3 + 0.4 * e0, 0.1 - 1.2 * e0, true, '', true);
+    put('dv', 4.35, 1.3 + (1.5 + bob(3)) * e0, 0.3, true, '', true);
+
+    // The door stands open beside the carcass, takes its hinges, hangs, swings, and shuts softly.
+    const d0 = 1 - eio(w(0.05, 0.34));
+    const hang = eio(w(0.72, 0.82));
+    const open = OA - 56 * Math.sin(Math.PI * eio(w(0.84, 0.985))) - OA * soft(w(1.03, 1.32))
+      + OA * eio(w(2.26, 2.46)) - OA * soft(w(3.07, 3.29)) + OA * eio(w(4.2, 4.6));
+    const ddx = (0.2 + 1.8 * d0) * (1 - hang);
+    const ddz = (0.45 + 0.95 * d0) * (1 - hang);
+    put('dr', 8.98 + ddx, 1.02 + bob(4) * d0, 5.52 + ddz, true, ' rotateY(' + r(open) + 'deg)', true);
+    put('hd', -3.56, 2.3, FT, open < 66, '', true);
+    const HY = [2.12, 7.08];
+    const taken = p >= 0.82;
+    v.hu = { vis: taken ? 'hidden' : 'inherit' };
+    const shut = p > 1 && open < 1;
+    const rad = (Math.min(open, 90) * Math.PI) / 180;
+    for (let i = 0; i < 2; i++) {
+      const q = w(0.36 + 0.1 * i, 0.62 + 0.1 * i);
+      const f = 1 - eio(q);
+      // once the carcass has closed, each hinge waits well clear of it (one above, one out in front), so that its
+      // flight to the cabinet side is plain to see
+      const far = 1 - d0;
+      const hx = 8.7 + (-0.5 + 2.1 * d0 - (i ? 0.4 : 1.7) * far) * f;
+      const hy = HY[i] + ((i ? 0.5 : -0.3) + bob(16 + i) + (i ? 2.7 : -0.9) * far) * f;
+      const hz = 5.5 + (3.0 - 0.8 * d0 + (i ? -0.6 : 1.9) * far) * f;
+      put('hp' + (i + 1), hx, hy, hz, !shut, ' rotateY(' + r(34 * f) + 'deg) rotateZ(' + r((i ? -16 : 14) * f) + 'deg)', true);
+      // the arm draws back into the cabinet as the door closes
+      v['ha' + (i + 1)] = { t: 'translate3d(0,0,' + r(p < 0.84 ? 0 : -0.8 * (1 - Math.sin(rad))) + 'em)', vis: p < 0.9 || open > 20 ? 'inherit' : 'hidden' };
+      put('hc' + (i + 1), -0.62, HY[i] - 1.02, 0, taken, '', true);
+      if (i === 1) A.hinge = C(hx - 0.1, hy, hz + 0.2);
+    }
+    const orad = (open * Math.PI) / 180;
+    A.cup = C(8.98 + ddx - 0.62 * Math.cos(orad), 7.08, 5.52 + ddz + 0.62 * Math.sin(orad)); // on the door, wherever it stands
+    A.plate = C(8.7, 7.44, 4.5);
+
+    // Drawers ride in on their slides; the top one stays out for the tray.
+    const DY = [6.58, 3.8, 1.02];
+    const GY = [0.71, 1.28, 1.28];
+    const SY = [0.48, 0.56, 0.56];
+    const DZ = [3.6, 4.5, 5.4];
+    const pullTop = 2.9 * ((p > 1.2 ? 1 : 0) - eio(w(2.04, 2.26))) + 1.6 * eio(w(4.3, 4.7));
+    const pullMid = 1.1 * ((p > 1.2 ? 1 : 0) - eio(w(2.04, 2.26)));
+    const PULL = [pullTop, pullMid, 0];
+    const dWin = [[1.58, 1.84], [1.49, 1.75], [1.4, 1.66]];
+    const dp = [];
+    const home = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      let x = 0.02, y = DY[i], z = 5.52, vis = true;
+      if (opening) {
+        const o = exit(1 + i);
+        const X = off(1.5, 16, 2);
+        x += -0.3 + X[0] * o; y += bob(5 + i) + X[1] * o; z += DZ[i] + X[2] * o; vis = o < 1;
+      } else {
+        const q = w(dWin[i][0], dWin[i][1]);
+        const fa = 1 - eio(cl(q / 0.62)); // from off the stage to a place straight in front
+        const fb = 1 - eio(cl((q - 0.3) / 0.7)); // then straight in, on the slide
+        const N = off(2, 13, 1);
+        x += N[0] * fa; y += N[1] * fa; z += PULL[i] + 5.2 * fb + N[2] * fa; vis = q > 0;
+        home[i] = 1 - fb;
+        if (i === 0) put('sm', 0.29 + N[0] * fa, DY[0] + 0.38 + N[1] * fa, 0.75 + pullTop * 0.5 + 5.2 * fb + N[2] * fa, vis && pullTop > 0.05, '', true);
+      }
+      put('d' + (i + 1), x, y, z, vis, '', true);
+      dp.push([x, y, z]);
+      // the handle on its front
+      let gx = 1.28, gy = GY[i], gz = FT, gv = true, gr = '';
+      if (opening) gz += 1.4;
+      else {
+        const q = w(1.7 + 0.06 * (2 - i), 1.9 + 0.06 * (2 - i));
+        const f = 1 - eio(q);
+        const N = off(13, -1.5, 1.5);
+        gx += N[0] * f; gy += N[1] * f; gz += N[2] * f; gr = ' rotateZ(' + r(-40 * f) + 'deg)'; gv = q > 0;
+      }
+      put('g' + (i + 1), gx, gy, gz, gv, gr, true);
+      if (i === 2) { A.handle0 = C(x + gx + 0.95, y + gy + 0.09, z + gz + 0.5); A.handle2 = A.handle0; }
+      // the slide's cabinet member drops in from above, onto the divider
+      const sq = w(1.12 + 0.07 * i, 1.36 + 0.07 * i);
+      const sf = 1 - eio(sq);
+      const SN = off(0.5, -14, 0);
+      put('s' + (i + 1), 4.19 + SN[0] * sf, DY[i] + SY[i] + SN[1] * sf, 0.6 + SN[2] * sf, !opening && sq > 0, '', true);
+    }
+    if (opening) put('sm', 0, 0, 0, false, '', true);
+    A.slide0 = C(dp[1][0] + 0.3, dp[1][1] + 0.83, dp[1][2] - 2.2);
+    A.slide2 = C(0.32, DY[0] + 0.75, 5.52 + pullTop - 1.3);
+    {
+      let x = 0.66, y = 0.38, z = -4.3, vis = true;
+      if (opening) y += 1.2;
+      else { const q = w(1.86, 1.99); const f = 1 - soft(q); const N = off(0, -13, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('tr', x, y, z, vis, '', true);
+      // labels name the tray where it rests, not where it flies
+      A.tray = C(dp[0][0] + 2.26, dp[0][1] + 0.82, dp[0][2] - 1.1);
+      A.trayMid = C(dp[0][0] + 2.235, dp[0][1] + 0.82, dp[0][2] - 2.8);
+    }
+
+    // Worktop with sink and tap, then the supply under it.
+    {
+      let x = -0.2, y = 8.2, z = 0, vis = true;
+      if (opening) { const o = exit(3); const X = off(0, -17, 0); x += X[0] * o; y += 2.0 + bob(9) + X[1] * o; z += X[2] * o; vis = o < 1; }
+      else { const q = w(2.06, 2.42); const f = 1 - eio(q); const N = off(0, -16, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('wt', x, y, z, vis, '', true);
+      A.wt = C(x, y, z + 5.9);
+      A.wtHome = C(-0.2, 8.2, 5.9);
+    }
+    {
+      let x = 0, y = 0, z = 0, vis = true;
+      if (opening) { const o = exit(2); const X = off(2, 16, 3); x = -0.5 + X[0] * o; y = 0.7 + bob(10) + X[1] * o; z = 2.8 + X[2] * o; vis = o < 1; }
+      else {
+        const q = w(2.34, 2.72);
+        const fa = 1 - eio(cl(q / 0.62));
+        const fb = 1 - eio(cl((q - 0.3) / 0.7));
+        const N = off(5, 12, 1);
+        x = N[0] * fa; y = N[1] * fa; z = 4.6 * fb + N[2] * fa;
+        vis = q > 0 && !(p > 3.3 && p < 4.2); // nothing to see while the door is shut
+      }
+      put('el', x, y, z, vis, '', true);
+      v.el.clip = 'inset(' + r(opening ? 0 : 100 * (1 - eio(w(2.76, 2.93)))) + '% 0 0 0)';
+      A.elbow = C(x + 7.25, y + 3.4, z + 3.9);
+      A.hose = C(x + 8.15, y + 6.2, z + 3.6);
+    }
+
+    // On the wall: brackets, the shelf on them, the towel rail.
+    for (let i = 0; i < 2; i++) {
+      let x = i ? 7.3 : 2.5, y = 10.6, z = 0, vis = true;
+      if (opening) { const o = exit(1); const X = off(0, -13, 0); x += X[0] * o; y += 2.1 + bob(11 + i) + X[1] * o; z += 0.8 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.26 + 0.07 * i, 2.54 + 0.07 * i); const f = 1 - eio(q); const N = off(0, -13, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('b' + (i + 1), x, y, z, vis);
+      if (i === 1) A.bracket = [x + 0.15, y + 1.0, z + 1.3];
+    }
+    {
+      let x = 1.6, y = 12.6, z = 0, vis = true;
+      if (opening) { const o = exit(0); const X = off(0, -13, 0); x += X[0] * o; y += 2.9 + bob(13) + X[1] * o; z += 0.8 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.56, 2.82); const f = 1 - eio(q); const N = off(0, -12, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('sh', x, y, z, vis);
+    }
+    {
+      let x = 0.6, y = 10.2, z = 0, vis = true;
+      if (opening) { const o = exit(2); const X = off(0, -13, 0); x += X[0] * o; y += 1.7 + bob(14) + X[1] * o; z += 0.5 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.6, 2.86); const f = 1 - eio(q); const N = off(16, 0, 0.5); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('tl', x, y, z, vis);
+      put('tw', 0, 0.22, 0, true, ' scale3d(1,' + r(opening ? 1 : Math.max(0.001, eio(w(2.86, 2.98)))) + ',1)', true);
+      A.rail = [x + 0.45, y + 0.1, z + 0.4];
+    }
+
+    // One pack of fifty: the sheet slides in, the pack arrives and tips, and the bolts land in five rows of ten.
+    put('bs', 0, 0, 9 * (1 - eio(w(3.04, 3.3))), p > 3.04);
+    const PX = 9.8, PZ = 12.4;
+    let tip = 0;
+    const kx = off(1, 15, 1);
+    const ko = opening ? exit(0) : 0;
+    if (opening) put('pk', 9.4 + kx[0] * ko, 0.2 + bob(15) + kx[1] * ko, 11.6 + kx[2] * ko, ko < 1, ' rotateZ(-14deg)');
+    else {
+      const q = w(3.1, 3.3);
+      const f = 1 - eio(q);
+      const N = off(3, 12, 0);
+      tip = eio(w(3.28, 3.4)) - eio(w(3.9, 3.99));
+      put('pk', PX + N[0] * f + 0.9 * tip, 0.03 + N[1] * f + 2.2 * tip, PZ + N[2] * f, q > 0, ' rotateZ(' + r(-118 * tip) + 'deg)');
+    }
+    A.pack = [PX + 0.7, 1.7, PZ + 0.5];
+    const mx = PX - 0.9, my = 2.4, mz = PZ + 0.5;
+    let count = 0;
+    const list = [];
+    for (let i = 0; i < 50; i++) {
+      const row = Math.floor(i / 10), col = i % 10;
+      const bx = -1.2 + 0.9 * col + (col >= 5 ? 0.3 : 0), bz = 7.5 + 1.45 * row;
+      let t;
+      let vis = 'visible';
+      if (opening) {
+        if (i >= 5 || ko >= 1) vis = 'hidden';
+        const x = 8.6 - 0.72 * i + kx[0] * ko, y = 0.3 + (i % 2) * 0.3 + bob(20 + i) + kx[1] * ko, z = 12.4 - 0.4 * (i % 2) + kx[2] * ko;
+        t = 'translate3d(' + r(x) + 'em,' + r(-y) + 'em,' + r(z) + 'em) rotateZ(' + (i % 2 ? 9 : -7) + 'deg)';
+        if (i === 2) A.bolt0 = [x, y + 0.5, z];
+      } else {
+        const t0 = 3.36 + 0.5 * (i / 49);
+        const q = w(t0, t0 + 0.05);
+        if (q <= 0) vis = 'hidden';
+        if (q >= 0.85) count++;
+        const e = 1 - (1 - q) * (1 - q);
+        const arc = 4 * q * (1 - q) * 1.2;
+        t = 'translate3d(' + r(mx + (bx - mx) * e) + 'em,' + r(-(my + (0.04 - my) * e + arc)) + 'em,' + r(mz + (bz - mz) * e) + 'em)'
+          + (q < 1 ? ' rotateX(' + r(-160 * (1 - e)) + 'deg) rotateZ(' + r((1 - e) * (90 + ((i * 47) % 150))) + 'deg)' : '');
+      }
+      list.push({ t: t, vis: vis });
+    }
+    A.sheet = [-1.2, 0.9, 13.3]; // the first bolt of the last row
+
+    // the dashed assembly lines of the opening: from a part to where it will sit
+    const lines = [
+      [C(-2.0 * e0, 8.2, 5.5), C(0, 8.2, 5.5)],
+      [C(9 + 2.0 * e0, 8.2, 5.5), C(9, 8.2, 5.5)],
+      [C(4.5, 8.2 + 1.5 * e0, 5.5), C(4.5, 8.2, 5.5)],
+      [C(8.98 + ddx, 8.18, 5.52 + ddz), C(8.98, 8.18, 5.52)],
+    ];
+    const sd = {
+      cab: r(1 - g0),
+      sh: opening ? 0 : r(eio(w(2.74, 2.84))),
+      b1: opening ? 0 : r(eio(w(2.48, 2.56))),
+      b2: opening ? 0 : r(eio(w(2.55, 2.63))),
+      tl: opening ? 0 : r(eio(w(2.78, 2.88))),
+      pk: opening ? 0 : r(w(3.26, 3.3) * (1 - 0.7 * tip)),
+      // an open drawer keeps the light from the door beside it and from the front below it
+      dt: r(cl(pullTop / 2.9) * home[0] * (1 - cl(open / 25))),
+      dm: r(cl(pullMid / 1.1) * home[1] * (1 - cl(open / 25))),
+      f2: r(cl((pullTop - pullMid) / 1.6) * home[0] * home[1]),
+      f3: r(cl(pullMid / 1.1) * home[1] * home[2]),
+    };
+    return { v: v, bolts: list, count: count, sd: sd, A: A, lines: lines, e0: e0 };
+  }
+
+  renderVals() {
+    const P = this.props || {};
+    const atRaw = P.at == null || P.at === '' ? null : Number(P.at);
+    const at = atRaw == null || isNaN(atRaw) ? null : Math.max(0, Math.min(5, atRaw));
+    const compact = P.compact === true || P.compact === 'true';
+    const live = at == null;
+    const L = compact ? this.LAY_COMPACT : this.LAY_WIDE;
+    const reduced = this.state.reduced;
+    this.live = live; this.wide = !compact; this.H = L.H; this.hH = L.hH;
+
+    let p = live ? this.state.p : at;
+    if (reduced) p = Math.round(p);
+    this.pNow = p;
+    const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+    const r = (x) => Math.round(x * 1000) / 1000;
+    const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const sm = (t) => { const u = cl(t); return u * u * (3 - 2 * u); };
+
+    // camera
+    const K = compact ? this.CAM_COMPACT : this.CAM_WIDE;
+    const ci = Math.min(4, Math.floor(p));
+    const cf = eio(cl((p - ci) * 1.6)); // the camera settles first, then the parts arrive
+    const cam = K[ci].map((a, j) => a + (K[ci + 1][j] - a) * cf);
+    const turn = live && !reduced && !compact;
+    const yaw = cam[0] + (turn ? this.px * 3.5 : 0);
+    const pitch = cam[1] - (turn ? this.py * 2 : 0);
+    const camT = 'translate3d(' + r(cam[6]) + 'em,' + r(cam[7]) + 'em,0) scale3d(' + r(cam[2]) + ',' + r(cam[2]) + ',' + r(cam[2]) + ') rotateX(' + r(-pitch) + 'deg) rotateY(' + r(yaw) + 'deg) translate3d(' + r(-cam[3]) + 'em,' + r(cam[4]) + 'em,' + r(-cam[5]) + 'em)';
+
+    const amb = live && !reduced ? 1 - cl(p / 0.3) : 0;
+    const sc = this.scene(p, amb, cam);
+
+    // the six chapter texts: the one arriving starts just before the one leaving has gone, so the stage is never
+    // empty, and the two are never both strong enough to read as double text
+    const t = [];
+    for (let i = 0; i < 6; i++) {
+      const d = p - i;
+      let o, ty;
+      if (d <= 0) { const a = cl((d + 0.84) / 0.09); o = a; ty = (1 - a) * 28; } else { const a = cl((d - 0.09) / 0.09); o = 1 - a; ty = -a * 28; }
+      t.push({ o: r(o), t: 'translateY(' + r(ty) + 'px)', vis: o > 0.01 ? 'visible' : 'hidden', pe: o > 0.6 ? 'auto' : 'none', hid: o > 0.5 ? 'false' : 'true' });
+    }
+
+    // colours of the fittings: the choice lights them from the moment its buttons can be pressed
+    const seg = this.state.seg;
+    const off = this.OFF[seg];
+    const lit = t[5].pe === 'auto';
+    const c = {};
+    let boltImg = this.BOLT.on;
+    Object.keys(this.FOCUS).forEach((k) => {
+      let tone = 'steel';
+      if (lit) tone = off[this.KIND[k]] ? 'steel' : this.state.flash ? 'hi' : 'on';
+      else this.FOCUS[k].forEach((f) => { if (p >= f[0] && p < f[1]) tone = 'on'; });
+      c[k] = this.TONES[tone];
+      if (k === 'bolt') boltImg = this.BOLT[tone];
+    });
+
+    // where a point of the scene lands on the stage (px from the scene's anchor): for the leader lines
+    const view = (yawDeg, pitchDeg) => {
+      const ya = (yawDeg * Math.PI) / 180, pa = (-pitchDeg * Math.PI) / 180;
+      const cya = Math.cos(ya), sya = Math.sin(ya), cpa = Math.cos(pa), spa = Math.sin(pa);
+      return (q) => {
+        const x = q[0] - cam[3], y = -q[1] + cam[4], z = q[2] - cam[5];
+        const x1 = x * cya + z * sya, z1 = -x * sya + z * cya;
+        const y2 = y * cpa - z1 * spa, z2 = y * spa + z1 * cpa;
+        const f = 48 / (48 - z2 * cam[2]);
+        return [(x1 * cam[2] + cam[6]) * f * L.unit, (y2 * cam[2] + cam[7]) * f * L.unit];
+      };
+    };
+    const project = view(yaw, pitch);
+    const still = turn ? view(cam[0], cam[1]) : project;
+    const lb = {};
+    const lk = { g: !compact && p < 0.4, a: false, b: false, c: false, d: false, e: false, f: false };
+    this.LABELS.forEach((d) => {
+      let o;
+      if (d.k === 0) o = 1 - sm((p - 0.04) / 0.12);
+      else if (d.k === 5) o = sm((p - 4.5) / 0.1);
+      else o = sm((p - d.k + 0.1) / 0.08) * (1 - sm((p - d.k - 0.012) / 0.05)); // once the chapter's parts have landed, and gone before the next ones move
+      const e = compact ? d.dc : d.d;
+      if (!e) o = 0;
+      const shown = o > 0.01 && sc.A[d.at];
+      const a = shown ? project(sc.A[d.at]) : [0, 0];
+      const a0 = shown && turn ? still(sc.A[d.at]) : a;
+      const side = e ? e[0] : 0;
+      const ex = r(side + a0[0] - a[0]), ey = r((e ? e[1] : 0) + a0[1] - a[1]);
+      const out = off[d.kind];
+      if (o > 0.01) lk[d.id[0]] = true;
+      lb[d.id] = {
+        t: 'translate(' + r(a[0]) + 'px,' + r(a[1]) + 'px)',
+        o: r(o), vis: o > 0.01 ? 'visible' : 'hidden',
+        len: r(Math.sqrt(ex * ex + ey * ey)),
+        rot: 'rotate(' + r((Math.atan2(ey, ex) * 180) / Math.PI) + 'deg)',
+        at: e && e[2] === 'c' ? 'translate(' + ex + 'px,' + (ey - 26) + 'px) translateX(-50%)' : 'translate(' + (ex + (side < 0 ? -6 : 6)) + 'px,' + (ey - 13) + 'px)' + (side < 0 ? ' translateX(-100%)' : ''),
+        txt: d.name || '', deco: out ? 'line-through' : 'none',
+        fg: out ? '#9fb4b6' : '#ffffff', dot: out ? '#9fb4b6' : '#ff6b42',
+      };
+    });
+    const gl = {};
+    sc.lines.forEach((ln, i) => {
+      const a = project(ln[0]);
+      const b = project(ln[1]);
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.sqrt(dx * dx + dy * dy);
+      gl['g' + i] = {
+        t: 'translate(' + r(a[0]) + 'px,' + r(a[1]) + 'px) rotate(' + r((Math.atan2(dy, dx) * 180) / Math.PI) + 'deg)',
+        len: r(len), vis: !compact && len > 6 && p < 0.4 ? 'visible' : 'hidden',
+      };
+    });
+
+    const cur = this.cur();
+    const rail = this.marks.map((m, i) => ({
+      label: m.label, num: m.num, go: m.go, aria: m.aria,
+      cur: i === cur ? 'step' : 'false',
+      fg: i === cur ? '#ffffff' : '#d5eae7',
+      weight: i === cur ? 750 : 500,
+      line: i === cur ? '#ffffff' : i < cur ? '#9fb4b6' : '#2c6f76',
+      lineH: i === cur ? '6px' : '2px',
+      dot: i === cur ? '#ffffff' : i < cur ? '#9fb4b6' : 'transparent',
+      edge: i === cur ? '#ffffff' : '#9fb4b6',
+    }));
+    const s = {};
+    ['all', 'home', 'office', 'project'].forEach((k) => {
+      const on = k === seg;
+      s[k] = { on: on ? 'true' : 'false', bg: on ? '#ff6b42' : 'transparent', fg: on ? '#06282d' : '#ffffff', line: on ? '#ff6b42' : '#9fb4b6', pick: this.pick[k] };
+    });
+    const atStart = cur === 0;
+    const atEnd = cur === 5;
+    const done = sc.count >= 50;
+
+    return {
+      rootRef: this.rootRef, secRef: this.secRef, onScroll: this.onScroll, onMove: this.onMove, onKey: this.onKey, go: this.go,
+      live: live, wide: !compact, compact: compact, L: L,
+      H: L.H, trackH: live ? Math.round((this.STORY + 1) * L.H) : L.H, flow: live ? 'auto' : 'hidden',
+      unit: L.unit, cam: camT, v: sc.v, bolts: sc.bolts, boltImg: boltImg, c: c, sd: sc.sd, lb: lb, lk: lk, gl: gl,
+      t0: t[0], t1: t[1], t2: t[2], t3: t[3], t4: t[4], t5: t[5],
+      count: sc.count, countLabel: done ? 'bolts in this pack' : 'counted so far, of the 50 in this pack',
+      rail: rail, curLabel: this.marks[cur].label, curNum: this.marks[cur].num,
+      backHid: atStart ? 'true' : 'false', backCur: atStart ? 'default' : 'pointer', backFg: atStart ? '#9fb4b6' : '#ffffff', backLine: atStart ? '#2c6f76' : '#9fb4b6',
+      nextLabel: atEnd ? 'Shop' : 'Next', nextAria: atEnd ? 'Go on to the categories and products' : 'Next chapter', nextTurn: atEnd ? 'rotate(90deg)' : 'none',
+      s: s, note: this.NOTES[seg],
+      cue: reduced || !live ? 'none' : 'kp-cue 1.6s ease-in-out infinite',
+      reduced: reduced, catRef: this.catRef,
+      msgTop: this.msgIn ? 'calc(100% + 46px)' : '100%',
+      menuOpen: this.state.menu, menuOn: this.state.menu ? 'true' : 'false',
+      msg: this.state.msg, msgVis: this.state.msg ? 'visible' : 'hidden',
+      products: this.products, cats: this.cats,
+    };
+  }
+}
+</script>
+</body>
+</html>

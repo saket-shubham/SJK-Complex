@@ -14,6 +14,17 @@ const SOLID = 'fill-ink';
 
 const DRAWINGS = new Map<string, ReactNode>([
   [
+    // Three sheets of plywood, one on another.
+    'plywood-boards',
+    <>
+      <path d="M14 60h66l26-24v10L80 70H14z" className={BODY} />
+      <path d="M14 46h66l26-24v10L80 56H14z" className={ACCENT} />
+      <path d="M40 18h66L80 42H14z" className={BODY} />
+      <path d="M14 42v4h66l26-24v-4M80 42v4" className={LINE} />
+      <path d="M36 32h32M52 26h28" className={LINE} />
+    </>,
+  ],
+  [
     // A lever door handle on its backplate.
     'door-window-fittings',
     <>

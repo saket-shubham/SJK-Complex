@@ -10,6 +10,7 @@ import { getBrandPage } from '~/lib/brands.server';
 import { COMPARE_PARAM, comparisonParam, readComparison } from '~/lib/compare';
 import { activeFilters, isPlain, readListingState } from '~/lib/listing';
 import { notFound } from '~/lib/not-found';
+import { pictureNote } from '~/lib/pictures';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/brand';
@@ -136,7 +137,7 @@ export default function BrandPage({ loaderData }: Route.ComponentProps) {
             {anyDemo
               ? 'Items marked "Demo" are samples: their names, codes and prices are made up. '
               : ''}
-            The pictures are the category drawing, not photographs.
+            {pictureNote(products.items)}
           </p>
         </ProductList>
       </div>

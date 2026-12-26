@@ -141,6 +141,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: process.env.CI !== undefined,
   retries: process.env.CI !== undefined ? 1 : 0,
+  // Twice the usual wait: on a busy two-core computer signing in and the page after it took 6 seconds
+  // together (known issue 126). What a test expects is the same; only a slow answer is waited for.
+  expect: { timeout: 10_000 },
   reporter:
     process.env.CI !== undefined
       ? [['github'], ['html', { open: 'never' }]]

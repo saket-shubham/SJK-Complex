@@ -127,7 +127,7 @@ export function ProductList({
             </p>
           </EmptyState>
         ) : (
-          <ProductGrid products={products.items} heading="h3" comparison={comparison} />
+          <ProductGrid products={products.items} heading="h3" comparison={comparison} leading />
         )}
       </div>
       <div className="mt-8">

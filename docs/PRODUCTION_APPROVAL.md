@@ -47,7 +47,7 @@ Each was built at a default where one was needed. Full text: [PROJECT_PLAN.md](P
 
 | Id | Question | Default in the build |
 |---|---|---|
-| D1 | Brand name and domain | "Fixwell Supply (demo)" |
+| D1 | Brand name and domain | Name chosen by the owner: "KP", short for "Krishna Ply", shown as "KP (demo)". The logo and the domain are open |
 | D2 | Launch city and PIN codes | Sample Bengaluru codes locally; none elsewhere |
 | D3 | Real catalogue and its owner | Demo catalogue |
 | D4 | Stock held locally or by suppliers | One demo warehouse |
@@ -65,7 +65,7 @@ Each was built at a default where one was needed. Full text: [PROJECT_PLAN.md](P
 | D16 | What staff check before verifying a business | Checked outside the system, note recorded |
 | D17 | First administrator and staff roles | Demo accounts locally |
 | D18 | Second person to approve a product | No |
-| D19 | Which pictures, and who confirms the right | Each upload states source and right; approval needed |
+| D19 | Which pictures, and who confirms the right | Each upload states source and right; approval needed. The pictures on the development computer are stand-ins from other sites, without permission. Staging and production refuse them: the owner's own photographs must be added before the store is opened (ADR 0028) |
 | D20 | Real brands, products, prices | Demo only |
 | D21 | Search synonyms and spelling tolerance | Written for the sample catalogue |
 | D22 | Which filters; price used in lists | Filterable specifications; first size's price |

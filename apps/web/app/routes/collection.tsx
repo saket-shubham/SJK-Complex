@@ -9,6 +9,7 @@ import { getCollectionPage } from '~/lib/collections.server';
 import { COMPARE_PARAM, comparisonParam, readComparison } from '~/lib/compare';
 import { isPlain, readListingState, withoutFilters } from '~/lib/listing';
 import { notFound } from '~/lib/not-found';
+import { pictureNote } from '~/lib/pictures';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/collection';
@@ -110,7 +111,7 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
             {anyDemo
               ? 'Items marked "Demo" are samples: their names, codes and prices are made up. '
               : ''}
-            The pictures are the category drawing, not photographs.
+            {pictureNote(products.items)}
           </p>
         </ProductList>
       </div>

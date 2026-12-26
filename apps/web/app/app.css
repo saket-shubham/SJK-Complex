@@ -16,6 +16,9 @@
   --color-sunken: #f1ede6;
   --color-ink: #14213d;
   --color-ink-muted: #556070;
+  /* The header's band and the hole of the brand mark on it. The ink, except in a palette
+     that gives the band a colour of its own (below). */
+  --color-band: #14213d;
   --color-border: #ddd6cb;
   --color-border-strong: #7d8694;
   --color-accent: #f59e0b;
@@ -96,6 +99,145 @@
     to {
       transform: translateX(400%);
     }
+  }
+}
+
+/*
+ * The peacock palette: the colours and the typeface of the home page (Phase 15).
+ *
+ * A route asks for it with `handle.palette` and the document puts this class on <body>
+ * (root.tsx, site/palette.ts), so header, page, footer, menu, dialogs and toasts all take it,
+ * and no other page changes. It gives the tokens above new values and adds nothing to the
+ * markup: `bg-ink` is the deep ink here and the navy elsewhere. Square corners are part of it.
+ * The status colours, white, the code typeface, the pills and the shadows stay as they are.
+ *
+ * It stands outside the layers so that it can also be put on a box inside a page that is
+ * drawn in the other colours (/design-system); the last three lines are for that box.
+ * To give the whole site this look, move the values into the theme and delete the class.
+ */
+.palette-peacock {
+  --color-canvas: #eaf1f0;
+  --color-surface: #ffffff;
+  --color-sunken: #cfe1df;
+  --color-ink: #06282d;
+  --color-ink-muted: #36565a;
+  --color-band: #00464e;
+  --color-border: #9fb4b6;
+  --color-border-strong: #5d7275;
+  --color-accent: #ff6b42;
+  --color-accent-hover: #ff8f6d;
+  --color-link: #00525b;
+  --color-focus: #00525b;
+
+  /* The stand-in face is Arial set to Archivo's measure (styles/fonts.css). */
+  --font-sans: 'Archivo', 'Archivo Fallback', Arial, sans-serif;
+  --font-heading: 'Archivo', 'Archivo Fallback', Arial, sans-serif;
+
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+
+  /* Colours of the cabinet story only (components/landing): the stage and the pegboard, the
+     bar under the story, pale text and marks on either, the pegboard's holes and the label
+     chips, steel, and the three plies of the plywood edge. They are not tokens of the theme. */
+  --kps-peacock: #00525b;
+  --kps-rail-bg: #00464e;
+  --kps-soft: #d5eae7;
+  --kps-deep: #00323a;
+  --kps-steel: #9fb4b6;
+  --kps-ply: #b98d57;
+  --kps-ply-line: #8a6238;
+  --kps-ply-pale: #f1dfbd;
+
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  /* Headings of the page itself are heavy and wide. A utility on a heading still wins, and
+     the headings of the menu and the footer keep their own weight. */
+  .palette-peacock main :is(h1, h2, h3, h4),
+  main .palette-peacock :is(h1, h2, h3, h4) {
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+
+  .palette-peacock dialog::backdrop {
+    background-color: rgb(6 40 45 / 0.55);
+  }
+}
+
+/*
+ * The header's band stays in the window on the home page; the strip above it and the category
+ * bar below it scroll away (components/layout/store-header.tsx).
+ *
+ * --kps-head is the height the band covers at the top of the window, and the one place that
+ * says it: 0px where nothing is pinned. It is the sum of the band's own parts in rem, so it
+ * grows with the visitor's text size: one row, 8 + 44 + 8 px on a phone and 12 + 44 + 12 px from
+ * 768 px. A window too low for a pinned
+ * cabinet (SHORT_QUERY) keeps no band either. e2e/landing.spec.ts measures the real band.
+ */
+body.palette-peacock {
+  --kps-head: 3.75rem;
+}
+
+@media (width >= 48rem) {
+  body.palette-peacock {
+    --kps-head: 4.25rem;
+  }
+}
+
+/* Without a box of its own the header does not end the band's stay: <body> does. */
+body.palette-peacock > .store-header {
+  display: contents;
+}
+
+body.palette-peacock .store-band {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+@media (max-height: 29.9375rem) {
+  body.palette-peacock {
+    --kps-head: 0px;
+  }
+
+  body.palette-peacock .store-band {
+    position: static;
+  }
+}
+
+@layer base {
+  /* What is jumped to, or reached with the keyboard, stops below the band. In a layer, so
+     that the story's own rules win. */
+  body.palette-peacock :is(main, main section[id]) {
+    scroll-margin-top: var(--kps-head);
+  }
+
+  body.palette-peacock :is(main, footer, .store-header > nav) :is(a, button) {
+    scroll-margin-top: calc(var(--kps-head) + 1rem);
+  }
+}
+
+/*
+ * The search button on the header's band: the deep ink with a white mark in this palette,
+ * and white with an ink mark under the pointer. The tokens alone would make it the pale mist
+ * (the button is `bg-sunken`, which is right on the navy band of the other pages). It is the
+ * one place where the palette names an element and not a token, and it stands outside the
+ * layers so that it wins over the button's own utilities
+ * (components/layout/search-form.tsx, tone `inverse`). The white edge stays.
+ */
+.palette-peacock .on-inverse form[role='search'] > button[type='submit'] {
+  background-color: var(--color-ink);
+  color: var(--color-white);
+}
+
+@media (hover: hover) {
+  .palette-peacock .on-inverse form[role='search'] > button[type='submit']:hover {
+    background-color: var(--color-white);
+    color: var(--color-ink);
   }
 }
 

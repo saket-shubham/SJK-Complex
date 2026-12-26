@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json",
-    "predev": "npm run build",
-    "dev": "concurrently --kill-others-on-fail --names tsc,http,worker --prefix-colors auto \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch --enable-source-maps dist/main.js\" \"node --watch --enable-source-maps dist/worker.js\"",
+    "predev": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json --incremental --tsBuildInfoFile dist/tsconfig.build.tsbuildinfo",
+    "dev": "concurrently --kill-others-on-fail --names tsc,http,worker --prefix-colors auto \"tsc -p tsconfig.build.json --watch --preserveWatchOutput --incremental --tsBuildInfoFile dist/tsconfig.build.tsbuildinfo\" \"node --watch --enable-source-maps dist/main.js\" \"node --watch --enable-source-maps dist/worker.js\"",
     "start": "node --enable-source-maps dist/main.js",
     "start:worker": "node --enable-source-maps dist/worker.js",
     "typecheck": "tsc -p tsconfig.json",
@@ -20,6 +20,7 @@
     "db:status": "prisma migrate status",
     "db:reset": "prisma migrate reset",
     "db:seed": "npm run build && node --enable-source-maps dist/seed.js",
+    "db:store-catalogue": "npm run build && node --enable-source-maps dist/store-catalogue.js",
     "admin:create": "npm run build && node --enable-source-maps dist/create-admin.js"
   },
   "dependencies": {

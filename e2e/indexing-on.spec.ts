@@ -248,7 +248,7 @@ test.describe('with search indexing switched on', () => {
     request,
   }) => {
     const html = await (await request.get('/')).text();
-    expect(html).toContain('Sample products and prices. Payments are simulated: no money moves.');
+    expect(html).toContain('Trial store. Payments are simulated: no money moves.');
     expect(html).toContain('demo price');
   });
 });

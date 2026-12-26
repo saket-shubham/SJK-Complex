@@ -1,6 +1,6 @@
-# Release notes: pilot build, Phases 0 to 14
+# Release notes: pilot build, Phases 0 to 15
 
-For the owner, and for a developer who takes the project over. Written on 22 December 2026.
+For the owner, and for a developer who takes the project over. Written on 22 December 2026; Phase 15 added on 25 December.
 
 A single-merchant hardware-supplies store for India, for home and business buyers: React and React Router, NestJS, PostgreSQL with Prisma. **It has not been launched or deployed, takes no real money, and user acceptance has not been performed.**
 
@@ -25,8 +25,9 @@ Start with [DEVELOPMENT.md](DEVELOPMENT.md) and `AGENTS.md`. Guides: [USER_GUIDE
 | 12 Quality and security | A security probe, static checks, a load baseline and their findings ([qa/SECURITY_REVIEW.md](qa/SECURITY_REVIEW.md), [qa/PERFORMANCE_BASELINE.md](qa/PERFORMANCE_BASELINE.md)); page measurements ([PERFORMANCE.md](PERFORMANCE.md)) |
 | 13 Operations | Container images, a production-like stack, backup, restore, deploy and rollback scripts, monitoring and runbooks, these handover documents ([ops/README.md](ops/README.md)). No server exists |
 | 14 Readiness review | A review of what a marketplace or mobile apps would need. **Nothing of either is built or enabled** ([FUTURE_MARKETPLACE_AND_MOBILE.md](FUTURE_MARKETPLACE_AND_MOBILE.md), [MOBILE_API_INVENTORY.md](MOBILE_API_INVENTORY.md), [ADR 0025](adr/0025-marketplace-and-mobile-readiness-review.md)) |
+| 15 Landing page | The home page rebuilt around a kitchen cabinet that assembles as the visitor scrolls, in peacock blue and orange, with the store's sample products in it. The header stays on screen there ([ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md)) |
 
-Decisions are recorded in [adr/](adr/README.md). None of them has been reviewed by the owner yet; the newest, those of Phases 9, 10, 11 and 14, are 0022 to 0025.
+Decisions are recorded in [adr/](adr/README.md). None of them has been reviewed by the owner yet; the newest, those of Phases 9, 10, 11, 14 and 15, are 0022 to 0026. Of Phase 15 the owner has approved the look and the pinned header.
 
 ## Simulated or provisional
 
@@ -56,10 +57,12 @@ The full list of known issues is in [PROJECT_STATUS.md](PROJECT_STATUS.md). The 
 - Real products are not listed in the sitemap.
 - Purchase lists are not shared within a business; an accepted quotation that cannot become an order has no further step in the system.
 - Only Chromium has been used by the browser tests.
+- The moving home page has not been tried on a real phone, in Safari or in Firefox. On a phone the words scroll under a small cabinet, and held sideways it does not move.
 
 ## Checks
 
 The final runs were made on 23 and 24 December 2026 on one development machine (Windows 11, Node 26.14.0, Docker Desktop). The full account is in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+They were made before Phase 15, whose own runs are in that file's section on Phase 15.
 
 | Check | Result |
 |---|---|

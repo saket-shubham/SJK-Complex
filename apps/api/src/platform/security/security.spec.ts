@@ -220,15 +220,13 @@ describe('one-time codes (RFC 6238)', () => {
     const uri = otpauthUri({
       secret: 'JBSWY3DPEHPK3PXP',
       account: 'asha@example.com',
-      issuer: 'Fixwell Supply (demo)',
+      issuer: 'KP (demo)',
     });
     const url = new URL(uri);
 
-    expect(uri.startsWith('otpauth://totp/Fixwell%20Supply%20(demo):asha%40example.com?')).toBe(
-      true,
-    );
+    expect(uri.startsWith('otpauth://totp/KP%20(demo):asha%40example.com?')).toBe(true);
     expect(url.searchParams.get('secret')).toBe('JBSWY3DPEHPK3PXP');
-    expect(url.searchParams.get('issuer')).toBe('Fixwell Supply (demo)');
+    expect(url.searchParams.get('issuer')).toBe('KP (demo)');
     expect(url.searchParams.get('digits')).toBe('6');
     expect(url.searchParams.get('period')).toBe('30');
   });

@@ -61,7 +61,7 @@ What was built, and why, is in [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 
 - Every page builds its `meta` with `pageMeta`. Only a public page with real content passes `indexable: true`; demo products, search results, drafts and planned pages do not. Nothing is indexed unless `SEARCH_INDEXING` is on as well ([ADR 0015](docs/adr/0015-search-engine-visibility.md)).
 - Colours, type sizes, radii and shadows are the tokens in `apps/web/app/app.css`. A control is at least 44 px in both directions. A new component gets a working example on `/design-system`.
 - `EmptyState` and `ErrorState` take the heading level that fits where they stand (`heading="h3"` inside a section that has an `h2`).
-- Fonts are served by the site itself from the pinned `@fontsource` packages; icons and drawings are original SVG in this repository. Nothing is loaded from another site ([ADR 0013](docs/adr/0013-fonts-icons-and-drawings.md)). After changing a font package, the brand name or the share drawing, run `npm run assets` and commit what it writes.
+- Fonts are served by the site itself from the pinned `@fontsource` and `@fontsource-variable` packages; icons and drawings are original SVG in this repository. Nothing is loaded from another site ([ADR 0013](docs/adr/0013-fonts-icons-and-drawings.md)). After changing a font package, the brand name or the share drawing, run `npm run assets` and commit what it writes.
 - A sample product and its price carry the "Demo" label wherever they appear. A product card or page shows only what the API sent.
 - The catalogue is in the database since Phase 4 (see below). The public response shapes in `packages/contracts/src/catalogue.ts` survived that move; fields are only ever added to them.
 - Browser tests open pages with `openPage` from `e2e/support.ts` and import other `e2e` files with the `.js` extension. A new kind of page gets a line in `PAGES` in `e2e/layout.spec.ts`, which checks it at 360, 768, 1024 and 1440 px.
@@ -251,12 +251,41 @@ What was done, and what stays open, is in [docs/qa/SECURITY_REVIEW.md](docs/qa/S
 - The scripts of `scripts/ops` and the files of `deploy` are for a production-like stack on a development machine. `stack.mjs` refuses `APP_ENV=production`. Nothing here deploys anywhere; a real server needs the owner's approval first.
 - Phase 14 is a review. ADR 0025 is a proposal: nothing of a marketplace or a mobile app is built without a new request.
 
+## Conventions set in Phase 15
+
+What was built, and why, is in [ADR 0026](docs/adr/0026-landing-page-cabinet-story-as-built.md) and [docs/UI_UX_SPEC.md](docs/UI_UX_SPEC.md) section 20.
+
+- The cabinet story is in `apps/web/app/components/landing`. A style that a script sets goes through `style-writer.ts`, one property at a time. Never `setAttribute('style', ...)`, `cssText`, `insertRule` or a `<style>` element; lint refuses them, and the browser alone would let `cssText` and `insertRule` through.
+- `scene/scene.generated.css` and `scene/scene.generated.ts` are never edited. Change `scene-def.ts` or `pose.ts`, run `npm run assets` and commit what it writes. Files in `scene/` that the generator reads are run by Node: erasable syntax only, `.ts` in imports, no `~/`.
+- `landing.css` asks about the window's size only with `WIDE_QUERY` and `SHORT_QUERY` of `scene/queries.ts`, to the letter.
+- A page takes the peacock palette with `handle = { palette: 'peacock' }`. Only the home page does. The palette gives the tokens of `app.css` other values; it adds no classes to the markup.
+- On the home page the header's band stays on screen. `--kps-head` in `app.css` is its height and the only place that says it: a change to the band's height changes that value, and whatever is pinned or jumped to on that page counts it in.
+- Which products and categories a chapter names is written in `apps/web/app/site/landing-story.ts` and nowhere else. Their names, packs and prices are what the API sent; a product it did not send is left out, and a sentence that depends on one (the pack of 50) is shown only while it is true.
+- The page is complete without scripts, and with less motion it changes in steps. Motion that starts by itself ends within 5 seconds.
+- `localStorage['kp-story']` forces how the story runs (`plain`, `steps`, `still`, `full`). A browser driven by a program gets `still`. Tests of chapters use the helpers of `e2e/story.ts`.
+- Tailwind reads every source file for words that look like its classes. Keep bare words such as `resize` out of strings and comments of landing files.
+- Keep what `/design-system` shows of the story short: that page is close to the time limit of its layout test.
+
+## Conventions of the store's own catalogue
+
+Why is in [ADR 0027](docs/adr/0027-store-catalogue-beside-the-samples.md).
+
+- The store's own products are in `apps/api/src/modules/catalogue/store-catalogue.ts` and reach a database only through `npm run db:store-catalogue`, which takes the samples out of the store. Never run it on the test database: the tests stand on the samples.
+- A size without a price the owner has set is `quote_only`. Never write or estimate a price, a standard, a warranty or a stock figure for a real product, and never copy another shop's text. Its pictures only as stand-ins, below.
+- A place in `site/landing-story.ts` names the store's own product and then the sample one. Change both together.
+- A sentence about samples ("names, codes and prices are made up") is shown only when a product on the page is one.
+- A picture taken from another site is a stand-in ([ADR 0028](docs/adr/0028-stand-in-pictures.md)): licence `stand_in`, allowed only by the owner's decision of 26 December 2026 and only until the owner's own photographs. Never file one under another licence, never commit one or a script that fetches them, never edit a mark out of one.
+- Whether stand-ins are taken, sent or served is `demoDataAllowed(config)`, through `publicMedia` in `catalogue.rows.ts`. Every public query of pictures uses it.
+- A product's picture on a page is drawn by `ProductPicture`, which adds "Sample picture" to a stand-in; the words are in `apps/web/app/lib/pictures.ts`.
+- `npm run site` runs the built site steadily, without reload. Use it when the owner looks at the site; use `npm run dev` to work on the code.
+
 ## Since Phase 11: no planned pages
 
 Every address in the route table is a built page; `PLANNED_ROUTES` is empty. The mechanism stays (`routes/planned.tsx`, `PlannedPage`): an address that is announced before it is built goes into `PLANNED_ROUTES` with its phase and follows the Phase 2 rules.
 
 ## Hard rules for the product
 
+- The store is called "KP", short for "Krishna Ply". Use "KP" wherever the site or a future app shows its name. The web app takes it from `apps/web/app/lib/site.ts`, emails from `SITE_NAME` and `MAIL_FROM`.
 - Stack: React + Vite + React Router, NestJS, PostgreSQL with Prisma. No Next.js, no microservices.
 - Dependencies are pinned exactly (ADR 0003). Check official documentation before adding or upgrading one.
 - The server is the authority for price, stock, roles, order state and payment confirmation.

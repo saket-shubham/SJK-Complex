@@ -140,7 +140,7 @@ export const POLICIES: readonly Policy[] = [
       {
         heading: 'Status of this site',
         paragraphs: [
-          'This is a demonstration. The products, prices and drawings are samples, and nothing on the site is an offer to sell.',
+          'This is a demonstration. Products and prices marked “Demo” are samples, and nothing on the site is an offer to sell.',
         ],
       },
       {

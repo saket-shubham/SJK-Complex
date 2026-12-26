@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { CHAPTERS } from './story.js';
 import {
   expectNoAccessibilityViolations,
   HOME_HEADING,
@@ -53,7 +54,7 @@ test.describe('when the API cannot be reached', () => {
       await expect(main).not.toContainText(/ECONNREFUSED|fetch failed|127\.0\.0\.1|stack|Error:/);
 
       // The frame is whole and the page is still a page.
-      await expect(page.getByRole('banner')).toContainText('Fixwell Supply');
+      await expect(page.getByRole('banner')).toContainText('KP');
       await expect(page.getByRole('contentinfo')).toContainText('Demonstration build.');
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       await expectNoAccessibilityViolations(page);
@@ -65,15 +66,23 @@ test.describe('when the API cannot be reached', () => {
     const main = page.getByRole('main');
 
     await expect(main.getByRole('link', { name: 'Browse categories' })).toBeVisible();
-    await expect(main.getByRole('region', { name: 'Shop by need' }).getByRole('link')).toHaveCount(
-      3,
-    );
+    // The story keeps its words, and has no product and nothing to choose from.
+    for (const chapter of CHAPTERS.filter(({ id }) => id !== 'bolts')) {
+      await expect(main.getByRole('heading', { name: chapter.title, exact: true })).toBeVisible();
+    }
+    // No pack of fifty was sent, so none is promised.
+    await expect(main.getByRole('heading', { name: 'A pack is a count' })).toBeVisible();
+    await expect(main.locator('.kps-row')).toHaveCount(0);
+    await expect(main.locator('.kps-choice')).toHaveCount(0);
     await expect(
-      main.getByRole('region', { name: 'Help and policies' }).getByRole('link'),
+      main.getByRole('region', { name: 'What are you fitting out?' }).getByRole('link'),
+    ).toHaveCount(3);
+    await expect(
+      main.getByRole('region', { name: 'Before you order' }).getByRole('link'),
     ).toHaveCount(4);
     await expect(main.getByRole('alert')).toHaveText([
       /The categories could not be loaded/,
-      /The demo products could not be loaded/,
+      /The products could not be loaded/,
     ]);
     // Each stands inside a section, so its title sits one level below the section's heading.
     await expect(main.getByRole('alert').getByRole('heading', { level: 3 })).toHaveCount(2);

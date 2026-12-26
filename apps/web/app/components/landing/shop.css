@@ -1,0 +1,467 @@
+/*
+ * The shopping sections below the cabinet story (shop-sections.tsx), and the plywood strip
+ * above them. Only components/landing and /design-system import this file. The colours are those of the
+ * peacock palette (app.css). The one question about the window is WIDE_QUERY of
+ * scene/queries.ts, to the letter; everything outside it is the compact layout.
+ */
+
+.kps-ply,
+.kps-tile-ply {
+  background-image: linear-gradient(
+    to bottom,
+    var(--kps-ply) 0 14.3%,
+    var(--kps-ply-line) 14.3% 28.6%,
+    var(--kps-ply-pale) 28.6% 42.9%,
+    var(--kps-ply-line) 42.9% 57.1%,
+    var(--kps-ply-pale) 57.1% 71.4%,
+    var(--kps-ply-line) 71.4% 85.7%,
+    var(--kps-ply) 85.7%
+  );
+}
+
+.kps-ply {
+  height: 16px;
+}
+
+.kps-shop {
+  --kps-shop-block: 3.25rem;
+  --kps-shop-side: 1rem;
+  --kps-shop-body: 1.375rem;
+
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.kps-shop-section {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 85rem;
+  padding: var(--kps-shop-block) var(--kps-shop-side);
+}
+
+/* A section on the same ground as the next: the next one's space above parts the two. */
+.kps-shop-open {
+  padding-bottom: 0;
+}
+
+.kps-shop h2 {
+  font-size: 1.875rem;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.kps-shop-body,
+.kps-columns,
+.kps-cats,
+.kps-tiles {
+  margin-top: var(--kps-shop-body);
+}
+
+.kps-shop-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* --- The categories: one strip, ruled like a drawer of small compartments --------------- */
+
+.kps-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 3px solid var(--kps-peacock);
+  border-left: 1px solid var(--kps-steel);
+}
+
+.kps-cats > li {
+  border-right: 1px solid var(--kps-steel);
+  border-bottom: 1px solid var(--kps-steel);
+}
+
+.kps-cats a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.kps-cats a:hover {
+  background-color: var(--color-sunken);
+}
+
+.kps-cats a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kps-cats svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--kps-peacock);
+}
+
+.kps-cats .kps-arrow {
+  margin-left: auto;
+  width: 18px;
+  height: 12px;
+}
+
+/* --- Ruled columns: the collections and the help ---------------------------------------- */
+
+.kps-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+.kps-columns > li {
+  border-top: 3px solid var(--kps-peacock);
+  padding-top: 0.875rem;
+}
+
+.kps-columns h3 {
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.kps-columns a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.kps-columns p {
+  margin-top: 0.25rem;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.kps-columns .kps-word {
+  margin-top: 0;
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+/* --- The products on the pegboard ------------------------------------------------------- */
+
+.kps-pegboard {
+  background-color: var(--kps-peacock);
+  background-image: radial-gradient(circle, var(--kps-deep) 0 2.5px, transparent 3.5px);
+  background-size: 30px 30px;
+}
+
+.kps-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(155px, 100%), 22%), 1fr));
+  gap: 36px 0.75rem;
+}
+
+.kps-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.kps-tile:has(.kps-tile-title a:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * The pieces of one pack. Each range has one size, a share of the picture's width, with which
+ * its largest number still fits: so many across, and as many rows as the ratio leaves.
+ */
+.kps-pack {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  aspect-ratio: 1.15;
+  padding: 7%;
+  color: var(--kps-soft);
+}
+
+.kps-pack-story {
+  color: var(--color-accent);
+}
+
+.kps-pack > svg {
+  flex: none;
+  margin: 1%;
+  width: var(--kps-piece);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.kps-pack-c1 {
+  --kps-piece: 72%;
+}
+
+.kps-pack-c2 {
+  --kps-piece: 46%;
+}
+
+/* 2 across, 2 rows */
+.kps-pack-c3 {
+  --kps-piece: 38%;
+}
+
+/* 3 across, 2 rows */
+.kps-pack-c5 {
+  --kps-piece: 30%;
+}
+
+/* 5 across, 3 rows */
+.kps-pack-c7 {
+  --kps-piece: 17%;
+}
+
+/* 5 across, 4 rows */
+.kps-pack-c13 {
+  --kps-piece: 17.5%;
+}
+
+/* 6 across, 5 rows */
+.kps-pack-c21 {
+  --kps-piece: 14%;
+}
+
+/* 10 across, 5 rows */
+.kps-pack-c31 {
+  --kps-piece: 7.9%;
+}
+
+.kps-tile-photo {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.15;
+  padding: 4%;
+  object-fit: contain;
+  background-color: var(--color-surface);
+}
+
+.kps-tile-ply {
+  flex: none;
+  height: 12px;
+}
+
+.kps-tile-demo {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.kps-tile-demo + .kps-tile-demo {
+  margin-top: 0;
+}
+
+.kps-tile-ply + .kps-tile-pack {
+  margin-top: 0.75rem;
+}
+
+.kps-tile-pack {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.kps-tile .kps-tile-title {
+  margin-top: 0.125rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.kps-tile-title > a {
+  text-decoration: underline;
+  text-decoration-color: var(--kps-steel);
+  text-underline-offset: 4px;
+}
+
+.kps-tile-title > a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.kps-tile-small {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.kps-tile-price {
+  margin-top: 0.375rem;
+}
+
+.kps-tile-price > strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.kps-tile-price > .kps-tile-quoted {
+  font-size: 1.125rem;
+}
+
+/* The product's own link covers the tile; this one lies over it. */
+.kps-tile-place {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.kps-tile-place > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-link);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --- One list for a project ------------------------------------------------------------- */
+
+.kps-shop-bulk {
+  color: #ffffff;
+}
+
+.kps-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2.5rem 5rem;
+}
+
+.kps-bulk > div {
+  flex: 1 1 min(100%, 21.25rem);
+  min-width: 0;
+}
+
+.kps-bulk-text {
+  margin-block: 1.125rem 1.75rem;
+  max-width: 36em;
+  color: var(--kps-soft);
+  font-size: 1.125rem;
+}
+
+.kps-bulk-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0.5rem 1.625rem;
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  font-weight: 750;
+}
+
+.kps-bulk-button:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.kps-bulk-card {
+  border-bottom: 12px solid var(--kps-ply);
+  padding: 1.25rem;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.kps-bulk-card h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+}
+
+.kps-bulk-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--kps-steel);
+  padding-block: 0.8125rem;
+  font-size: 1.0625rem;
+}
+
+.kps-bulk-card li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kps-bulk-card li > strong {
+  flex: none;
+  font-weight: 700;
+}
+
+.kps-bulk-card > p {
+  margin-top: 1rem;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* --- The wide layout -------------------------------------------------------------------- */
+
+@media (min-width: 64rem) and (min-height: 30rem) and (min-aspect-ratio: 5/4) {
+  .kps-shop {
+    --kps-shop-block: 5.25rem;
+    --kps-shop-side: 2.5rem;
+    --kps-shop-body: 2rem;
+  }
+
+  .kps-shop h2 {
+    font-size: 2.75rem;
+  }
+
+  .kps-cats {
+    grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+  }
+
+  .kps-cats a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-height: 172px;
+    padding: 1.375rem 0.875rem 1.125rem;
+  }
+
+  .kps-cats svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .kps-cats .kps-arrow {
+    margin: auto 0 0;
+  }
+
+  .kps-tiles {
+    column-gap: 1.5rem;
+  }
+
+  .kps-tile-price > strong {
+    font-size: 1.6875rem;
+  }
+
+  .kps-bulk-card {
+    padding: 2rem;
+  }
+}

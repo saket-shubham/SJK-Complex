@@ -1,0 +1,51 @@
+// Last-check tool: does the scene draw the same when only part of it is on screen?
+// The browser leaves out faces that are off screen before it sorts the 3D faces, so a face that is sorted wrongly
+// only in a partial view shows up here as a difference from the full picture.
+//   node sortcheck.cjs [compact] [at,at,...]
+const { chromium } = require('C:/Users/DELL/Desktop/SJK-Complex/node_modules/@playwright/test');
+const path = require('path'); const fs = require('fs');
+const url = 'file:///' + path.resolve(process.env.KP_FILE || path.join(__dirname, '..', 'Landing.dc.html')).replace(/\\/g, '/');
+const out = path.resolve(__dirname, '..', 'z', 'sort'); fs.mkdirSync(out, { recursive: true });
+const compact = process.argv[2] === 'compact';
+const ats = (process.argv[3] || '0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5').split(',');
+(async () => {
+  const browser = await chromium.launch(process.env.CH ? { channel: process.env.CH } : {});
+  const W = compact ? 390 : 1440, H = compact ? 844 : 900;
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: compact, hasTouch: compact });
+  const cmp = await (await browser.newContext({ viewport: { width: 400, height: 300 } })).newPage();
+  const diff = (a, b, clip) => cmp.evaluate(async ([A, B, c]) => {
+    const load = (s) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = 'data:image/png;base64,' + s; });
+    const [ia, ib] = [await load(A), await load(B)];
+    const cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height; const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(ia, -c.x, -c.y); const da = g.getImageData(0, 0, c.width, c.height).data;
+    g.clearRect(0, 0, c.width, c.height); g.drawImage(ib, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
+    let nn = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4;
+      if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 60) { nn++; if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    }
+    return { n: nn, box: nn ? [c.x + x0, c.y + y0, c.x + x1, c.y + y1] : null };
+  }, [a.toString('base64'), b.toString('base64'), clip]);
+  const clips = [];
+  const cw = Math.round(W * (compact ? 0.6 : 0.42)), ch = Math.round(H * 0.3);
+  const X0 = compact ? 0 : 560;
+  for (let x = X0; x + cw <= W; x += Math.round(cw / 2)) for (let y = compact ? 150 : 72; y + ch <= (compact ? 470 : 830); y += Math.round(ch / 2)) clips.push({ x, y, width: cw, height: ch });
+  let total = 0;
+  for (const at of ats) {
+    const page = await ctx.newPage();
+    await page.goto(url + '#' + (compact ? 'compact=true&' : '') + 'at=' + at, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500);
+    const full = await page.screenshot();
+    const found = [];
+    for (const c of clips) {
+      const part = await page.screenshot({ clip: c });
+      const d = await diff(full, part, c);
+      if (d.n > 12) { found.push(`${d.n}px in window ${c.x},${c.y} at ${d.box.join(',')}`); fs.writeFileSync(path.join(out, `${compact ? 'p' : 'd'}-${at}-${c.x}-${c.y}.png`), part); }
+    }
+    total += found.length;
+    console.log(`at=${at}: ${clips.length} partial views, ${found.length} differ` + (found.length ? '\n    ' + found.join('\n    ') : ''));
+    await page.close();
+  }
+  await browser.close();
+  console.log(total ? total + ' PARTIAL VIEWS DIFFER' : 'every partial view matches the full picture');
+})().catch((e) => { console.error(e); process.exit(1); });

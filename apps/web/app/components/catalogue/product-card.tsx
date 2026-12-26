@@ -4,8 +4,8 @@ import { LINK_CARD, STRETCHED_LINK } from '~/components/ui/card';
 import { Badge } from '~/components/ui/feedback';
 import { carryComparison } from '~/lib/compare';
 import { formatMoney, formatPack, formatPerPack, keepUnitsTogether } from '~/lib/format';
-import { CategoryIllustration } from './category-illustration';
 import { CompareLink } from './compare';
+import { ProductPicture, SamplePictureBadge } from './product-picture';
 
 interface ProductCardProps {
   product: ProductSummary;
@@ -13,6 +13,8 @@ interface ProductCardProps {
   heading?: 'h2' | 'h3';
   /** The comparison under way, which the card's link carries to the product's page. */
   comparison?: readonly string[] | undefined;
+  /** The picture loads at once: for a card on the screen when the page opens. */
+  eager?: boolean;
 }
 
 /**
@@ -21,27 +23,24 @@ interface ProductCardProps {
  * It shows only what the API sent: name, brand, code, pack and price. Where a product comes
  * in several sizes or packs, these are the first one's, and the card says how many there
  * are. There is no stock line, rating or delivery promise, because none of those exists yet,
- * and a demo product is labelled as one. The picture is the category's drawing, not a
- * photograph of the item.
+ * and a demo product is labelled as one. The picture is the product's photograph, or the
+ * category's drawing where it has none; one that is not the store's own is labelled.
  */
 export function ProductCard({
   product,
   heading: Heading = 'h3',
   comparison = [],
+  eager = false,
 }: ProductCardProps) {
   return (
     <article className={`${LINK_CARD} h-full`}>
-      {/* The space at the top is the label's: it must not sit on the drawing. */}
-      <div className="relative rounded-t-lg bg-sunken px-4 pt-9 pb-3">
-        <CategoryIllustration
-          slug={product.category.slug}
-          className="mx-auto aspect-4/3 w-full max-w-36"
-        />
-        {product.demo ? (
-          <span className="absolute top-2 left-2">
-            <Badge tone="demo">Demo</Badge>
-          </span>
-        ) : null}
+      <div className="rounded-t-lg bg-sunken p-2 sm:p-3">
+        {/* The labels have a line of their own: they must not sit on the picture. */}
+        <p className="mb-2 flex min-h-6 flex-wrap gap-1">
+          {product.demo ? <Badge tone="demo">Demo</Badge> : null}
+          <SamplePictureBadge image={product.image} />
+        </p>
+        <ProductPicture product={product} eager={eager} />
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="text-xs text-ink-muted">{product.category.name}</p>
@@ -85,25 +84,33 @@ export function ProductCard({
 /**
  * Products as a grid: two to a row on a phone, three on a tablet, four on a wide screen.
  * Given the comparison under way (an empty list when there is none), each product has a
- * "Compare" link under its card.
+ * "Compare" link under its card. `leading` marks the page's main list: the pictures of its
+ * first row load at once, all others when they are scrolled to.
  */
 export function ProductGrid({
   products,
   heading,
   comparison,
+  leading = false,
 }: {
   products: readonly ProductSummary[];
   heading?: 'h2' | 'h3';
   comparison?: readonly string[];
+  leading?: boolean;
 }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li
           key={product.slug}
           className={comparison === undefined ? undefined : 'grid grid-rows-[1fr_auto]'}
         >
-          <ProductCard product={product} heading={heading} comparison={comparison} />
+          <ProductCard
+            product={product}
+            heading={heading}
+            comparison={comparison}
+            eager={leading && index < 4}
+          />
           {comparison !== undefined ? (
             <CompareLink product={product} comparison={comparison} />
           ) : null}

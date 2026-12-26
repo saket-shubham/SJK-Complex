@@ -111,6 +111,16 @@ describe('productData', () => {
     for (const name of ['brand', 'description', 'image']) expect(bare).not.toHaveProperty(name);
   });
 
+  it('leaves out a picture that is not the store’s own', () => {
+    const [own] = PRODUCT.images;
+    if (own === undefined) throw new Error('a picture expected');
+    const standIn = { ...own, url: '/api/v1/media/sample.png', standIn: true };
+    const mixed = productData(SITE, { ...PRODUCT, images: [standIn, own] }, 'HNG-100-SS');
+    expect(mixed?.image).toEqual(productData(SITE, PRODUCT, 'HNG-100-SS')?.image);
+    const none = productData(SITE, { ...PRODUCT, images: [standIn] }, 'HNG-100-SS');
+    expect(none).not.toHaveProperty('image');
+  });
+
   it('describes no sample product', () => {
     expect(productData(SITE, { ...PRODUCT, demo: true }, 'HNG-100-SS')).toBeNull();
   });

@@ -1,10 +1,11 @@
 /*
  * Self-hosted fonts. Nothing is loaded from another site.
  *
- * The files come from the @fontsource packages and are published under the SIL Open Font
- * License 1.1; the licence texts are served at /font-licences.txt. Only the Latin ranges are
- * bundled. The browser downloads a file when a page uses a character in its range, so the
- * "extended" files (which hold the rupee sign) are fetched only where a price is shown.
+ * The files come from the @fontsource and @fontsource-variable packages and are published
+ * under the SIL Open Font License 1.1; the licence texts are served at /font-licences.txt.
+ * Only the Latin ranges are bundled. The browser downloads a file when a page uses a character
+ * in its range, so the "extended" files (which hold the rupee sign) are fetched only where a
+ * price is shown, and the Archivo files only by a page drawn in the peacock palette.
  */
 
 /* Inter: body text and controls */
@@ -90,4 +91,89 @@
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Archivo: the home page, which is drawn in the peacock palette (app.css). One variable file
+ * holds every weight from 100 to 900 and every width from 62 % to 125 %, so the wide, heavy
+ * headings and the plain text come from the same download.
+ */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * The rupee sign is in the package's "extended" files. Of the one that varies in weight only
+ * (a third of the size of the one above) this face takes that single character. It names the
+ * same weights and widths as the face above, although its file has one width: a browser puts
+ * faces together character by character only when they describe themselves alike, and would
+ * otherwise draw the sign of a wide heading in the stand-in face below.
+ */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range: U+20B9;
+}
+
+/*
+ * What shows until Archivo has arrived: the device's own Arial, set to Archivo's measure so
+ * that lines break where they will break and the page does not jump. The numbers are measured,
+ * not chosen: scripts/qa/measure-font-fallback.mjs sets the home page's own words in both and
+ * prints them. Run it again when those words, or the weights they are set in, change.
+ *
+ * Three faces, because one number does not fit all of the page: its plain text and its
+ * semibold labels are a little narrower in Archivo than in Arial, and its headings, which are
+ * heavy and 112 % wide, a good deal wider. A browser picks the face by width first and by
+ * weight second, so the wide headings get the third face and everything bold beside them the
+ * second. A device without Arial (most Android phones) skips all three and shows its own
+ * sans-serif until Archivo is there.
+ */
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-style: normal;
+  font-weight: 100 500;
+  font-stretch: 62% 125%;
+  src: local('Arial');
+  size-adjust: 98.58%;
+  ascent-override: 89.06%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-style: normal;
+  font-weight: 600 900;
+  font-stretch: 62% 100%;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 97.83%;
+  ascent-override: 89.75%;
+  descent-override: 21.47%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-style: normal;
+  font-weight: 600 900;
+  font-stretch: 101% 125%;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 112.56%;
+  ascent-override: 78%;
+  descent-override: 18.66%;
+  line-gap-override: 0%;
 }

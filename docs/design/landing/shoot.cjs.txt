@@ -1,0 +1,161 @@
+// Renders a Landing.dc.html from disk and saves pictures of it.
+//   node shoot.cjs <path/to/Landing.dc.html> <outDir> [quick]
+// Writes into <outDir>:
+//   d-at-<n>.png   desktop 1440x900, fixed chapter frames (prop at=<n>)
+//   d-live-<i>.png desktop, the live page scrolled to 10 places from top to bottom
+//   p-at-<n>.png   phone 390x844 (props compact=true, at=<n>)
+//   p-live-<i>.png phone, live page scrolled to 6 places
+//   sheet-desktop.png, sheet-phone.png   contact sheets of the above
+// and prints every console error, every page error and a few automatic layout findings.
+// "quick" skips the live and phone pictures.
+const { chromium } = require('C:/Users/DELL/Desktop/SJK-Complex/node_modules/@playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+const file = path.resolve(process.argv[2]);
+const out = path.resolve(process.argv[3]);
+const quick = process.argv[4] === 'quick';
+fs.mkdirSync(out, { recursive: true });
+for (const f of fs.readdirSync(out)) if (/\.png$/.test(f)) fs.unlinkSync(path.join(out, f));
+const url = 'file:///' + file.replace(/\\/g, '/');
+const AT = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'];
+const AT_PHONE = ['0', '1', '2', '3', '4', '5'];
+
+const FINDINGS = () => {
+  const out = [];
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const seen = new Set();
+  for (const el of document.querySelectorAll('x-dc *')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue;
+    const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim().length > 1);
+    if (!own) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 2 || r.height <= 2 || r.bottom < 0 || r.top > vh) continue;
+    const label = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+    const size = parseFloat(cs.fontSize);
+    if (size < 14 && !seen.has('s' + label)) {
+      seen.add('s' + label);
+      out.push(`small text ${size}px: "${label}"`);
+    }
+    if ((r.right > vw + 1 || r.left < -1) && !seen.has('o' + label)) {
+      seen.add('o' + label);
+      out.push(`text outside the frame sideways (${Math.round(r.left)}..${Math.round(r.right)} of ${vw}): "${label}"`);
+    }
+    if (el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible' && !seen.has('c' + label)) {
+      seen.add('c' + label);
+      out.push(`text clipped in its box: "${label}"`);
+    }
+  }
+  for (const el of document.querySelectorAll('x-dc a, x-dc button, x-dc input')) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.bottom < 0 || r.top > vh) continue;
+    if (getComputedStyle(el).position === 'absolute' && r.width <= 2) continue;
+    if (r.height < 43.5 || r.width < 43.5) {
+      const label = (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40);
+      const k = 't' + label;
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(`control smaller than 44px (${Math.round(r.width)}x${Math.round(r.height)}): "${label}"`);
+      }
+    }
+  }
+  return out.slice(0, 25);
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const problems = new Set();
+  async function open(context, hash) {
+    const page = await context.newPage();
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !/%7B%7B/.test(m.text())) problems.add('console: ' + m.text().slice(0, 300));
+    });
+    page.on('pageerror', (e) => problems.add('page error: ' + String(e.message).slice(0, 300)));
+    await page.goto(url + (hash ? '#' + hash : ''), { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(700);
+    return page;
+  }
+  async function still(context, prefix, hashBase, list) {
+    for (const at of list) {
+      const page = await open(context, hashBase + 'at=' + at);
+      await page.screenshot({ path: path.join(out, `${prefix}-at-${at}.png`) });
+      const found = await page.evaluate(FINDINGS);
+      if (found.length) console.log(`[${prefix} at=${at}]\n  ` + found.join('\n  '));
+      await page.close();
+    }
+  }
+  async function live(context, prefix, hash, steps) {
+    const page = await open(context, hash);
+    const range = await page.evaluate(() => {
+      let best = document.scrollingElement;
+      let most = best.scrollHeight - best.clientHeight;
+      for (const el of document.querySelectorAll('x-dc *')) {
+        const d = el.scrollHeight - el.clientHeight;
+        const o = getComputedStyle(el).overflowY;
+        if ((o === 'auto' || o === 'scroll') && d > most) {
+          best = el;
+          most = d;
+        }
+      }
+      window.__scroller = best;
+      return most;
+    });
+    console.log(`[${prefix} live] scroll range ${range}px`);
+    for (let i = 0; i < steps; i++) {
+      await page.evaluate((y) => {
+        window.__scroller.scrollTop = y;
+      }, Math.round((range * i) / (steps - 1)));
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: path.join(out, `${prefix}-live-${String(i).padStart(2, '0')}.png`) });
+      if (i === steps - 1) {
+        const found = await page.evaluate(FINDINGS);
+        if (found.length) console.log(`[${prefix} live, end of page]\n  ` + found.join('\n  '));
+      }
+    }
+    await page.close();
+  }
+  async function sheet(name, prefix, cols, width) {
+    const files = fs.readdirSync(out).filter((f) => f.startsWith(prefix + '-') && f.endsWith('.png'));
+    const rank = (f) => (f.includes('-at-') ? parseFloat(f.split('-at-')[1]) : 100 + parseInt(f.split('-live-')[1], 10));
+    files.sort((a, b) => rank(a) - rank(b));
+    if (!files.length) return;
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    await page.setContent(
+      `<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},1fr);gap:6px;padding:6px;font:13px sans-serif;color:#fff">` +
+        files
+          .map(
+            (f) =>
+              `<figure style="margin:0"><img style="width:100%;display:block" src="data:image/png;base64,${fs
+                .readFileSync(path.join(out, f))
+                .toString('base64')}"><figcaption style="padding:2px 0 6px">${f}</figcaption></figure>`,
+          )
+          .join(''),
+    );
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, name), fullPage: true });
+    await ctx.close();
+  }
+
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await still(desktop, 'd', '', AT);
+  if (!quick) await live(desktop, 'd', '', 10);
+  await desktop.close();
+  if (!quick) {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await still(phone, 'p', 'compact=true&', AT_PHONE);
+    await live(phone, 'p', 'compact=true', 6);
+    await phone.close();
+  }
+  await sheet('sheet-desktop.png', 'd', 3, 1500);
+  await sheet('sheet-phone.png', 'p', 6, 1500);
+  await browser.close();
+  console.log(problems.size ? 'PROBLEMS\n  ' + [...problems].join('\n  ') : 'no console or page errors');
+  console.log('pictures in ' + out);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

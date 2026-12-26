@@ -48,3 +48,10 @@ There are no real products yet, and no photographs of any. The brand is a placeh
 - Changing the brand (decision D1) means editing `apps/web/app/lib/site.ts` and `brand.tsx`, replacing `favicon.svg`, and running `npm run assets` to redraw the share picture. The script needs Playwright's Chromium; the check does not.
 - Text in scripts other than Latin (Hindi, for example) would fall back to the device's own fonts. The interface is English only at launch.
 - Real product photographs arrive with the catalogue in Phase 4, each with its source and licence recorded (`product_media` in [DATA_MODEL.md](../DATA_MODEL.md)). Until then every product picture is a category drawing.
+
+## Note of 25 December 2026 (Phase 15)
+
+- There are four font packages now. `@fontsource-variable/archivo` 5.3.1 (SIL Open Font License 1.1, a variable font with weight and width, no install script) serves the home page. The other three serve every other page. Its licence text is in `font-licences.txt` with the others.
+- The hinge drawing left the home page and `hinge-drawing.tsx` was removed. The cabinet and the pack symbols that took its place are original drawings in `apps/web/app/components/landing/`.
+
+The reasons are in [0026](0026-landing-page-cabinet-story-as-built.md).

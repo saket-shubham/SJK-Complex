@@ -104,25 +104,55 @@ export function CollectionGrid({
   );
 }
 
-/** The home page's links to the collections. Nothing at all while the store shows none. */
-export function CollectionsSection({ collections }: { collections: readonly CollectionCard[] }) {
+/**
+ * The home page's links to the collections. Nothing at all while the store shows none.
+ *
+ * `ruled` draws them as columns under a rule instead of cards. Its classes are in
+ * components/landing/shop.css, so it is for the home page's shopping sections only.
+ */
+export function CollectionsSection({
+  collections,
+  look = 'cards',
+}: {
+  collections: readonly CollectionCard[];
+  look?: 'cards' | 'ruled';
+}) {
   if (collections.length === 0) return null;
+  const ruled = look === 'ruled';
   return (
-    <section aria-labelledby="by-job" className="page-width mt-12 md:mt-16">
+    <section
+      aria-labelledby="by-job"
+      className={ruled ? 'kps-shop-section kps-shop-open' : 'page-width mt-12 md:mt-16'}
+    >
       <SectionHeading
         id="by-job"
         title="Shop by job"
         action={
-          <Link to="/collections" className={TEXT_LINK}>
+          <Link to="/collections" className={ruled ? `${TEXT_LINK} kps-shop-more` : TEXT_LINK}>
             All collections
           </Link>
         }
       >
         <p>Products that the store’s staff put together, each list for the job it names.</p>
       </SectionHeading>
-      <div className="mt-6">
-        <CollectionGrid collections={collections} />
-      </div>
+      {ruled ? (
+        <ul className="kps-columns">
+          {collections.map((collection) => (
+            <li key={collection.slug}>
+              {collection.demo ? <p className="kps-word">Demo</p> : null}
+              <h3>
+                <Link to={`/collections/${collection.slug}`}>{collection.title}</Link>
+              </h3>
+              <p>{collection.summary}</p>
+              <p>{productCountText(collection.productCount)}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-6">
+          <CollectionGrid collections={collections} />
+        </div>
+      )}
     </section>
   );
 }

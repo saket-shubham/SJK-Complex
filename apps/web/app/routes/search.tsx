@@ -123,10 +123,7 @@ function Results({ query, found, choices, category, comparison }: ResultsProps) 
   if (found.products.total === 0 && found.categories.length === 0 && !narrowed) {
     return (
       <EmptyState title={`No results for “${query}”`} actions={BROWSE}>
-        <p>
-          Check the spelling, or use fewer or more general words. The demo catalogue is small: a few
-          sample products in each category.
-        </p>
+        <p>Check the spelling, or use fewer or more general words.</p>
         <SearchAgain query={query} />
       </EmptyState>
     );
@@ -244,6 +241,7 @@ function Results({ query, found, choices, category, comparison }: ResultsProps) 
                     products={found.products.items}
                     heading="h3"
                     comparison={comparison}
+                    leading
                   />
                 </div>
               )}
@@ -304,7 +302,7 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
           <EmptyState title="What are you looking for?" actions={BROWSE}>
             <p>
               Type a product name, a product code or a category: for example “hinge”, “towel” or the
-              demo product code “DEMO-FF-5001”.
+              code printed on a product’s page.
             </p>
             <SearchAgain query="" />
           </EmptyState>

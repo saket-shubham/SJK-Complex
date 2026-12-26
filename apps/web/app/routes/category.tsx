@@ -35,6 +35,7 @@ import {
   withoutFilters,
 } from '~/lib/listing';
 import { notFound } from '~/lib/not-found';
+import { pictureNote } from '~/lib/pictures';
 import { pageMeta, siteOf } from '~/lib/seo';
 import { serverContext } from '~/server-context';
 import type { Route } from './+types/category';
@@ -208,7 +209,7 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
               {anyDemo
                 ? 'Items marked "Demo" are samples: their names, codes and prices are made up. '
                 : ''}
-              The pictures are the category drawing, not photographs.
+              {products.status === 'ok' ? pictureNote(products.data.items) : ''}
             </p>
           </SectionHeading>
           <div className="mt-4 empty:hidden">
@@ -276,7 +277,12 @@ export default function CategoryPage({ loaderData }: Route.ComponentProps) {
                 </p>
               </EmptyState>
             ) : (
-              <ProductGrid products={products.data.items} heading="h3" comparison={comparison} />
+              <ProductGrid
+                products={products.data.items}
+                heading="h3"
+                comparison={comparison}
+                leading
+              />
             )}
           </div>
           {products.status === 'ok' ? (

@@ -1,0 +1,54 @@
+// Working tool: where every leader label's chip stands, in fixed frames and in the live page with the pointer in each corner.
+const { chromium } = require('C:/Users/DELL/Desktop/SJK-Complex/node_modules/@playwright/test');
+const path = require('path');
+const url = 'file:///' + path.resolve(__dirname, '..', 'Landing.dc.html').replace(/\\/g, '/');
+const CHIPS = () => {
+  const W = document.querySelector('x-dc > div').clientWidth;
+  const out = [];
+  for (const el of document.querySelectorAll('x-dc span[style*="white-space:nowrap"][style*="#00323a"], x-dc span[style*="white-space: nowrap"][style*="rgb(0, 50, 58)"]')) {
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
+    const o = Number(getComputedStyle(el.parentElement).opacity);
+    if (o < 0.3) continue;
+    const r = el.getBoundingClientRect();
+    out.push({ text: el.textContent.trim(), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), gap: Math.round(W - r.right) });
+  }
+  return { W, out };
+};
+(async () => {
+  const browser = await chromium.launch();
+  for (const [w, h, compact] of [[1440, 900, false], [1423, 900, false], [390, 844, true]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const lim = compact ? { l: 6, r: 6, t: 156, b: 440 } : { l: 700, r: 24, t: 78, b: 818 };
+    const say = (where, res) => {
+      for (const c of res.out) {
+        const bad = c.gap < lim.r || c.l < lim.l || c.t < lim.t || c.b > lim.b;
+        if (bad || process.argv[2] === 'all') console.log(`${bad ? 'CHECK' : 'ok   '} ${w} ${where}: "${c.text}" x ${c.l}..${c.r} (gap ${c.gap}) y ${c.t}..${c.b}`);
+      }
+    };
+    for (const at of ['0', '0.1', '0.9', '1', '1.9', '2', '2.9', '3', '3.9', '4', '4.6', '5']) {
+      const page = await ctx.newPage();
+      await page.goto(url + '#' + (compact ? 'compact=true&' : '') + 'at=' + at, { waitUntil: 'load' });
+      await page.waitForTimeout(250);
+      say('at=' + at, await page.evaluate(CHIPS));
+      await page.close();
+    }
+    if (!compact) {
+      const page = await ctx.newPage();
+      await page.goto(url, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const H = 900;
+      for (let k = 0; k <= 5; k++) {
+        await page.evaluate((y) => { document.querySelector('x-dc > div').scrollTop = y; }, k === 0 ? 0 : Math.round((0.1 + k * 1.12 - 0.165) * H));
+        for (const [mx, my] of [[20, 90], [w - 20, 90], [20, 800], [w - 20, 800]]) {
+          await page.mouse.move(mx, my); await page.waitForTimeout(1300);
+          say('live k=' + k + ' pointer ' + mx + ',' + my, await page.evaluate(CHIPS));
+        }
+      }
+      await page.close();
+    }
+    await ctx.close();
+  }
+  await browser.close();
+  console.log('done');
+})();

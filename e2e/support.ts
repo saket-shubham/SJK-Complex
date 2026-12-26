@@ -7,18 +7,22 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The name of the site as it ends every page title. */
-export const SITE_NAME = 'Fixwell Supply (demo)';
+export const SITE_NAME = 'KP (demo)';
 
-/** The eight launch categories, as the store shows them. */
+/** The eight launch categories, as the store shows them; `navLabel` where there is little room. */
 export const CATEGORIES = [
-  { slug: 'door-window-fittings', name: 'Door and window fittings' },
-  { slug: 'cabinet-furniture-hardware', name: 'Cabinet and furniture hardware' },
-  { slug: 'kitchen-organisers', name: 'Kitchen organisers' },
-  { slug: 'plumbing-fittings', name: 'Plumbing fittings' },
-  { slug: 'fasteners-fixings', name: 'Fasteners and fixings' },
-  { slug: 'bathroom-accessories', name: 'Bathroom accessories' },
-  { slug: 'storage-shelving', name: 'Storage and shelving' },
-  { slug: 'office-maintenance', name: 'Office maintenance' },
+  { slug: 'door-window-fittings', name: 'Door and window fittings', navLabel: 'Door & window' },
+  {
+    slug: 'cabinet-furniture-hardware',
+    name: 'Cabinet and furniture hardware',
+    navLabel: 'Cabinet & furniture',
+  },
+  { slug: 'kitchen-organisers', name: 'Kitchen organisers', navLabel: 'Kitchen' },
+  { slug: 'plumbing-fittings', name: 'Plumbing fittings', navLabel: 'Plumbing' },
+  { slug: 'fasteners-fixings', name: 'Fasteners and fixings', navLabel: 'Fasteners' },
+  { slug: 'bathroom-accessories', name: 'Bathroom accessories', navLabel: 'Bathroom' },
+  { slug: 'storage-shelving', name: 'Storage and shelving', navLabel: 'Storage' },
+  { slug: 'office-maintenance', name: 'Office maintenance', navLabel: 'Office' },
 ] as const;
 
 /** One demo product, used wherever a test needs "a product". */
@@ -35,9 +39,18 @@ export async function openPage(page: Page, path: string): Promise<Response | nul
   return response;
 }
 
-/** Fails the test if the page has an accessibility problem that can be detected by rule. */
-export async function expectNoAccessibilityViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+/**
+ * Fails the test if the page has an accessibility problem that can be detected by rule. A test
+ * that leaves a rule out checks what the rule is about itself, and says why.
+ */
+export async function expectNoAccessibilityViolations(
+  page: Page,
+  leftOut: readonly string[] = [],
+): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .disableRules([...leftOut])
+    .analyze();
   // Reduced to what identifies the problem, so a failure is readable.
   const violations = results.violations.map((violation) => ({
     rule: violation.id,

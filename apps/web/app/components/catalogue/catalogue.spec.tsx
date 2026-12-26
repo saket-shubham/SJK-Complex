@@ -144,6 +144,28 @@ describe('ProductCard', () => {
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByRole('article').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('shows the photograph instead of the drawing, and says when it is not the store’s own', () => {
+    const image = {
+      url: '/api/v1/media/bolt.png',
+      alt: 'A zinc plated bolt',
+      width: 800,
+      height: 600,
+    };
+    const { unmount } = inRouter(<ProductCard product={{ ...BOLT, image }} />);
+    const card = screen.getByRole('article');
+    const photograph = card.querySelector('img');
+    expect(photograph).toHaveAttribute('src', image.url);
+    expect(photograph).toHaveAttribute('width', '800');
+    expect(photograph).toHaveAttribute('height', '600');
+    expect(photograph).toHaveAttribute('loading', 'lazy');
+    expect(card.querySelector('svg')).toBeNull();
+    expect(card).not.toHaveTextContent('Sample picture');
+    unmount();
+
+    inRouter(<ProductCard product={{ ...BOLT, image: { ...image, standIn: true } }} />);
+    expect(screen.getByRole('article')).toHaveTextContent('Sample picture');
+  });
 });
 
 describe('ProductGrid', () => {
@@ -184,7 +206,7 @@ describe('CategoryCard', () => {
 });
 
 describe('CategoryIllustration', () => {
-  it('has a drawing of its own for each of the eight launch categories', () => {
+  it('has a drawing of its own for plywood and for each of the eight launch categories', () => {
     expect([...ILLUSTRATED_CATEGORIES].sort()).toEqual([
       'bathroom-accessories',
       'cabinet-furniture-hardware',
@@ -193,6 +215,7 @@ describe('CategoryIllustration', () => {
       'kitchen-organisers',
       'office-maintenance',
       'plumbing-fittings',
+      'plywood-boards',
       'storage-shelving',
     ]);
   });

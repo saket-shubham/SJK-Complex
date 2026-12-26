@@ -73,7 +73,7 @@ function FacetGroup({
       <legend className="float-left w-full font-heading text-lg font-semibold">{legend}</legend>
       {/* A long list scrolls inside its own box. The tick boxes in it take keyboard focus,
           which is what makes the box reachable without a mouse. */}
-      <div className={`clear-both pt-1 ${long ? 'max-h-72 overflow-y-auto pr-1' : ''}`}>
+      <div className={`clear-both pt-1 ${long ? 'max-h-72 overflow-y-auto pl-1 -ml-1 pr-1' : ''}`}>
         {children}
       </div>
     </fieldset>

@@ -1,0 +1,722 @@
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 0, seg: 'all', tick: 0, reduced: false, menu: false, msg: '', flash: false };
+    this.root = null;
+    this.sec = {};
+    this.live = false;
+    this.wide = true;
+    this.H = 900;
+    this.hH = 72;
+    this.px = 0; this.py = 0; this.tx = 0; this.ty = 0;
+    this.clock = 0; this.raf = 0; this.last = 0; this.wake = 0; this.flashEnd = 0;
+    this.goal = null; this.goalY = 0; this.goalAt = 0; this.msgY = 0; this.asked = false; this.curWas = 0;
+    this.box = null; this.boxAt = 0;
+    this.rootRef = (el) => { this.root = el; };
+    this.catBtn = null; this.msgT = 0; this.msgIn = true; this.held = false;
+    this.catRef = (el) => { this.catBtn = el; };
+    this.secRef = {};
+    ['categories', 'products', 'bulk', 'help'].forEach((k) => {
+      this.secRef[k] = (el) => { this.sec[k] = el; };
+    });
+
+    // Scroll: a short hold at the start, then five chapters, each a flight and a rest (in screens).
+    this.R0 = 0.1; this.FL = 0.82; this.RS = 0.3; this.CH = 1.12;
+    this.STORY = this.R0 + 5 * this.CH;
+
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : 0);
+    this.onScroll = () => {
+      if (!this.live || !this.root) return;
+      const y = this.root.scrollTop;
+      const p = this.pOf(y);
+      if (this.goal != null && Math.abs(y - this.goalY) < 3) this.goal = null;
+      this.keepKeys(this.curOf(this.state.reduced ? Math.round(p) : p));
+      const next = {};
+      if (p !== this.state.p) next.p = p;
+      if (this.state.msg && Math.abs(y - this.msgY) > 60) next.msg = '';
+      if (this.state.menu && Math.abs(y - this.msgY) > 60) { next.menu = false; this.leaveMenu(); }
+      if (next.p != null || next.msg != null || next.menu != null) this.setState(next);
+      this.wake = now();
+      this.kick();
+    };
+    this.onMove = (e) => {
+      if (!this.live || !this.wide || this.state.reduced) return;
+      const t = now();
+      if (!this.box || t - this.boxAt > 400) { this.box = e.currentTarget.getBoundingClientRect(); this.boxAt = t; }
+      const b = this.box;
+      this.tx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width - 0.5) * 2));
+      this.ty = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height - 0.5) * 2));
+      this.wake = t;
+      this.kick();
+    };
+    this.tickFn = (t) => {
+      this.raf = 0;
+      if (!this.live) return;
+      if (this.state.flash) {
+        if (t >= this.flashEnd) this.setState({ flash: false });
+        else this.kick();
+      }
+      if (this.state.reduced) return;
+      const dx = this.tx - this.px;
+      const dy = this.ty - this.py;
+      const turning = Math.abs(dx) + Math.abs(dy) > 0.004;
+      // the opening drifts for a few seconds after the last scroll or pointer move, then holds still
+      const drifting = this.state.p < 0.36 && t - this.wake < 8000;
+      if (!turning && !drifting) return;
+      if (t - this.last > 30) {
+        this.last = t;
+        this.clock = t / 1000;
+        this.px += dx * 0.14;
+        this.py += dy * 0.14;
+        this.setState({ tick: t });
+      }
+      this.kick();
+    };
+    this.toY = (y) => {
+      if (!this.live || !this.root) return;
+      this.root.scrollTo({ top: Math.max(0, Math.round(y)), behavior: this.state.reduced ? 'auto' : 'smooth' });
+    };
+    this.restY = (k) => (k <= 0 ? 0 : Math.round((this.R0 + k * this.CH - this.RS * 0.55) * this.H));
+    this.toChapter = (k) => {
+      const y = this.restY(k);
+      this.goal = k; this.goalY = y; this.goalAt = now();
+      this.toY(y);
+    };
+    // The chapter a press of Back or Next starts from: where an earlier press is still heading, or where the page is.
+    this.from = () => (this.goal != null && now() - this.goalAt < 2500 ? this.goal : this.cur());
+    this.toSection = (k, focus) => (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      this.goal = null;
+      if (this.state.menu) this.setState({ menu: false });
+      const el = this.sec[k];
+      if (!el) return;
+      this.toY(el.offsetTop - this.hH);
+      if (focus) { const h = el.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
+    };
+    this.go = {
+      top: (e) => { e.preventDefault(); this.goal = null; this.toY(0); },
+      categories: this.toSection('categories'),
+      cat: this.toSection('categories', true),
+      products: this.toSection('products'),
+      skip: this.toSection('products', true),
+      bulk: this.toSection('bulk'),
+      help: this.toSection('help'),
+      search: this.toSection('products'),
+      back: () => { this.toChapter(Math.max(0, this.from() - 1)); },
+      next: () => {
+        const k = this.from();
+        if (k >= 5) this.toSection('categories', true)(); else this.toChapter(k + 1);
+      },
+      menu: () => { this.msgY = this.root ? this.root.scrollTop : 0; this.setState({ menu: !this.state.menu, msg: '' }); },
+      // Sign in and the cart are not built in this mock-up: say so, and stay where the visitor is.
+      away: (e) => {
+        e.preventDefault();
+        this.msgY = this.root ? this.root.scrollTop : 0;
+        this.msgIn = !this.live || this.msgY < this.STORY * this.H;
+        this.setState({ msg: 'Sign in and the cart are not part of this demonstration.', menu: false });
+        // the line goes by itself after a while, as well as on a scroll or Escape
+        if (this.msgT) clearTimeout(this.msgT);
+        this.msgT = setTimeout(() => { this.msgT = 0; if (this.state.msg) this.setState({ msg: '' }); }, 7000);
+      },
+    };
+    this.onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (this.state.menu || this.state.msg) {
+          // the focus goes back to the button that opened the menu, never to nothing
+          if (this.state.menu && this.catBtn) this.catBtn.focus({ preventScroll: true });
+          this.setState({ menu: false, msg: '' });
+        }
+        return;
+      }
+      if (!this.live || !this.root) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const control = tag === 'BUTTON' || tag === 'A';
+      const inStory = this.root.scrollTop < this.STORY * this.H - 4;
+      if (e.key === 'Home') { e.preventDefault(); this.goal = null; this.toY(0); return; }
+      if (!inStory) return; // below the story the page scrolls as any page does
+      if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey && !control)) { e.preventDefault(); this.go.next(); }
+      else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey && !control)) { e.preventDefault(); this.go.back(); }
+    };
+    this.pick = {};
+    ['all', 'home', 'office', 'project'].forEach((k) => {
+      this.pick[k] = () => {
+        const pulse = this.live && !this.state.reduced;
+        this.flashEnd = now() + 260;
+        this.setState({ seg: k, flash: pulse });
+        this.kick();
+      };
+    });
+    this.NAMES = ['Start', 'Doors', 'Drawers', 'Sink and wall', 'Bolts', 'Your room'];
+    this.marks = this.NAMES.map((label, i) => ({ label: label, num: '0' + i, aria: 'Go to ' + label, go: () => this.toChapter(i) }));
+
+    this.TONES = {
+      on: { l: '#ff8f6d', m: '#ff6b42', d: '#d6532e' },
+      hi: { l: '#ffd9cc', m: '#ffb199', d: '#ff8f6d' },
+      steel: { l: '#dfe9e8', m: '#9fb4b6', d: '#5d7275' },
+    };
+    this.BOLT = {};
+    Object.keys(this.TONES).forEach((k) => {
+      const t = this.TONES[k];
+      this.BOLT[k] = 'linear-gradient(90deg,' + t.d + ' 0 18%,' + t.m + ' 18% 82%,' + t.d + ' 82%),linear-gradient(90deg,' + t.l + ' 0 34%,' + t.m + ' 34% 72%,' + t.d + ' 72%),repeating-linear-gradient(180deg,' + t.m + ' 0 0.055em,' + t.d + ' 0.055em 0.1em)';
+    });
+    // When each kind of fitting is the one in focus (orange), before the choice at the end lights them all.
+    this.FOCUS = {
+      hinge: [[0, 1.42]], slide: [[0, 2.3]], handle: [[0, 2.3]], pull: [[0, 0.3], [1.86, 2.3]], tray: [[0, 2.3]],
+      plumb: [[0, 3.3]], bracket: [[0, 3.3]], rail: [[0, 3.3]], bolt: [[0, 9]],
+    };
+    // The six kinds of fitting, as the store's categories name them, and which the choices leave out.
+    this.KIND = { hinge: 'cab', slide: 'cab', handle: 'cab', pull: 'cab', tray: 'kit', plumb: 'plu', bracket: 'sto', rail: 'bat', bolt: 'fas' };
+    this.OFF = { all: {}, home: {}, office: { kit: 1 }, project: { kit: 1, bat: 1 } };
+    this.NOTES = {
+      all: 'Six kinds of fitting in one cabinet and the wall behind it.',
+      home: 'Fittings, fixings and storage for repairs and improvements around the house.',
+      office: 'Upkeep supplies for offices, shops and commercial buildings.',
+      project: 'Pack quantities for projects, with quotations for larger orders.',
+    };
+
+    // Camera per chapter: yaw, pitch (degrees), zoom, the point looked at (x, height, z), pan (em).
+    this.CAM_WIDE = [
+      [31, 17, 0.74, 5, 7, 4.5, -1.18, 0.18],
+      [36, 14, 0.94, 6, 4.4, 5, 0.3, -0.43],
+      [27, 26, 1.15, 4, 5, 6, 1.0, 0.3],
+      [30, 16, 0.96, 5, 6.5, 3.5, -0.84, -0.35],
+      [13, 41, 0.67, 4.4, 2.5, 8, -0.45, 2.1],
+      [24, 34, 0.68, 4.6, 4.5, 6, -0.65, 0],
+    ];
+    this.CAM_COMPACT = [
+      [31, 17, 0.63, 5, 7, 4.5, -1.1, 0.03],
+      [40, 12, 1.25, 8.2, 4.7, 5.6, 0.2, 0.2],
+      [27, 28, 1.14, 3, 6.4, 7, 0.53, -0.45],
+      [30, 16, 0.79, 5, 7.2, 3.5, -0.8, -1],
+      [13, 50, 1.01, 3.4, 0.5, 10.4, -1.43, 1.2],
+      [24, 34, 0.8, 4.6, 5, 6, -0.37, 1.72],
+    ];
+    this.LAY_WIDE = {
+      H: 900, hH: 72, veil: 828, nameMin: '2.6em', redGap: 12, pull: -72, unit: 50, ax: '74%', ay: '50%', po: '74% 50%',
+      scrimA: 'linear-gradient(90deg,#00525b 0,#00525b 43%,rgba(0,82,91,0) 60%)', scrimB: 'none',
+      tx: 64, ty: 86, tw: 640, th: 696, just: 'center', eyebrow: 19, h1: 70, h2: 70, body: 19, count: 124, num: 22,
+      li: '11px 0', rowName: 17, rowPack: 15, rowStretch: '100%', listW: 600, linkGap: '0 20px', linkFont: 16, linkStretch: '88%',
+      segFont: 16, segGap: 8, noteFont: 17, gapS: 18, gapM: 24, gapB: 12, gapL: 32, gapG: 24, btn: 54, btnPad: 26, btnFont: 17, segPad: 20,
+      noteT: 790, noteW: 600, noteStretch: '100%', skipT: 840, skipR: 40, skipFont: 16,
+      s2: 44, price: 27, pad: '84px 40px', padCat: '72px 40px 0', card: '32px', padFoot: '48px 40px 36px', padNote: '0 40px 36px',
+      catCols: 'repeat(8,1fr)', catDir: 'column', catAlign: 'flex-start', catGap: '14px', catPad: '22px 14px 18px', catIcon: 60, catMinH: 172, catArrow: 'auto 0 0',
+    };
+    this.LAY_COMPACT = {
+      H: 844, hH: 108, veil: 736, nameMin: '3.9em', redGap: 2, pull: -108, unit: 24, ax: '50%', ay: '36%', po: '50% 36%',
+      scrimA: 'none', scrimB: 'linear-gradient(180deg,rgba(0,82,91,0) 0,rgba(0,82,91,0) 52%,#00525b 55%)',
+      tx: 16, ty: 462, tw: 358, th: 312, just: 'flex-start', eyebrow: 16, h1: 33, h2: 33, body: 16, count: 50, num: 16,
+      li: '6px 0', rowName: 15, rowPack: 14, rowStretch: '75%', listW: 358, linkGap: '0 18px', linkFont: 16, linkStretch: '100%',
+      segFont: 15, segGap: 4, noteFont: 16, gapS: 6, gapM: 10, gapB: 8, gapL: 22, gapG: 12, btn: 46, btnPad: 13, btnFont: 16, segPad: 7,
+      noteT: 113, noteW: 250, noteStretch: '84%', skipT: 109, skipR: 12, skipFont: 15,
+      s2: 30, price: 24, pad: '52px 16px', padCat: '44px 16px 0', card: '20px', padFoot: '40px 16px 28px', padNote: '0 16px 32px',
+      catCols: 'repeat(2,1fr)', catDir: 'row', catAlign: 'center', catGap: '10px', catPad: '0 6px 0 0', catIcon: 28, catMinH: 56, catArrow: '0 0 0 auto',
+    };
+
+    // Leader labels: chapter, the point of the scene each names, where its text stands (px from that point; with 'c'
+    // the text is centred over the end of the line, otherwise it stands to the side the line leans to).
+    this.LABELS = [
+      { id: 'a0', k: 0, at: 'hinge', d: [54, -110, 'c'] },
+      { id: 'a1', k: 0, at: 'slide0', d: [-90, 120] },
+      { id: 'a2', k: 0, at: 'handle0', d: [-150, 46] },
+      { id: 'a3', k: 0, at: 'elbow', d: [110, -14] },
+      { id: 'a4', k: 0, at: 'bolt0', d: [70, 44] },
+      { id: 'a5', k: 0, at: 'bracket', d: [70, -40] },
+      { id: 'b0', k: 1, at: 'cup', d: [-44, 118], dc: [-30, 70] },
+      { id: 'b1', k: 1, at: 'plate', d: [-150, -150], dc: [-10, -40, 'c'] },
+      { id: 'c0', k: 2, at: 'slide2', d: [-120, 90] },
+      { id: 'c1', k: 2, at: 'trayMid', d: [150, -130] },
+      { id: 'c2', k: 2, at: 'handle2', d: [80, 110] },
+      { id: 'd0', k: 3, at: 'elbow', d: [-70, 190] },
+      { id: 'd1', k: 3, at: 'hose', d: [112, 120] },
+      { id: 'd2', k: 3, at: 'bracket', d: [90, -30] },
+      { id: 'd3', k: 3, at: 'rail', d: [-56, 52] },
+      { id: 'e0', k: 4, at: 'pack', d: [4, -80] },
+      { id: 'f0', k: 5, at: 'cup', d: [70, -60], kind: 'cab', name: 'Cabinet hardware' },
+      { id: 'f1', k: 5, at: 'tray', d: [-130, -50], kind: 'kit', name: 'Kitchen organisers' },
+      { id: 'f2', k: 5, at: 'elbow', d: [80, 10], kind: 'plu', name: 'Plumbing fittings' },
+      { id: 'f3', k: 5, at: 'bracket', d: [80, -40], kind: 'sto', name: 'Storage and shelving' },
+      { id: 'f4', k: 5, at: 'rail', d: [-130, -40], kind: 'bat', name: 'Bathroom accessories' },
+      { id: 'f5', k: 5, at: 'sheet', d: [-56, 6], kind: 'fas', name: 'Fasteners and fixings' },
+    ];
+
+    const size = { 1: '72%', 2: '46%', 10: '17%', 50: '8%' };
+    this.products = [
+      ['hinge', 2, 'Pack of 2', 'Stainless steel butt hinge, 100 mm', '₹180', 0],
+      ['bolt', 50, 'Pack of 50', 'Hex bolt M8 × 40 mm, zinc plated', '₹240', 4],
+      ['cup', 2, 'Pack of 2', 'Soft-close concealed hinge, full overlay', '₹220', 1],
+      ['elbow', 10, 'Pack of 10', 'CPVC elbow 90°, 20 mm', '₹160', 3],
+      ['tray', 1, '1 piece', 'Cutlery tray for 450 mm drawer', '₹650', 2],
+      ['bracket', 2, '1 pair', 'Shelf bracket, 200 × 250 mm', '₹260', 3],
+      ['rail', 1, '1 piece', 'Towel rail, 600 mm', '₹780', 3],
+      ['closer', 1, '1 piece', 'Hydraulic door closer, silver finish', '₹1,250', 0],
+    ].map((r) => ({
+      ref: '#kp-' + r[0], units: Array.from({ length: r[1] }, (_, i) => i), size: size[r[1]], pack: r[2], name: r[3], price: r[4],
+      ink: r[5] ? '#ff6b42' : '#dfe9e8', inStory: r[5] > 0, where: r[5] ? 'In the cabinet: 0' + r[5] + ' ' + this.NAMES[r[5]] : '',
+      back: (e) => { e.preventDefault(); this.toChapter(r[5]); },
+    }));
+    this.cats = [
+      ['hinge', 'Door & window'], ['cup', 'Cabinet & furniture'], ['tray', 'Kitchen'], ['elbow', 'Plumbing'],
+      ['bolt', 'Fasteners'], ['rail', 'Bathroom'], ['bracket', 'Storage'], ['closer', 'Office'],
+    ].map((r) => ({ ref: '#kp-' + r[0], name: r[1] }));
+  }
+
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.onMq = () => { this.setState({ reduced: this.mq.matches }); this.kick(); };
+      if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+      if (this.mq.matches) this.setState({ reduced: true });
+    }
+    this.wake = typeof performance !== 'undefined' ? performance.now() : 0;
+    if (this.root && this.root.scrollTop > 0) { this.asked = true; this.onScroll(); }
+    this.kick();
+  }
+
+  // The page scrolls inside this element, so the keys reach it only while the focus is inside it. The focus is
+  // never taken from anything outside: it is moved to this element only when the visitor scrolls it for the
+  // first time with nothing focused, and when a link that had the focus belongs to a chapter that has left.
+  keepKeys(cur) {
+    if (!this.root || typeof document === 'undefined') return;
+    const a = document.activeElement;
+    if (!a || a === document.body) {
+      // "held" covers the browser dropping the focus itself, when the chapter of the focused link is hidden a
+      // moment before the next chapter counts as the current one
+      if (!this.asked || this.held) this.root.focus({ preventScroll: true });
+      this.held = false;
+    } else {
+      const b = a !== this.root && this.root.contains(a) && a.closest ? a.closest('[data-chapter]') : null;
+      this.held = !!b;
+      if (b && cur !== this.curWas && Number(b.getAttribute('data-chapter')) !== cur) { this.root.focus({ preventScroll: true }); this.held = false; }
+    }
+    this.asked = true;
+    this.curWas = cur;
+  }
+
+  // A menu that closes by itself must not take the focus away with it.
+  leaveMenu() {
+    if (!this.root || typeof document === 'undefined') return;
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#kp-menu')) this.root.focus({ preventScroll: true });
+  }
+
+  componentWillUnmount() {
+    if (this.msgT) clearTimeout(this.msgT);
+    this.msgT = 0;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+  }
+
+  kick() {
+    if (!this.raf && this.live && typeof requestAnimationFrame === 'function') this.raf = requestAnimationFrame(this.tickFn);
+  }
+
+  // Scroll position to progress: flights are eased, rests hold a key frame still.
+  pOf(y) {
+    const u = y / this.H - this.R0;
+    if (u <= 0) return 0;
+    const i = Math.floor(u / this.CH);
+    if (i >= 5) return 5;
+    const t = Math.min(1, (u - i * this.CH) / this.FL);
+    return i + t * t * (3 - 2 * t);
+  }
+
+  // Which chapter's text is showing.
+  cur() {
+    return this.curOf(this.pNow == null ? 0 : this.pNow);
+  }
+
+  curOf(p) {
+    return p < 0.2 ? 0 : Math.min(5, Math.floor(p - 0.2) + 1);
+  }
+
+  // Every part's place at progress p. cam is the chapter camera (yaw, pitch, zoom): parts come from, and leave to,
+  // places off the stage that are worked out from it. Nothing is ever faded: a part is solid or hidden.
+  scene(p, amb, cam) {
+    const v = {};
+    const A = {};
+    const OA = __OA__;
+    const FT = 0.26;
+    const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+    const w = (a, b) => cl((p - a) / (b - a));
+    const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const soft = (t) => 1 - Math.pow(1 - t, 3.4);
+    const r = (x) => Math.round(x * 1000) / 1000;
+    const ck = this.clock;
+    const bob = (i) => (amb ? Math.sin(ck * 0.9 + i * 1.7) * 0.14 * amb : 0);
+    const yw = (cam[0] * Math.PI) / 180;
+    const pt = (cam[1] * Math.PI) / 180;
+    const cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt), zm = cam[2];
+    // A move of so many em on the screen: to the right, downwards, towards the camera.
+    const off = (rx, dn, tw) => [(rx * cy - dn * sp * sy - tw * cp * sy) / zm, (-dn * cp + tw * sp) / zm, (rx * sy + dn * sp * cy + tw * cp * cy) / zm];
+    const put = (name, x, y, z, vis, more, child) => {
+      v[name] = { t: 'translate3d(' + r(x) + 'em,' + r(-y) + 'em,' + r(z) + 'em)' + (more || ''), vis: vis ? (child ? 'inherit' : 'visible') : 'hidden' };
+    };
+    const opening = p < 0.5;
+    const exit = (i) => eio(w(0.06 + 0.02 * i, 0.24 + 0.02 * i)); // the later chapters' parts step off the stage, one after another
+
+    // The carcass closes up and settles on the floor.
+    const e0 = 1 - eio(w(0.04, 0.36));
+    const g0 = 1 - eio(w(0.04, 0.4));
+    const CY = 0.8 * g0, CZ = 1.6 * g0;
+    const C = (x, y, z) => [x, y + CY, z + CZ];
+    put('cab', 0, CY, CZ, true);
+    put('sl', -2.0 * e0, bob(1) * e0, 0.1, true, '', true);
+    put('sr', 8.7 + 2.0 * e0, bob(2) * e0, 0.1, true, '', true);
+    put('bt', 0.3, 1.0 - 0.6 * e0, 0.1, true, '', true);
+    put('bk', 0.3, 1.3 + 0.4 * e0, 0.1 - 1.2 * e0, true, '', true);
+    put('dv', 4.35, 1.3 + (1.5 + bob(3)) * e0, 0.3, true, '', true);
+
+    // The door stands open beside the carcass, takes its hinges, hangs, swings, and shuts softly.
+    const d0 = 1 - eio(w(0.05, 0.34));
+    const hang = eio(w(0.72, 0.82));
+    const open = OA - 56 * Math.sin(Math.PI * eio(w(0.84, 0.985))) - OA * soft(w(1.03, 1.32))
+      + OA * eio(w(2.26, 2.46)) - OA * soft(w(3.07, 3.29)) + OA * eio(w(4.2, 4.6));
+    const ddx = (0.2 + 1.8 * d0) * (1 - hang);
+    const ddz = (0.45 + 0.95 * d0) * (1 - hang);
+    put('dr', 8.98 + ddx, 1.02 + bob(4) * d0, 5.52 + ddz, true, ' rotateY(' + r(open) + 'deg)', true);
+    put('hd', -3.56, 2.3, FT, open < 66, '', true);
+    const HY = [2.12, 7.08];
+    const taken = p >= 0.82;
+    v.hu = { vis: taken ? 'hidden' : 'inherit' };
+    const shut = p > 1 && open < 1;
+    const rad = (Math.min(open, 90) * Math.PI) / 180;
+    for (let i = 0; i < 2; i++) {
+      const q = w(0.36 + 0.1 * i, 0.62 + 0.1 * i);
+      const f = 1 - eio(q);
+      // once the carcass has closed, each hinge waits well clear of it (one above, one out in front), so that its
+      // flight to the cabinet side is plain to see
+      const far = 1 - d0;
+      const hx = 8.7 + (-0.5 + 2.1 * d0 - (i ? 0.4 : 1.7) * far) * f;
+      const hy = HY[i] + ((i ? 0.5 : -0.3) + bob(16 + i) + (i ? 2.7 : -0.9) * far) * f;
+      const hz = 5.5 + (3.0 - 0.8 * d0 + (i ? -0.6 : 1.9) * far) * f;
+      put('hp' + (i + 1), hx, hy, hz, !shut, ' rotateY(' + r(34 * f) + 'deg) rotateZ(' + r((i ? -16 : 14) * f) + 'deg)', true);
+      // the arm draws back into the cabinet as the door closes
+      v['ha' + (i + 1)] = { t: 'translate3d(0,0,' + r(p < 0.84 ? 0 : -0.8 * (1 - Math.sin(rad))) + 'em)', vis: p < 0.9 || open > 20 ? 'inherit' : 'hidden' };
+      put('hc' + (i + 1), -0.62, HY[i] - 1.02, 0, taken, '', true);
+      if (i === 1) A.hinge = C(hx - 0.1, hy, hz + 0.2);
+    }
+    const orad = (open * Math.PI) / 180;
+    A.cup = C(8.98 + ddx - 0.62 * Math.cos(orad), 7.08, 5.52 + ddz + 0.62 * Math.sin(orad)); // on the door, wherever it stands
+    A.plate = C(8.7, 7.44, 4.5);
+
+    // Drawers ride in on their slides; the top one stays out for the tray.
+    const DY = [6.58, 3.8, 1.02];
+    const GY = [0.71, 1.28, 1.28];
+    const SY = [0.48, 0.56, 0.56];
+    const DZ = [3.6, 4.5, 5.4];
+    const pullTop = 2.9 * ((p > 1.2 ? 1 : 0) - eio(w(2.04, 2.26))) + 1.6 * eio(w(4.3, 4.7));
+    const pullMid = 1.1 * ((p > 1.2 ? 1 : 0) - eio(w(2.04, 2.26)));
+    const PULL = [pullTop, pullMid, 0];
+    const dWin = [[1.58, 1.84], [1.49, 1.75], [1.4, 1.66]];
+    const dp = [];
+    const home = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      let x = 0.02, y = DY[i], z = 5.52, vis = true;
+      if (opening) {
+        const o = exit(1 + i);
+        const X = off(1.5, 16, 2);
+        x += -0.3 + X[0] * o; y += bob(5 + i) + X[1] * o; z += DZ[i] + X[2] * o; vis = o < 1;
+      } else {
+        const q = w(dWin[i][0], dWin[i][1]);
+        const fa = 1 - eio(cl(q / 0.62)); // from off the stage to a place straight in front
+        const fb = 1 - eio(cl((q - 0.3) / 0.7)); // then straight in, on the slide
+        const N = off(2, 13, 1);
+        x += N[0] * fa; y += N[1] * fa; z += PULL[i] + 5.2 * fb + N[2] * fa; vis = q > 0;
+        home[i] = 1 - fb;
+        if (i === 0) put('sm', 0.29 + N[0] * fa, DY[0] + 0.38 + N[1] * fa, 0.75 + pullTop * 0.5 + 5.2 * fb + N[2] * fa, vis && pullTop > 0.05, '', true);
+      }
+      put('d' + (i + 1), x, y, z, vis, '', true);
+      dp.push([x, y, z]);
+      // the handle on its front
+      let gx = 1.28, gy = GY[i], gz = FT, gv = true, gr = '';
+      if (opening) gz += 1.4;
+      else {
+        const q = w(1.7 + 0.06 * (2 - i), 1.9 + 0.06 * (2 - i));
+        const f = 1 - eio(q);
+        const N = off(13, -1.5, 1.5);
+        gx += N[0] * f; gy += N[1] * f; gz += N[2] * f; gr = ' rotateZ(' + r(-40 * f) + 'deg)'; gv = q > 0;
+      }
+      put('g' + (i + 1), gx, gy, gz, gv, gr, true);
+      if (i === 2) { A.handle0 = C(x + gx + 0.95, y + gy + 0.09, z + gz + 0.5); A.handle2 = A.handle0; }
+      // the slide's cabinet member drops in from above, onto the divider
+      const sq = w(1.12 + 0.07 * i, 1.36 + 0.07 * i);
+      const sf = 1 - eio(sq);
+      const SN = off(0.5, -14, 0);
+      put('s' + (i + 1), 4.19 + SN[0] * sf, DY[i] + SY[i] + SN[1] * sf, 0.6 + SN[2] * sf, !opening && sq > 0, '', true);
+    }
+    if (opening) put('sm', 0, 0, 0, false, '', true);
+    A.slide0 = C(dp[1][0] + 0.3, dp[1][1] + 0.83, dp[1][2] - 2.2);
+    A.slide2 = C(0.32, DY[0] + 0.75, 5.52 + pullTop - 1.3);
+    {
+      let x = 0.66, y = 0.38, z = -4.3, vis = true;
+      if (opening) y += 1.2;
+      else { const q = w(1.86, 1.99); const f = 1 - soft(q); const N = off(0, -13, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('tr', x, y, z, vis, '', true);
+      // labels name the tray where it rests, not where it flies
+      A.tray = C(dp[0][0] + 2.26, dp[0][1] + 0.82, dp[0][2] - 1.1);
+      A.trayMid = C(dp[0][0] + 2.235, dp[0][1] + 0.82, dp[0][2] - 2.8);
+    }
+
+    // Worktop with sink and tap, then the supply under it.
+    {
+      let x = -0.2, y = 8.2, z = 0, vis = true;
+      if (opening) { const o = exit(3); const X = off(0, -17, 0); x += X[0] * o; y += 2.0 + bob(9) + X[1] * o; z += X[2] * o; vis = o < 1; }
+      else { const q = w(2.06, 2.42); const f = 1 - eio(q); const N = off(0, -16, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('wt', x, y, z, vis, '', true);
+      A.wt = C(x, y, z + 5.9);
+      A.wtHome = C(-0.2, 8.2, 5.9);
+    }
+    {
+      let x = 0, y = 0, z = 0, vis = true;
+      if (opening) { const o = exit(2); const X = off(2, 16, 3); x = -0.5 + X[0] * o; y = 0.7 + bob(10) + X[1] * o; z = 2.8 + X[2] * o; vis = o < 1; }
+      else {
+        const q = w(2.34, 2.72);
+        const fa = 1 - eio(cl(q / 0.62));
+        const fb = 1 - eio(cl((q - 0.3) / 0.7));
+        const N = off(5, 12, 1);
+        x = N[0] * fa; y = N[1] * fa; z = 4.6 * fb + N[2] * fa;
+        vis = q > 0 && !(p > 3.3 && p < 4.2); // nothing to see while the door is shut
+      }
+      put('el', x, y, z, vis, '', true);
+      v.el.clip = 'inset(' + r(opening ? 0 : 100 * (1 - eio(w(2.76, 2.93)))) + '% 0 0 0)';
+      A.elbow = C(x + 7.25, y + 3.4, z + 3.9);
+      A.hose = C(x + 8.15, y + 6.2, z + 3.6);
+    }
+
+    // On the wall: brackets, the shelf on them, the towel rail.
+    for (let i = 0; i < 2; i++) {
+      let x = i ? 7.3 : 2.5, y = 10.6, z = 0, vis = true;
+      if (opening) { const o = exit(1); const X = off(0, -13, 0); x += X[0] * o; y += 2.1 + bob(11 + i) + X[1] * o; z += 0.8 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.26 + 0.07 * i, 2.54 + 0.07 * i); const f = 1 - eio(q); const N = off(0, -13, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('b' + (i + 1), x, y, z, vis);
+      if (i === 1) A.bracket = [x + 0.15, y + 1.0, z + 1.3];
+    }
+    {
+      let x = 1.6, y = 12.6, z = 0, vis = true;
+      if (opening) { const o = exit(0); const X = off(0, -13, 0); x += X[0] * o; y += 2.9 + bob(13) + X[1] * o; z += 0.8 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.56, 2.82); const f = 1 - eio(q); const N = off(0, -12, 0); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('sh', x, y, z, vis);
+    }
+    {
+      let x = 0.6, y = 10.2, z = 0, vis = true;
+      if (opening) { const o = exit(2); const X = off(0, -13, 0); x += X[0] * o; y += 1.7 + bob(14) + X[1] * o; z += 0.5 + X[2] * o; vis = o < 1; }
+      else { const q = w(2.6, 2.86); const f = 1 - eio(q); const N = off(16, 0, 0.5); x += N[0] * f; y += N[1] * f; z += N[2] * f; vis = q > 0; }
+      put('tl', x, y, z, vis);
+      put('tw', 0, 0.22, 0, true, ' scale3d(1,' + r(opening ? 1 : Math.max(0.001, eio(w(2.86, 2.98)))) + ',1)', true);
+      A.rail = [x + 0.45, y + 0.1, z + 0.4];
+    }
+
+    // One pack of fifty: the sheet slides in, the pack arrives and tips, and the bolts land in five rows of ten.
+    put('bs', 0, 0, 9 * (1 - eio(w(3.04, 3.3))), p > 3.04);
+    const PX = 9.8, PZ = 12.4;
+    let tip = 0;
+    const kx = off(1, 15, 1);
+    const ko = opening ? exit(0) : 0;
+    if (opening) put('pk', 9.4 + kx[0] * ko, 0.2 + bob(15) + kx[1] * ko, 11.6 + kx[2] * ko, ko < 1, ' rotateZ(-14deg)');
+    else {
+      const q = w(3.1, 3.3);
+      const f = 1 - eio(q);
+      const N = off(3, 12, 0);
+      tip = eio(w(3.28, 3.4)) - eio(w(3.9, 3.99));
+      put('pk', PX + N[0] * f + 0.9 * tip, 0.03 + N[1] * f + 2.2 * tip, PZ + N[2] * f, q > 0, ' rotateZ(' + r(-118 * tip) + 'deg)');
+    }
+    A.pack = [PX + 0.7, 1.7, PZ + 0.5];
+    const mx = PX - 0.9, my = 2.4, mz = PZ + 0.5;
+    let count = 0;
+    const list = [];
+    for (let i = 0; i < 50; i++) {
+      const row = Math.floor(i / 10), col = i % 10;
+      const bx = -1.2 + 0.9 * col + (col >= 5 ? 0.3 : 0), bz = 7.5 + 1.45 * row;
+      let t;
+      let vis = 'visible';
+      if (opening) {
+        if (i >= 5 || ko >= 1) vis = 'hidden';
+        const x = 8.6 - 0.72 * i + kx[0] * ko, y = 0.3 + (i % 2) * 0.3 + bob(20 + i) + kx[1] * ko, z = 12.4 - 0.4 * (i % 2) + kx[2] * ko;
+        t = 'translate3d(' + r(x) + 'em,' + r(-y) + 'em,' + r(z) + 'em) rotateZ(' + (i % 2 ? 9 : -7) + 'deg)';
+        if (i === 2) A.bolt0 = [x, y + 0.5, z];
+      } else {
+        const t0 = 3.36 + 0.5 * (i / 49);
+        const q = w(t0, t0 + 0.05);
+        if (q <= 0) vis = 'hidden';
+        if (q >= 0.85) count++;
+        const e = 1 - (1 - q) * (1 - q);
+        const arc = 4 * q * (1 - q) * 1.2;
+        t = 'translate3d(' + r(mx + (bx - mx) * e) + 'em,' + r(-(my + (0.04 - my) * e + arc)) + 'em,' + r(mz + (bz - mz) * e) + 'em)'
+          + (q < 1 ? ' rotateX(' + r(-160 * (1 - e)) + 'deg) rotateZ(' + r((1 - e) * (90 + ((i * 47) % 150))) + 'deg)' : '');
+      }
+      list.push({ t: t, vis: vis });
+    }
+    A.sheet = [-1.2, 0.9, 13.3]; // the first bolt of the last row
+
+    // the dashed assembly lines of the opening: from a part to where it will sit
+    const lines = [
+      [C(-2.0 * e0, 8.2, 5.5), C(0, 8.2, 5.5)],
+      [C(9 + 2.0 * e0, 8.2, 5.5), C(9, 8.2, 5.5)],
+      [C(4.5, 8.2 + 1.5 * e0, 5.5), C(4.5, 8.2, 5.5)],
+      [C(8.98 + ddx, 8.18, 5.52 + ddz), C(8.98, 8.18, 5.52)],
+    ];
+    const sd = {
+      cab: r(1 - g0),
+      sh: opening ? 0 : r(eio(w(2.74, 2.84))),
+      b1: opening ? 0 : r(eio(w(2.48, 2.56))),
+      b2: opening ? 0 : r(eio(w(2.55, 2.63))),
+      tl: opening ? 0 : r(eio(w(2.78, 2.88))),
+      pk: opening ? 0 : r(w(3.26, 3.3) * (1 - 0.7 * tip)),
+      // an open drawer keeps the light from the door beside it and from the front below it
+      dt: r(cl(pullTop / 2.9) * home[0] * (1 - cl(open / 25))),
+      dm: r(cl(pullMid / 1.1) * home[1] * (1 - cl(open / 25))),
+      f2: r(cl((pullTop - pullMid) / 1.6) * home[0] * home[1]),
+      f3: r(cl(pullMid / 1.1) * home[1] * home[2]),
+    };
+    return { v: v, bolts: list, count: count, sd: sd, A: A, lines: lines, e0: e0 };
+  }
+
+  renderVals() {
+    const P = this.props || {};
+    const atRaw = P.at == null || P.at === '' ? null : Number(P.at);
+    const at = atRaw == null || isNaN(atRaw) ? null : Math.max(0, Math.min(5, atRaw));
+    const compact = P.compact === true || P.compact === 'true';
+    const live = at == null;
+    const L = compact ? this.LAY_COMPACT : this.LAY_WIDE;
+    const reduced = this.state.reduced;
+    this.live = live; this.wide = !compact; this.H = L.H; this.hH = L.hH;
+
+    let p = live ? this.state.p : at;
+    if (reduced) p = Math.round(p);
+    this.pNow = p;
+    const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+    const r = (x) => Math.round(x * 1000) / 1000;
+    const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const sm = (t) => { const u = cl(t); return u * u * (3 - 2 * u); };
+
+    // camera
+    const K = compact ? this.CAM_COMPACT : this.CAM_WIDE;
+    const ci = Math.min(4, Math.floor(p));
+    const cf = eio(cl((p - ci) * 1.6)); // the camera settles first, then the parts arrive
+    const cam = K[ci].map((a, j) => a + (K[ci + 1][j] - a) * cf);
+    const turn = live && !reduced && !compact;
+    const yaw = cam[0] + (turn ? this.px * 3.5 : 0);
+    const pitch = cam[1] - (turn ? this.py * 2 : 0);
+    const camT = 'translate3d(' + r(cam[6]) + 'em,' + r(cam[7]) + 'em,0) scale3d(' + r(cam[2]) + ',' + r(cam[2]) + ',' + r(cam[2]) + ') rotateX(' + r(-pitch) + 'deg) rotateY(' + r(yaw) + 'deg) translate3d(' + r(-cam[3]) + 'em,' + r(cam[4]) + 'em,' + r(-cam[5]) + 'em)';
+
+    const amb = live && !reduced ? 1 - cl(p / 0.3) : 0;
+    const sc = this.scene(p, amb, cam);
+
+    // the six chapter texts: the one arriving starts just before the one leaving has gone, so the stage is never
+    // empty, and the two are never both strong enough to read as double text
+    const t = [];
+    for (let i = 0; i < 6; i++) {
+      const d = p - i;
+      let o, ty;
+      if (d <= 0) { const a = cl((d + 0.84) / 0.09); o = a; ty = (1 - a) * 28; } else { const a = cl((d - 0.09) / 0.09); o = 1 - a; ty = -a * 28; }
+      t.push({ o: r(o), t: 'translateY(' + r(ty) + 'px)', vis: o > 0.01 ? 'visible' : 'hidden', pe: o > 0.6 ? 'auto' : 'none', hid: o > 0.5 ? 'false' : 'true' });
+    }
+
+    // colours of the fittings: the choice lights them from the moment its buttons can be pressed
+    const seg = this.state.seg;
+    const off = this.OFF[seg];
+    const lit = t[5].pe === 'auto';
+    const c = {};
+    let boltImg = this.BOLT.on;
+    Object.keys(this.FOCUS).forEach((k) => {
+      let tone = 'steel';
+      if (lit) tone = off[this.KIND[k]] ? 'steel' : this.state.flash ? 'hi' : 'on';
+      else this.FOCUS[k].forEach((f) => { if (p >= f[0] && p < f[1]) tone = 'on'; });
+      c[k] = this.TONES[tone];
+      if (k === 'bolt') boltImg = this.BOLT[tone];
+    });
+
+    // where a point of the scene lands on the stage (px from the scene's anchor): for the leader lines
+    const view = (yawDeg, pitchDeg) => {
+      const ya = (yawDeg * Math.PI) / 180, pa = (-pitchDeg * Math.PI) / 180;
+      const cya = Math.cos(ya), sya = Math.sin(ya), cpa = Math.cos(pa), spa = Math.sin(pa);
+      return (q) => {
+        const x = q[0] - cam[3], y = -q[1] + cam[4], z = q[2] - cam[5];
+        const x1 = x * cya + z * sya, z1 = -x * sya + z * cya;
+        const y2 = y * cpa - z1 * spa, z2 = y * spa + z1 * cpa;
+        const f = 48 / (48 - z2 * cam[2]);
+        return [(x1 * cam[2] + cam[6]) * f * L.unit, (y2 * cam[2] + cam[7]) * f * L.unit];
+      };
+    };
+    const project = view(yaw, pitch);
+    const still = turn ? view(cam[0], cam[1]) : project;
+    const lb = {};
+    const lk = { g: !compact && p < 0.4, a: false, b: false, c: false, d: false, e: false, f: false };
+    this.LABELS.forEach((d) => {
+      let o;
+      if (d.k === 0) o = 1 - sm((p - 0.04) / 0.12);
+      else if (d.k === 5) o = sm((p - 4.5) / 0.1);
+      else o = sm((p - d.k + 0.1) / 0.08) * (1 - sm((p - d.k - 0.012) / 0.05)); // once the chapter's parts have landed, and gone before the next ones move
+      const e = compact ? d.dc : d.d;
+      if (!e) o = 0;
+      const shown = o > 0.01 && sc.A[d.at];
+      const a = shown ? project(sc.A[d.at]) : [0, 0];
+      const a0 = shown && turn ? still(sc.A[d.at]) : a;
+      const side = e ? e[0] : 0;
+      const ex = r(side + a0[0] - a[0]), ey = r((e ? e[1] : 0) + a0[1] - a[1]);
+      const out = off[d.kind];
+      if (o > 0.01) lk[d.id[0]] = true;
+      lb[d.id] = {
+        t: 'translate(' + r(a[0]) + 'px,' + r(a[1]) + 'px)',
+        o: r(o), vis: o > 0.01 ? 'visible' : 'hidden',
+        len: r(Math.sqrt(ex * ex + ey * ey)),
+        rot: 'rotate(' + r((Math.atan2(ey, ex) * 180) / Math.PI) + 'deg)',
+        at: e && e[2] === 'c' ? 'translate(' + ex + 'px,' + (ey - 26) + 'px) translateX(-50%)' : 'translate(' + (ex + (side < 0 ? -6 : 6)) + 'px,' + (ey - 13) + 'px)' + (side < 0 ? ' translateX(-100%)' : ''),
+        txt: d.name || '', deco: out ? 'line-through' : 'none',
+        fg: out ? '#9fb4b6' : '#ffffff', dot: out ? '#9fb4b6' : '#ff6b42',
+      };
+    });
+    const gl = {};
+    sc.lines.forEach((ln, i) => {
+      const a = project(ln[0]);
+      const b = project(ln[1]);
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.sqrt(dx * dx + dy * dy);
+      gl['g' + i] = {
+        t: 'translate(' + r(a[0]) + 'px,' + r(a[1]) + 'px) rotate(' + r((Math.atan2(dy, dx) * 180) / Math.PI) + 'deg)',
+        len: r(len), vis: !compact && len > 6 && p < 0.4 ? 'visible' : 'hidden',
+      };
+    });
+
+    const cur = this.cur();
+    const rail = this.marks.map((m, i) => ({
+      label: m.label, num: m.num, go: m.go, aria: m.aria,
+      cur: i === cur ? 'step' : 'false',
+      fg: i === cur ? '#ffffff' : '#d5eae7',
+      weight: i === cur ? 750 : 500,
+      line: i === cur ? '#ffffff' : i < cur ? '#9fb4b6' : '#2c6f76',
+      lineH: i === cur ? '6px' : '2px',
+      dot: i === cur ? '#ffffff' : i < cur ? '#9fb4b6' : 'transparent',
+      edge: i === cur ? '#ffffff' : '#9fb4b6',
+    }));
+    const s = {};
+    ['all', 'home', 'office', 'project'].forEach((k) => {
+      const on = k === seg;
+      s[k] = { on: on ? 'true' : 'false', bg: on ? '#ff6b42' : 'transparent', fg: on ? '#06282d' : '#ffffff', line: on ? '#ff6b42' : '#9fb4b6', pick: this.pick[k] };
+    });
+    const atStart = cur === 0;
+    const atEnd = cur === 5;
+    const done = sc.count >= 50;
+
+    return {
+      rootRef: this.rootRef, secRef: this.secRef, onScroll: this.onScroll, onMove: this.onMove, onKey: this.onKey, go: this.go,
+      live: live, wide: !compact, compact: compact, L: L,
+      H: L.H, trackH: live ? Math.round((this.STORY + 1) * L.H) : L.H, flow: live ? 'auto' : 'hidden',
+      unit: L.unit, cam: camT, v: sc.v, bolts: sc.bolts, boltImg: boltImg, c: c, sd: sc.sd, lb: lb, lk: lk, gl: gl,
+      t0: t[0], t1: t[1], t2: t[2], t3: t[3], t4: t[4], t5: t[5],
+      count: sc.count, countLabel: done ? 'bolts in this pack' : 'counted so far, of the 50 in this pack',
+      rail: rail, curLabel: this.marks[cur].label, curNum: this.marks[cur].num,
+      backHid: atStart ? 'true' : 'false', backCur: atStart ? 'default' : 'pointer', backFg: atStart ? '#9fb4b6' : '#ffffff', backLine: atStart ? '#2c6f76' : '#9fb4b6',
+      nextLabel: atEnd ? 'Shop' : 'Next', nextAria: atEnd ? 'Go on to the categories and products' : 'Next chapter', nextTurn: atEnd ? 'rotate(90deg)' : 'none',
+      s: s, note: this.NOTES[seg],
+      cue: reduced || !live ? 'none' : 'kp-cue 1.6s ease-in-out infinite',
+      reduced: reduced, catRef: this.catRef,
+      msgTop: this.msgIn ? 'calc(100% + 46px)' : '100%',
+      menuOpen: this.state.menu, menuOn: this.state.menu ? 'true' : 'false',
+      msg: this.state.msg, msgVis: this.state.msg ? 'visible' : 'hidden',
+      products: this.products, cats: this.cats,
+    };
+  }
+}

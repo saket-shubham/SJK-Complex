@@ -115,7 +115,7 @@ export const envSchema = z
     DEMO_USER_PASSWORD: z.string().min(12).max(128).optional(),
 
     /** The store's name as it appears in emails and in an authenticator app. */
-    SITE_NAME: z.string().min(1).max(60).default('Fixwell Supply (demo)'),
+    SITE_NAME: z.string().min(1).max(60).default('KP (demo)'),
     /**
      * The folder uploaded product pictures are stored in. A relative path is taken from the
      * folder the API is started in. It must be on a disk that is backed up.
@@ -129,7 +129,7 @@ export const envSchema = z
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
     /** The sender of every email, as `Name <address>` or a bare address. */
-    MAIL_FROM: z.string().min(3).max(200).default('Fixwell Supply (demo) <no-reply@shop.example>'),
+    MAIL_FROM: z.string().min(3).max(200).default('KP (demo) <no-reply@shop.example>'),
 
     OUTBOX_POLL_INTERVAL_MS: integer(100, 60_000).default(1000),
     OUTBOX_BATCH_SIZE: integer(1, 500).default(20),

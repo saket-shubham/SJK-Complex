@@ -34,7 +34,8 @@ function decimalAmount(amountMinor: number): string {
  * sale, or one that is shown as unavailable. The price is left out where the page shows none:
  * for an unavailable size and for one sold on quotation only.
  *
- * `null` for a sample product. The pictures the API sends are the approved ones.
+ * `null` for a sample product. A stand-in picture is left out: it is not the store's to
+ * publish (ADR 0028).
  */
 export function productData(
   site: SiteSettings,
@@ -43,6 +44,7 @@ export function productData(
 ): StructuredDataObject | null {
   if (product.demo) return null;
   const url = absolute(site, `/p/${product.slug}`);
+  const pictures = product.images.filter((image) => image.standIn !== true);
   const size = product.variants.find((variant) => variant.sku === sku);
   return {
     '@context': CONTEXT,
@@ -52,9 +54,7 @@ export function productData(
     sku,
     ...(product.description !== '' ? { description: product.description } : {}),
     ...(product.brand !== null ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
-    ...(product.images.length > 0
-      ? { image: product.images.map((image) => absolute(site, image.url)) }
-      : {}),
+    ...(pictures.length > 0 ? { image: pictures.map((image) => absolute(site, image.url)) } : {}),
     ...(size !== undefined && size.saleMode === 'buy'
       ? {
           offers: {

@@ -75,6 +75,12 @@ describe('SearchForm', () => {
     renderAt('/', <SearchForm compact />);
     expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', 'Search products');
   });
+
+  it('has no hint in the row of a phone, where the box may be too short for one', () => {
+    renderAt('/', <SearchForm narrow />);
+    const box = screen.getByRole('combobox', { name: 'Search products and categories' });
+    expect(box).not.toHaveAttribute('placeholder');
+  });
 });
 
 describe('StoreHeader', () => {
@@ -82,10 +88,37 @@ describe('StoreHeader', () => {
     renderAt('/', <StoreHeader categories={CATEGORIES} />);
     const header = screen.getByRole('banner');
     expect(
-      within(header).getByText(
-        'Sample products and prices. Payments are simulated: no money moves.',
-      ),
+      within(header).getByText('Trial store. Payments are simulated: no money moves.'),
     ).toBeInTheDocument();
+  });
+
+  it('draws its band, and the hole of the mark on it, in the band’s own colour', () => {
+    // `band` is the ink on every page but the home page, whose palette makes it peacock
+    // (app.css). Drawn in the ink itself, the home page's band would be as dark as its text.
+    renderAt('/', <StoreHeader categories={CATEGORIES} />);
+    const brand = within(screen.getByRole('banner')).getByRole('link', { name: 'KP' });
+
+    const band = brand.closest('.on-inverse');
+    expect(band).toHaveClass('bg-band');
+    expect(band).not.toHaveClass('bg-ink');
+    const hole = brand.querySelector('svg circle');
+    expect(hole).toHaveClass('fill-band');
+    expect(hole).not.toHaveClass('fill-ink');
+  });
+
+  it('names the band that the home page pins, with the strip and the category bar outside it', () => {
+    // app.css pins `.store-band` in the peacock palette only; the menu drawer is outside it too.
+    renderAt('/', <StoreHeader categories={CATEGORIES} />);
+    const header = screen.getByRole('banner');
+    const band = header.querySelector<HTMLElement>('.store-band');
+
+    expect(header).toHaveClass('store-header');
+    expect(band?.parentElement).toBe(header);
+    expect(band).toContainElement(screen.getByRole('button', { name: 'Menu' }));
+    expect(band).toContainElement(screen.getByRole('link', { name: 'Cart' }));
+    expect(band).not.toContainElement(screen.getByText(/^Trial store/));
+    expect(band).not.toContainElement(screen.getByRole('navigation', { name: 'Categories' }));
+    expect(band?.querySelector('dialog')).toBeNull();
   });
 
   it('shows no number on the cart while the cart is empty or not known', () => {
@@ -129,10 +162,7 @@ describe('StoreHeader', () => {
 
     expect(within(header).queryByRole('link', { name: 'Sign in' })).toBeNull();
 
-    expect(within(header).getByRole('link', { name: 'Fixwell Supply' })).toHaveAttribute(
-      'href',
-      '/',
-    );
+    expect(within(header).getByRole('link', { name: 'KP' })).toHaveAttribute('href', '/');
     expect(within(header).getByRole('link', { name: 'Account' })).toHaveAttribute(
       'href',
       '/account',
@@ -252,7 +282,7 @@ describe('StoreFooter', () => {
     const text = readableText(screen.getByRole('contentinfo'));
 
     expect(text).toContain('Demonstration build.');
-    expect(text).toContain('placeholder name');
+    expect(text).toContain('KP stands for Krishna Ply');
     expect(text).toContain('Payments are simulated: no money moves and nothing is delivered.');
     // No invented company details, registrations or seals.
     expect(text).not.toMatch(

@@ -278,7 +278,8 @@ describe('brands, collections and comparison', () => {
           [other.slug, 2],
         ].sort((a, b) => {
           const nameOf = (slug: unknown) => (slug === category.slug ? category.name : other.name);
-          return nameOf(a[0]) < nameOf(b[0]) ? -1 : 1;
+          // The store orders names with their numbers read as numbers ("9a" before "68a").
+          return nameOf(a[0]).localeCompare(nameOf(b[0]), 'en', { numeric: true });
         }),
       );
 

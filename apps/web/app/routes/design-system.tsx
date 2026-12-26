@@ -47,6 +47,12 @@ import {
   EXAMPLE_SHIPMENT,
   EXAMPLE_TIMELINE,
 } from '~/components/checkout/order-progress.examples';
+import { PackTile } from '~/components/landing/pack-tile';
+import { ProductRow } from '~/components/landing/product-row';
+import { STORY_COLOURS } from '~/components/landing/story-colours';
+import { StoryRail } from '~/components/landing/story-rail';
+import '~/components/landing/landing.css';
+import '~/components/landing/shop.css';
 import {
   ExampleBusinessPrices,
   ExampleQuotation,
@@ -71,6 +77,7 @@ import { getBrands } from '~/lib/brands.server';
 import { getCollections } from '~/lib/collections.server';
 import { getCategories, getProducts } from '~/lib/catalogue.server';
 import { exampleFormSchema } from '~/lib/form-schemas';
+import { assembleStory, storyRow } from '~/lib/landing';
 import { acceptedFor, failureFor, successFor } from '~/lib/form-state';
 import { checkForm, readForm, rejected, success } from '~/lib/forms.server';
 import { formatMoney, formatPack, keepUnitsTogether } from '~/lib/format';
@@ -133,12 +140,22 @@ export async function action({ request }: Route.ActionArgs) {
 // Class names are written out in full: the stylesheet is built from the names found in the
 // source, so a name assembled at run time would have no style.
 
+/** Stands for a sample picture. A file of the site itself: a real one is never committed. */
+const SAMPLE_IMAGE = {
+  url: '/share-image.png',
+  alt: 'The share picture of the site',
+  width: 1200,
+  height: 630,
+  standIn: true,
+};
+
 const COLOURS = [
   { name: 'canvas', hex: '#FAF8F5', use: 'Page background', swatch: 'bg-canvas' },
   { name: 'surface', hex: '#FFFFFF', use: 'Cards, forms, bars', swatch: 'bg-surface' },
   { name: 'sunken', hex: '#F1EDE6', use: 'Picture wells, table heads, hover', swatch: 'bg-sunken' },
-  { name: 'ink', hex: '#14213D', use: 'Text; header and footer bands', swatch: 'bg-ink' },
+  { name: 'ink', hex: '#14213D', use: 'Text; the footer and other dark bands', swatch: 'bg-ink' },
   { name: 'ink-muted', hex: '#556070', use: 'Secondary text', swatch: 'bg-ink-muted' },
+  { name: 'band', hex: '#14213D', use: 'The band of the header; the ink here', swatch: 'bg-band' },
   { name: 'border', hex: '#DDD6CB', use: 'Dividers and card edges', swatch: 'bg-border' },
   {
     name: 'border-strong',
@@ -156,6 +173,27 @@ const COLOURS = [
   { name: 'link', hex: '#9A4B00', use: 'Links in text', swatch: 'bg-link' },
   { name: 'focus', hex: '#1D4ED8', use: 'Focus ring', swatch: 'bg-focus' },
 ] as const;
+
+// The peacock palette of the home page: the class `palette-peacock` of app.css gives the
+// tokens above these values. The swatches stand in a box that carries the class, so each of
+// them shows the palette's colour through the same class name as above.
+const PEACOCK_TOKENS = [
+  { name: 'canvas', hex: '#EAF1F0', swatch: 'bg-canvas' },
+  { name: 'surface', hex: '#FFFFFF', swatch: 'bg-surface' },
+  { name: 'sunken', hex: '#CFE1DF', swatch: 'bg-sunken' },
+  { name: 'ink', hex: '#06282D', swatch: 'bg-ink' },
+  { name: 'ink-muted', hex: '#36565A', swatch: 'bg-ink-muted' },
+  { name: 'band', hex: '#00464E', swatch: 'bg-band' },
+  { name: 'border', hex: '#9FB4B6', swatch: 'bg-border' },
+  { name: 'border-strong', hex: '#5D7275', swatch: 'bg-border-strong' },
+  { name: 'accent', hex: '#FF6B42', swatch: 'bg-accent' },
+  { name: 'accent-hover', hex: '#FF8F6D', swatch: 'bg-accent-hover' },
+  { name: 'link', hex: '#00525B', swatch: 'bg-link' },
+  { name: 'focus', hex: '#00525B', swatch: 'bg-focus' },
+] as const;
+
+// The colours that only the cabinet story uses are STORY_COLOURS of components/landing: they
+// are plain properties of the palette's class, painted by classes of the story's stylesheet.
 
 const STATUS_COLOURS = [
   { name: 'success', classes: 'bg-success-surface text-success', use: 'Done, in order' },
@@ -261,6 +299,34 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
+/**
+ * A list of small swatches: the colour, its name and its value. On a phone the value is left
+ * to screen readers and each colour is one short line, because this page is long there. The
+ * classes are ones the site's stylesheet holds anyway.
+ */
+function SwatchList({
+  colours,
+}: {
+  colours: readonly { name: string; hex: string; swatch: string }[];
+}) {
+  return (
+    <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">
+      {colours.map((colour) => (
+        <li key={colour.name} className="flex items-start gap-2">
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 size-4 shrink-0 border border-border-strong ${colour.swatch}`}
+          />
+          <span className="flex min-w-0 flex-col font-mono text-xs wrap-anywhere">
+            <span>{colour.name}</span>
+            <span className="sr-only text-ink-muted sm:not-sr-only">{colour.hex}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Example({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
@@ -271,6 +337,9 @@ function Example({ title, children }: { title: string; children: ReactNode }) {
     </div>
   );
 }
+
+/** The story's chapters as they are without the catalogue: the bar needs only their names. */
+const RAIL_CHAPTERS = assembleStory(null, null).chapters;
 
 /** A small form that checks its one rule in the browser and confirms with a toast. */
 function ExampleForm() {
@@ -1113,10 +1182,16 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
                 <ProductCard product={product} />
               </li>
             ))}
+            {products.slice(0, 1).map((product) => (
+              <li key={product.slug}>
+                <ProductCard product={{ ...product, image: SAMPLE_IMAGE }} />
+              </li>
+            ))}
           </ul>
           <p className="max-w-prose text-sm text-ink-muted">
             The category and product cards show entries of the demo catalogue. They are left out
-            when the catalogue cannot be loaded.
+            when the catalogue cannot be loaded. The last card shows how a picture that is not the
+            store’s own is labelled.
           </p>
         </Section>
 
@@ -1146,6 +1221,61 @@ export default function DesignSystem({ loaderData, actionData }: Route.Component
                 </li>
               ))}
             </ul>
+          </Example>
+        </Section>
+
+        {/* Phase 15: parts of the home page. The cabinet itself is only there. */}
+        <Section id="cabinet-story" title="Cabinet story">
+          <Example title="The bar of the chapters">
+            <p className="max-w-prose">
+              The third chapter is marked as the current one. On the home page each number leads to
+              its chapter; here they all lead to this example.
+            </p>
+            <div className="palette-peacock mt-3">
+              {RAIL_CHAPTERS.map((chapter) => (
+                <span key={chapter.id} id={chapter.id} />
+              ))}
+              <span id="products" />
+              <div className="kps on-inverse overflow-x-auto">
+                <StoryRail chapters={RAIL_CHAPTERS} current={2} />
+              </div>
+            </div>
+          </Example>
+          {products[0] !== undefined ? (
+            <>
+              <Example title="A product in a chapter">
+                <div className="palette-peacock">
+                  <div className="kps on-inverse p-4">
+                    <ul className="kps-rows max-w-xl">
+                      <ProductRow row={storyRow(products[0])} />
+                    </ul>
+                  </div>
+                </div>
+              </Example>
+              <Example title="A pack on the pegboard">
+                <div className="palette-peacock">
+                  <div className="kps-shop max-w-xs p-4">
+                    <PackTile product={products[0]} />
+                  </div>
+                </div>
+              </Example>
+            </>
+          ) : null}
+          <Example title="The palette of the home page">
+            <p className="max-w-prose">
+              The colours and the typeface of the home page. The box carries the class that page’s
+              document has, so only what is in it takes them.
+            </p>
+            <div className="palette-peacock mt-3 border border-border p-3 sm:p-4">
+              <h4 className="text-xl">Peacock palette</h4>
+              <p className="text-sm text-ink-muted">
+                Headings are heavy and wide, corners are square, and a price reads{' '}
+                {formatMoney({ amountMinor: 18_000, currency: 'INR' })}.
+              </p>
+              <SwatchList colours={PEACOCK_TOKENS} />
+              <p className="mt-2 text-sm text-ink-muted">Colours of the cabinet story alone:</p>
+              <SwatchList colours={STORY_COLOURS} />
+            </div>
           </Example>
         </Section>
       </div>

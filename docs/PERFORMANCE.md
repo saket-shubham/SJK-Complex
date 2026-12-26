@@ -325,3 +325,22 @@ What was wrong before: a code typed without its hyphens found nothing (2 searche
 The set was written by the builder for this measurement, with the known weak cases in it. The figures say what changed. They do not say how good the search is on a real catalogue with real buyers' words: that has not been measured, and cannot be until the store has both.
 
 The time a search takes is in [qa/PERFORMANCE_BASELINE.md](qa/PERFORMANCE_BASELINE.md): at the sample size the two search statements take 1 to 2 ms of database time; with 10,000 generated products the spelling check takes about 400 ms, which is finding P3 there.
+
+## 10. The home page of Phase 15
+
+The home page was rebuilt around the cabinet story ([ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md)). The "before" is the old home page, measured again because this is another machine than that of sections 2 and 8: Windows 10, Intel Core i3-10110U, 12 GB, Node 26.14.0, Chromium 161 without a window, on 24 December 2026, 23:20 to 23:28 IST. The "after" was measured on the same machine on 25 December 2026, 13:54 to 14:00 IST, with the containers of other projects running: [`perf/phase15-after.json`](perf/phase15-after.json) and [`perf/phase15-after-slow4g.json`](perf/phase15-after-slow4g.json). Two agents were writing files and running unit tests on it meanwhile, so read the times as rough and the bytes as exact. Raw results, with the other pages: [`perf/phase15-before.json`](perf/phase15-before.json) and [`perf/phase15-before-slow4g.json`](perf/phase15-before-slow4g.json). The commands are those of section 8.
+
+Home page, cold. Loopback is the median of 5 loads, the slow connection of 3.
+
+| | HTML kB | Scripts kB | Styles kB | Fonts kB | Requests | Total kB | LCP ms, 360 / 1440 | LCP ms, slow, 360 / 1440 | CLS, slow, 360 / 1440 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 13.1 | 226.4 | 9.4 | 109.3 | 44 | 360.5 | 480 / 532 | 1,120 / 1,168 | 0.016 / 0.005 |
+| After | 16.7 | 239.6 | 20.8 | 123.3 | 38 | 402.7 | 712 / 832 | 1,344 / 1,448 | 0.000 / 0.000 |
+
+CLS on loopback was 0.000 at both widths, and a warm load fetched the HTML alone. On the slow connection the browser counts one request more (45).
+
+The budget set for the new page, cold: at most 430 kB and 46 requests in all, HTML 22 kB, fonts 125 kB in 2 files, scripts 18 kB more than before, one more stylesheet of at most 16 kB, CLS at most 0.05, and nothing but the HTML on a warm load. An LCP more than 20 % above the "before" is explained or fixed.
+
+Every size is within the budget: scripts are 13.2 kB more than before, the new stylesheet is 10.7 kB, the fonts are 2 files, and a warm load fetches the HTML alone. The LCP is 20 to 56 % above the "before", which is 224 to 300 ms. The difference is about the same on loopback and on the slow connection, so it is most likely the browser's work of laying out and painting the cabinet and not the download; this was not traced further. The slowest value, 1,448 ms, is under the 2.5 seconds usually called good. A slow phone was not measured.
+
+How smoothly the story moves was not measured (known issue 119).

@@ -22,6 +22,7 @@ import {
   simulatePayment,
   waitForOrder,
 } from './shop.js';
+import { expectChapterAtRest, storyReady } from './story.js';
 import {
   expectNoAccessibilityViolations,
   horizontalOverflow,
@@ -45,6 +46,10 @@ import {
 
 const PAGES = [
   { name: 'home', path: '/' },
+  // Three chapters of the cabinet story (Phase 15), each looked at where it rests as well
+  { name: 'home-drawers', path: '/#drawers', story: 2 },
+  { name: 'home-sink-and-wall', path: '/#sink-and-wall', story: 3 },
+  { name: 'home-your-room', path: '/#your-room', story: 5 },
   { name: 'categories', path: '/categories' },
   { name: 'category', path: `/c/${PRODUCT.category}` },
   // A list with filters and an order chosen, and one that the filters leave empty (Phase 5)
@@ -84,10 +89,15 @@ const PAGES = [
   { name: 'help', path: '/help' },
   { name: 'contact', path: '/contact' },
   { name: 'policy', path: '/policy/returns' },
-  { name: 'design-system', path: '/design-system' },
+  // The longest page of the suite by far: every component, one under the other. At 360 px it
+  // is about 37,000 px long, and its picture at three device pixels to one has about 120
+  // million pixels, which takes most of the time of the test. It is given three times the
+  // usual limit (`long`); what the test requires of it is the same as of every page.
+  { name: 'design-system', path: '/design-system', long: true },
   {
     name: 'design-system-list-controls',
     path: '/design-system?brand=example-one&attr=material%3ABrass&price_min=50&size=m12',
+    long: true,
   },
   { name: 'status', path: '/status' },
   { name: 'not-found', path: '/no-such-page', status: 404 },
@@ -286,6 +296,13 @@ const PAGES = [
   { name: 'refused-quotes', path: '/admin/quotes', as: 'inventory', status: 403 },
 ] as const;
 
+/**
+ * From this length on (in CSS pixels, at the width of the test) a page may be marked `long`
+ * in PAGES and gets three times the usual time: the picture of the whole page is what takes
+ * it. /design-system is 24,900 px at 1440 and 37,600 px at 360; no other page comes near.
+ */
+const LONG_PAGE_PX = 20_000;
+
 type Preparation =
   | BackOfficePreparation
   | QuotePreparation
@@ -463,6 +480,8 @@ for (const { name, path, ...rest } of PAGES) {
   test(`${name}: fits the width, is readable and passes the accessibility rules`, async ({
     page,
   }) => {
+    // More time for a page whose picture alone takes most of the usual limit (see PAGES).
+    if ('long' in rest || 'story' in rest) test.slow();
     const problems = watchForProblems(page);
     const expectedStatus = 'status' in rest ? rest.status : 200;
     if ('as' in rest) await signInAsDemo(page, DEMO[rest.as]);
@@ -475,6 +494,19 @@ for (const { name, path, ...rest } of PAGES) {
             ? await prepare(page, rest.prepare, path, undo)
             : path;
       await checkLayout(page, name, address, expectedStatus, problems);
+      if ('story' in rest) {
+        // Opened again: the picture of the whole page has moved the window.
+        await openPage(page, '/');
+        await openPage(page, address);
+        await storyReady(page);
+        await expectChapterAtRest(page, rest.story);
+        expect(problems).toEqual([]);
+      }
+      // The longer limit is for a long page only. A page that has got short loses the mark.
+      if ('long' in rest) {
+        const length = await page.evaluate(() => document.documentElement.scrollHeight);
+        expect(length, 'a page marked long').toBeGreaterThan(LONG_PAGE_PX);
+      }
     } finally {
       for (const step of undo) await step();
     }
@@ -552,7 +584,16 @@ async function checkLayout(
     });
     expect(overlaps).toEqual([]);
 
-    await expectNoAccessibilityViolations(page);
+    // On a phone the words of a chapter pass under the rail, where the rule measures only the
+    // part of a link that is not covered: `expectChapterAtRest` asks for their whole size.
+    const underRail = await page
+      .locator('.kps[data-story]')
+      .evaluateAll(
+        (stories) =>
+          stories.some((story) => story.querySelector('.kps-chapter:not([data-pin])') !== null) &&
+          window.location.hash !== '',
+      );
+    await expectNoAccessibilityViolations(page, underRail ? ['target-size'] : []);
     await screenshot(page, name);
 
     // Nothing was blocked by the Content Security Policy and nothing failed while loading.

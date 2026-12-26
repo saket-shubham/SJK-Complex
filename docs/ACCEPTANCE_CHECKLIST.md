@@ -131,13 +131,15 @@ Do sections 1 and 3 again in part, at 360 pixels wide (or a real phone) and at 1
 
 | # | Check | Expected result | Serves | ☐ |
 |---|---|---|---|---|
-| 8.1 | Home, list, product, cart, checkout, account, quotation, comparison | Nothing cut off; no sideways page scroll (wide tables scroll inside their frame) | NFR-01 | ☐ |
+| 8.1 | Home, list, product, cart, checkout, account, quotation, comparison | Nothing cut off; no sideways page scroll (wide tables scroll inside their frame); on the home page every chapter of the cabinet can be read | NFR-01 | ☐ |
 | 8.2 | Buy with the keyboard only | Every control reachable, focus visible | NFR-01 | ☐ |
 | 8.3 | Submit forms with mistakes | Errors in words beside the field | NFR-01 | ☐ |
 | 8.4 | A screen reader on product, checkout and order | Names and messages make sense | NFR-01 | ☐ |
 | 8.5 | 200% zoom | Still usable | NFR-01 | ☐ |
 | 8.6 | Firefox and Safari | As in Chromium | NFR-01 | ☐ |
 | 8.7 | Scripts off: add to cart, pay, return | Each works | NFR-01 | ☐ |
+| 8.8 | Home page on a real phone: scroll slowly to the end and back, tap the numbers, tap each choice of the last chapter | The cabinet follows the scroll without stuttering; header and number bar stay; every word can be read | NFR-01 | ☐ |
+| 8.9 | The same with "reduce motion" switched on in the phone | The cabinet changes in steps; nothing floats | NFR-01 | ☐ |
 
 ## 9. Operations walk-throughs
 

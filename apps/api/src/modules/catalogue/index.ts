@@ -13,3 +13,4 @@ export {
   launchCategoriesSeeder,
   searchSynonymsSeeder,
 } from './catalogue.seeders.js';
+export { setUpStoreCatalogue } from './store-catalogue.setup.js';

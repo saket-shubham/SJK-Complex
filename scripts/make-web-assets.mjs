@@ -33,6 +33,7 @@ const FONTS = [
     use: 'headings',
   },
   { name: 'JetBrains Mono', packageName: '@fontsource/jetbrains-mono', use: 'product codes' },
+  { name: 'Archivo', packageName: '@fontsource-variable/archivo', use: 'the home page' },
 ];
 
 /** Where npm installed a package: in the web workspace, or hoisted to the repository root. */
@@ -99,9 +100,9 @@ function escapeXml(text) {
 }
 
 /**
- * The share picture as a page: the placeholder brand, the site's one-line promise, and the
- * hinge drawing from the home page (apps/web/app/components/catalogue/hinge-drawing.tsx),
- * redrawn here with the same shapes and the colours of apps/web/app/app.css. All of it is
+ * The share picture as a page: the store's name, the site's one-line promise, and a drawing
+ * of a butt hinge with its dimensions, in the colours of the theme of apps/web/app/app.css.
+ * The drawing is written out below and depends on no file of the web app. All of it is
  * original; there is no photograph and nothing borrowed.
  */
 function shareImageHtml() {
@@ -156,7 +157,7 @@ svg { display: block; }
 <svg xmlns="http://www.w3.org/2000/svg" width="${SHARE_IMAGE.width}" height="${SHARE_IMAGE.height}" viewBox="0 0 ${SHARE_IMAGE.width} ${SHARE_IMAGE.height}">
   <rect width="${SHARE_IMAGE.width}" height="${SHARE_IMAGE.height}" fill="${ink}"/>
 
-  <!-- The placeholder brand: a hexagonal nut and the working name -->
+  <!-- The placeholder mark, a hexagonal nut, and the store's name -->
   <g transform="translate(72 64) scale(2)">
     <path d="M29 16l-6.5 11.26h-13L3 16 9.5 4.740h13z" fill="${accent}"/>
     <circle cx="16" cy="16" r="5.5" fill="${ink}"/>
@@ -175,7 +176,7 @@ svg { display: block; }
   <text x="72" y="556" class="mono" font-size="16" letter-spacing="0.6" fill="${accent}">DEMONSTRATION BUILD · SAMPLE PRODUCTS AND PRICES</text>
   ${ticks}
 
-  <!-- The drawing sheet from the home page -->
+  <!-- The drawing sheet: a butt hinge with its two dimensions -->
   <g transform="translate(660 112)" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <rect x="1" y="1" width="478" height="378" rx="8" fill="#ffffff" stroke="${border}"/>
     <rect x="14" y="14" width="452" height="352" stroke="${borderStrong}"/>

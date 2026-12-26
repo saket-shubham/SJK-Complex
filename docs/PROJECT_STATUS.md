@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan has been worked and has its gate result below. The work of Phases 9 to 14 is not committed; nothing is pushed and nothing is deployed.
+Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan has been worked and has its gate result below. The work of Phases 9 to 14 is not committed; nothing is pushed and nothing is deployed. Phase 15, the new home page, was added on 25 December 2026, and after it the one-row phone header and the store's own products.
 
 ## Phase summary
 
@@ -21,6 +21,145 @@ Last updated: 24 December 2026, end of Phases 9 to 14. Every phase of the plan h
 | 12 | System QA, security and reliability | Complete, as the builder's own review. Gate passed, with what is listed: three non-functional requirements are met only in part (NFR-04 retention and deletion, NFR-05 scheduled backups, NFR-06 metrics and alerts), and the response-time target held with the sample catalogue but not with 10,000 generated products. **Not an independent security audit, and no compliance is claimed** |
 | 13 | Staging, deployment readiness and handover | Complete, for the local path the prompt allows: **no server exists and nothing is deployed.** Gate passed with one condition: a fresh copy with `npm ci` on Windows could not be made in the last session, and the image build from a clean context stands in for it. User acceptance and production approval are the owner's and are open |
 | 14 | Marketplace and mobile readiness review | Complete. A review only: nothing of a marketplace or an app was built. ADR 0025 is proposed and waits for the owner |
+| 15 | Landing page: the cabinet story | Built. **Gate passed on 25 December 2026**, in the second full browser run (known issue 126). The owner approved the look and asked for the header to stay on the screen of the home page (25 December 2026) |
+
+## Phase 15
+
+The new home page: a kitchen cabinet that assembles as the visitor scrolls. Asked for by the owner after Phase 14; it is not in the master prompt.
+
+### Goal and scope
+
+Build the design the owner approved on 24 December 2026 ([docs/design/landing](design/landing/README.md)) into the web app, on the home page only, with the store's own products and within the rules of the site. The decision is [ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md). Requirements touched: FR-01, NFR-01, NFR-02. No API route, contract, migration or seed was changed.
+
+**The owner's decisions.** 24 December: the design. 25 December, after pictures of the still page: the look is approved, and the header stays on the screen of the home page.
+
+### Checklist
+
+| Asked for | Where it is | Note |
+|---|---|---|
+| The cabinet, moved by the scroll | `apps/web/app/components/landing/`, `scripts/make-landing-scene.mjs` | |
+| Peacock colours and Archivo | `app.css`, `site/palette.ts`, `styles/fonts.css` | Home page only |
+| The store's products in the story | `site/landing-story.ts`, `lib/landing.ts`, `lib/landing.server.ts` | Samples say "Demo" |
+| The shopping sections redrawn | `shop-sections.tsx` and its parts | |
+| The header stays on screen | `store-header.tsx`, `app.css` | The band only; not in a window under 480 px high |
+| Less motion, no scripts, no API | `story-mode.ts`, `no-script.css`, `routes/home.tsx` | |
+| A list of what is worse on a phone | Known issues 118 to 122 | Given to the owner in plain words as well |
+
+### What exists now
+
+The page and its states are described in [UI_UX_SPEC.md](UI_UX_SPEC.md) section 20.
+
+### Checks that ran
+
+While building, not as a gate; reported by the agents that built the parts:
+
+| Check | Result |
+|---|---|
+| Baseline of the old home page, 24 December 2026 | [PERFORMANCE.md](PERFORMANCE.md) section 10 |
+| Unit tests of `components/landing` | 15 files, 412 tests passed |
+| Unit tests of `components/layout` | 2 files, 40 tests passed |
+| The moving page on the production build, looked at in Chromium with a script | At 1440 x 900, 360 x 740 and 1366 x 625: every chapter came to rest where it should, no label cut off, no error on the page, no sideways scroll. After the last change of the stylesheet only 360 x 740 was looked at again |
+
+### Checks that did not run
+
+- A real phone, Safari and Firefox (known issue 118), and speed on a slow phone (119).
+- The designer's check of the drawing order of the parts was not carried over, and the contrast of the words over the moving picture was worked out, not measured (124).
+- A screen reader.
+
+### Gate result
+
+| Clause | What is meant to prove it | Result |
+|---|---|---|
+| Format, generated files, lint, types, unit and integration tests, build | `npm run check` | Pass, 25 December 2026, 12:13 to 12:25 IST: 407 tests of the contracts, 1,234 of the API and 1,728 of the web app, none failed; format, generated files, lint, types and the production build |
+| Browser tests, with layout and accessibility at four widths | `npm run test:e2e -- --workers=2` | Pass, 25 December 2026, 14:14 to 15:29 IST, on an emptied test database: 1,521 tests, 1,468 passed, 53 skipped, none failed. The first run did not pass: 12:25 to 13:46 IST, on an emptied test database: 1,521 tests, 1,467 passed, 53 skipped, 1 failed. The failure: `e2e/cart.spec.ts` ("is filled by a visitor, comes with them through sign-in, and becomes an order"), at 1440, waited 5 seconds for the checkout after signing in; the two requests took 3.2 and 1.9 seconds (known issue 126). Every test of the new home page passed |
+| The new page measured against the old one | [PERFORMANCE.md](PERFORMANCE.md) section 10 | Pass, 25 December 2026: within the size budget. The largest text appears about 0.2 to 0.3 seconds later than on the old page, which is explained there |
+
+After the first run the failed test was run again on the same build. Beside a second browser it passed 5 times of 6 and failed once at the same step; by itself it passed 4 times of 4, and signing in took 0.2 to 0.6 seconds instead of 3 to 4. The computer has two cores and was also running the containers of other projects, one of them restarting again and again.
+
+Before the second full run the browser tests were given 10 seconds instead of 5 to wait for a page (`playwright.config.ts`), and the owner stopped the containers of the other projects. `npm run check` was not run again after that one change; format, lint and types were checked for it.
+
+Phase 15 gate: **passed on 25 December 2026.**
+
+### Mocked, sandbox-only or provisional
+
+The products and prices in the story are the demo catalogue's and say "Demo". A store without those products shows the chapters' words alone.
+
+### Differences from the plan
+
+- The words of a chapter slide in and out instead of fading in one place.
+- The parts float for 4.5 seconds at the start, not 8.
+- The store's own header is kept, in the new colours, instead of the design's slim one.
+- On a phone the bar has number marks and no Back and Next.
+- Not built: scroll snapping, the cabinet as an example on `/design-system`, and scripts that measure the story's frames and its drawing order.
+
+### Files
+
+New: `apps/web/app/components/landing/`, `lib/landing.ts`, `lib/landing.server.ts`, `site/landing-story.ts`, `site/palette.ts` (all under `apps/web/app`), `scripts/make-landing-scene.mjs`, `scripts/qa/measure-font-fallback.mjs`, `e2e/landing.spec.ts`, `e2e/story.ts`, `docs/design/landing/`, `docs/adr/0026-landing-page-cabinet-story-as-built.md`, `docs/perf/phase15-before.json`, `docs/perf/phase15-before-slow4g.json`. Removed: `components/catalogue/hinge-drawing.tsx`. New development dependency: `@fontsource-variable/archivo` 5.3.1.
+
+### Changes outside the repository
+
+Playwright's Firefox and WebKit were downloaded to this machine, with the owner's permission. No gate uses them.
+
+## After Phase 15: the phone header in one row, and the store's own products
+
+Two requests of the owner on 25 December 2026, after the gate of Phase 15. Neither is a phase of the plan. Nothing is committed.
+
+### What exists now
+
+- **The header on a phone is one row** (decision D47): menu, name, search box, account and cart. While the search box is in use the name, the account and the cart fold away and the box takes the row. `--kps-head` is 3.75 rem on a phone.
+- **The store's own products** ([ADR 0027](adr/0027-store-catalogue-beside-the-samples.md)): 117 products in nine categories, one of them new ("Plywood and boards"), and the brands CenturyPly and CenturyDoors. Every size is `quote_only`: no price, no stock figure, no standard and no warranty is stated, because the owner has given none. The list is in `apps/api/src/modules/catalogue/store-catalogue.ts`; `npm run db:store-catalogue` puts it into a database, unpublishes the sample products and hides the sample collections, with an audit event for each. The tests keep standing on the samples.
+- The home page names the store's own product at each place of the story and falls back to the sample one. A sentence about samples is shown only when a product on the page is one.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| `npm run check`, 25 December 2026, on an emptied test database | Passed: contracts 407, API 1355, web 1730 tests, and the production build. A run before it failed on two API tests: the new set-up file imported the generated database client (now through `platform/database`), and a test of `browse.int-spec.ts` ordered two random names letter by letter where the store reads numbers as numbers (the test was wrong, and is corrected) |
+| `npm run test:e2e -- --workers=2`, the whole suite, on an emptied test database | 1467 passed, 53 skipped, 1 failed: "search suggestions: list categories and products while typing" at phone width. The folded account and cart links still counted towards the width of the page, which could be pushed 51 px sideways while the search box was in use. Corrected in `store-header.tsx` (the folded boxes are positioned, so that they clip what is inside them) |
+| The same, after the correction: `e2e/discovery.spec.ts` and `e2e/navigation.spec.ts`, every project | Passed: 119 passed, 11 skipped, 0 failed, with the failed test among them at desktop and phone width. The unit tests of the header (41) and lint of the file passed as well |
+| The set-up command | Run twice on a database of its own (`hardware_perf_test`): 117 added, 40 samples withdrawn, 3 collections hidden; the second run changed nothing. Run on the development database on 25 December 2026, and read back: 117 published products of the store, 40 unpublished samples |
+
+### Checks that did not run
+
+- The whole browser suite was not run again after the correction of the header; the two files that use the header's search box were.
+- The set-up command has no automated test. Its list has (`store-catalogue.spec.ts`).
+- The pages with the store's own products were opened at 1440, 1024 and 360 px before four small corrections of the look (the category strip, the filter boxes, the product page's words for "on quotation"); they were not looked at again in pictures afterwards.
+- No real phone, no iPhone, no Safari.
+
+### Provisional
+
+- The products are common ones of the trade, chosen without the owner's stock list. Materials, sizes and packs are usual ones and **must be checked by the owner** before the store is shown to buyers (decision D49).
+- No product has a price. A price and a stock record are added by staff in the back office; until then a product can only be asked for by quotation.
+- The pictures are the category drawings. No photograph and no text was taken from another shop.
+
+## After Phase 15: stand-in pictures of the products
+
+A request of the owner on 26 December 2026: pictures from centuryply.com and moglix.com for now, the owner's own later. Not a phase of the plan. Nothing is committed.
+
+### What exists now
+
+- **Cards and product pages show a picture where the product has one** ([ADR 0028](adr/0028-stand-in-pictures.md)). The new kind of picture "Sample from another site, without permission" is taken, sent and served only where demo data is allowed, is marked "Sample picture", and gives way to the product's own pictures by itself.
+- **106 of the 117 products show a stand-in** in the development database, put in through the store's own upload and approval with the catalogue staff's demo account. The files are in the media folder, which Git ignores. Eleven keep their drawing, because neither site had a fitting picture: the minifix connector, the waste bin for a cabinet, felt pads, uPVC pipe, flexible plywood, blockboard, plain MDF, edge band, slotted angle, the slotted wall channel and its bracket.
+- **The API no longer restarts just after `npm run dev` starts** (it was known issue 10), and `npm run site` runs the built site without watching files.
+
+### Checks that ran
+
+| Check | Result |
+|---|---|
+| `npm run check`, on an emptied test database | Passed on 26 December 2026: format, generated assets, lint, types, 408 contract tests, 1,356 API tests, 1,735 web tests, production build |
+| `npm run test:e2e -- --workers=2`, the whole suite, on an emptied test database | Passed on 26 December 2026: 1,523 tests, 1,470 passed, 53 skipped (tests written for one width only), none failed, 1.6 hours |
+| Putting the pictures in | 106 added, none failed. Read back through the public API for one category |
+| `npm run site` against the development database, looked at in Chromium | 26 December 2026: started and answered. The home page, the nine categories (first page of each) and one product page at 1440 px, and the home page, one category and that product page at 360 px: every picture loaded, no error box, no script error |
+
+### Checks that did not run
+
+- The command that put the pictures in is not part of the repository and has no test. The upload and the approval it went through have.
+- No real phone, no iPhone, no Safari.
+
+### Provisional
+
+- **The pictures belong to the makers and the shops, and nobody has given permission.** They must be replaced before the store is opened (decision D50). Staging and production refuse them.
+- A stand-in may show another maker, finish or size than the one the store sells.
 
 ## Phase 14
 
@@ -1587,7 +1726,7 @@ Made on this machine during Phase 3:
 | 7 | If the page renderer itself fails, the web server's last-resort answer is plain text with the reference | Rare, and functional but unstyled. A failure inside a page now gets the designed "Something went wrong" page | Leave as the safety net; review in Phase 12 |
 | 8 | Client addresses are not logged | Less to go on when investigating abuse. Since Phase 3 a session keeps a keyed hash of the address it began from, which can show that two sessions came from one place without storing the address | Review in Phase 12 |
 | 9 | Accessibility is not linted in the editor | The usual lint plugin did not support ESLint 10 when Phase 1 checked | axe runs in the browser tests; add the plugin when it supports ESLint 10 |
-| 10 | Just after `npm run dev` starts, the web server is ready a few seconds before the API, and the API restarts once | A page opened in those seconds says the catalogue "could not be loaded" | Reload the page. None planned |
+| 10 | Fixed on 26 December 2026. Just after `npm run dev` started, the API restarted once, because the compiler wrote every file again. It now builds incrementally. The web server is still ready a few seconds before the API | A page opened in those seconds says the catalogue "could not be loaded" | Reload the page. `npm run site` runs without watching files |
 | 11 | Only Chromium is tested | Other browsers unverified | Phase 12 |
 | 12 | Original .docx files live outside the repository | Baseline could drift from the text copies | Decision D13 |
 | 16 | Screenshots are not compared automatically | A visual change that breaks no rule needs a person to notice it | Consider visual comparison in Phase 12 |
@@ -1686,6 +1825,15 @@ Made on this machine during Phase 3:
 | 115 | Once in the browser test runs of 22 December, the web server answered a request it forwards to the API with 502 (`read ECONNRESET` in its log, for `GET /api/v1/auth/csrf`). The likely cause, not proven: the web server keeps idle connections to the API open for reuse, the API closes an idle connection after about 5 seconds, and a request can be sent on a connection that is just being closed | Rare: once in several thousand forwarded requests. A visitor would see one failed request, which a reload puts right; a form sent at that moment would have to be sent again | Give the API a longer `keepAliveTimeout` than the web server keeps idle connections for, or give the proxy in `apps/web/server/api-proxy.ts` an agent of its own; then count the forwarding warnings in a long run |
 | 116 | Many browser tests prepare something between opening their own shop and the `try` whose `finally` closes it (an order, a second browser). When that preparation fails, the shop stays open, and its sample product stays in the store of the shared test database until the container restarts. It happened once, on 23 December: the product left behind made an API test fail that counted the sample products by their codes | A failed browser run can make a later `npm run check` fail for a reason that is not in the code. The API test now finds the samples by their addresses; the browser tests are as they were | Open the shop inside the `try`, or close shops in an `afterEach`, in `e2e/backoffice.spec.ts`, `dispatch.spec.ts`, `manual-carrier.spec.ts`, `payments.spec.ts`, `cart.spec.ts` and `layout.spec.ts` |
 | 117 | The browser suite passes on a test database that was emptied before it, and fails once the same database has been through about two full runs. On 24 December seven tests failed in the third run on one database, none of them for a fault of a page: a brand just added and an account just given a role were no longer on the first page of their staff lists (`e2e/catalogue.spec.ts`, `e2e/staff.spec.ts`, each at two widths); the warehouses page, which has no paging and where the warehouses of the tests are switched off and never deleted, had grown too tall at 360 px for a full-page screenshot (`e2e/inventory.spec.ts`, `e2e/layout.spec.ts`); and the link crawl met more than its limit of 600 addresses (`e2e/links.spec.ts`) | Someone who runs the suite several times without emptying the test database sees failures that are not in the code. CI starts with an empty database every time | Before a full run, restart the test database container (`docker restart hardware-commerce-db-test-1`): it keeps nothing. Better: let those tests search for their own record, let the screenshot helper fall back to the visible part of a very tall page, and keep later pages of a list out of the crawl |
+| 118 | The new home page has been seen only in Chromium on a computer: not on a real phone, not in Safari and not in Firefox | It leans on CSS 3D, which browsers draw differently. A fault there would be on the first page a visitor sees | Look once on an iPhone, an Android phone and in Firefox (D46) |
+| 119 | How smoothly the cabinet moves on a slow phone was not measured. The guard that falls back to still pictures (`GUARD_MS`, 40 ms a frame) is an estimate, and was never seen to act | It may stutter on a low-cost phone before the guard acts, or the guard may act too early | Try it on a low-cost phone and set `GUARD_MS` from that |
+| 120 | On a phone of 360 x 740 the pinned header (60 px since the owner chose one row, D47; 116 px before), the cabinet and the bar (66 px) still leave less than half of the window for words. No chapter fits, so the words scroll under the cabinet, and between two chapters that space is mostly empty for a moment. At 1366 x 625 the same holds for the chapters "Sink and wall" and "Your room" | The words are read as normal scrolling text. Nothing is cut off | Shorter chapters |
+| 121 | On a phone the parts are named only in the hinge chapter, the bar has no Back and Next, and a choice in the last chapter changes little in the picture | Less help on a phone than on a computer | Names for one or two parts in each chapter, if the owner wants them |
+| 122 | A visitor who opens the home page in the middle, for example by going back from a product, sees the opening cabinet until the script starts. On a phone held sideways, and without scripts, the cabinet never moves | A short jump; no story sideways | None planned |
+| 123 | On every page the validation library (Zod) tries once whether it may make code from text. The content policy refuses it, silently: the page works and the console shows nothing. It was so before Phase 15 | None for visitors. A report collector for the policy would receive one entry for each page | Leave it; `e2e/landing.spec.ts` leaves out exactly this one refusal |
+| 124 | `use-story.ts`, which joins the scroll, the cabinet and the bar, has no unit test of its own; the browser tests cover it. The drawing order of the parts and the contrast of words over the moving picture have no test (axe cannot judge text over a gradient) | A wrong overlap or a pale line would be found only by eye | Carry over `sortcheck.cjs` of the design; sample the picture behind the words |
+| 125 | `npm run lint` needs more memory than Node gives by default on this machine, so the script asks for 4 GB | A machine with little free memory may fail with "JavaScript heap out of memory" | Lint the workspaces one by one if it grows further |
+| 126 | On a busy two-core computer a page can take 2 to 4 seconds, and a browser test that waits 5 seconds can fail. Seen on 25 December 2026 in `e2e/cart.spec.ts` at the sign-in before the checkout; by itself the same test passes | A full browser run can fail without a fault in the store | Close other programs and containers before a full run; since then the browser tests wait 10 seconds instead of 5 (`playwright.config.ts`) |
 
 Security findings that are known issues already, and have no row of their own: F6 is issue 22, F10 is issue 2, F15 is issue 68, F17 is issue 31, F8 is the row on `APP_SECRET`. Actions above that name Phase 10, 11 or 12 and are not listed as closed were not carried out in that phase, and stay open.
 
@@ -1712,6 +1860,20 @@ Closed since Phase 0: Docker Desktop not running (started); server rendering unv
 ## Decisions needed from the owner
 
 None of these is needed for more building. Each is needed before the store is shown to real buyers, or changes what was built.
+
+**Raised by the store's own products.**
+
+- **D49, the list of products.** 117 common products were put in without the owner's stock list ([ADR 0027](adr/0027-store-catalogue-beside-the-samples.md)). Check each one: is it sold, and are the material, the sizes and the pack right? Give prices, stock and photographs of your own where there are any; until then every product is "on quotation".
+- **D50, the photographs.** The pictures of the products are stand-ins from other sites, without permission, on the development computer only ([ADR 0028](adr/0028-stand-in-pictures.md)). Add photographs of your own, or pictures a maker allows you to use; CenturyPly may give its sellers some. Until then the store cannot be opened to the public.
+
+**Raised by Phase 15.** D43, D44 and D47 are taken; the others are open.
+
+- **D43, the look of the new home page.** Approved by the owner on 25 December 2026.
+- **D44, the header while scrolling.** The owner decided on 25 December 2026: it stays on the screen of the home page. The demo strip and the category bar scroll away.
+- **D45, the new colours and typeface on the other pages.** Default: the home page only, so the look changes when a visitor goes on to a category.
+- **D46, a look on real devices.** Open the home page on your own phone, on an iPhone if there is one, and in Firefox, before launch.
+- **D47, a lower header on phones.** Taken by the owner on 25 December 2026: one row, on every page. The search box is short until it is used, and then takes the row.
+- **D48, review [ADR 0026](adr/0026-landing-page-cabinet-story-as-built.md).**
 
 **Raised by Phases 9 to 14.**
 
@@ -1747,11 +1909,13 @@ None of these is needed for more building. Each is needed before the store is sh
 14. **Review ADR 0016**, which records how sign-in was built and what was left out. Three points in it are choices the owner may want made differently: a locked account is not told it is locked (known issue 22); two-step sign-in has no QR code and no recovery codes (issues 21 and 22); a business is verified by staff outside the system, with no document upload.
 15. **Two decisions from Phase 3, neither urgent.** D16: what staff must check before verifying a business, and whether the business uploads documents (default: staff check outside the system and record a note). D17: who the first administrator is and who holds which staff role (default: demo staff on development machines only).
 16. **Before any real site:** `STAFF_MFA_REQUIRED` must be on and `APP_SECRET` must be a long random value kept out of the repository; the settings check refuses the example secret and the demo accounts there. A mail provider and sender address are needed for real mail (D10).
-17. Still open from earlier phases: the look of the store and the name "Fixwell Supply" (D1); ADRs 0011 to 0015; conflict resolutions C1 to C18; delivery charges and the legal entity (D7, D12), which, with the returns policy (D8), the four draft policy pages wait for; the mail provider (D10), without which the order emails reach only the local mail catcher; when search engines may index the site (D14); support contact details (D15).
+17. Still open from earlier phases: the look of the store, its logo and its domain (D1; the owner has since chosen the name "KP", short for "Krishna Ply"); ADRs 0011 to 0015; conflict resolutions C1 to C18; delivery charges and the legal entity (D7, D12), which, with the returns policy (D8), the four draft policy pages wait for; the mail provider (D10), without which the order emails reach only the local mail catcher; when search engines may index the site (D14); support contact details (D15).
 
 ## Next steps
 
 The gates of Phases 9 to 14 passed on 24 December 2026 with the conditions given in each phase above: the browser tests ran with two browsers at a time, as in Phases 4 to 8; Phase 13 is a local run and not a deployment; Phase 12 is the builder's own review.
+
+Phase 15 (the new home page) is built. Its gate passed on 25 December 2026. The new page has not been seen on a real phone or in Safari (known issue 118).
 
 Every phase of the plan has been worked. No phase is left to start. What remains is the owner's:
 

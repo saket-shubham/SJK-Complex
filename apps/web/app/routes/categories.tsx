@@ -33,7 +33,7 @@ export default function Categories({ loaderData }: Route.ComponentProps) {
       <PageHeader trail={[{ label: 'Categories' }]} title={TITLE}>
         <p>
           The store is arranged by where a part is used. Choose a category to see what it covers and
-          the demo products in it.
+          the products in it.
         </p>
       </PageHeader>
       <div className="page-width mt-8">

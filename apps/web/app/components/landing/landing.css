@@ -1,0 +1,878 @@
+/*
+ * The cabinet story of the home page (Phase 15).
+ *
+ * Only components/landing imports this file, so the build keeps it apart from the site's
+ * stylesheet: it is linked on the pages that show the story and on no other page.
+ *
+ * Everything the story looks like is a class in here, because the Content-Security-Policy
+ * (`style-src 'self'`) refuses a `style` attribute and a `<style>` element. What moves is
+ * moved by a script that sets single properties (components/landing/style-writer.ts); the
+ * values in this file are what a part has before that script runs, and without it.
+ *
+ * scene.generated.css draws the cabinet itself; this file gives it its box, and lays out the
+ * words, the rail and the two layouts.
+ */
+
+@import './scene/scene.generated.css';
+
+/* --- /design-system: swatches of the story's own colours --------------------------------- */
+
+/*
+ * One class a colour (components/landing/story-colours.ts). Each reads the property that the
+ * palette's class sets in app.css, so a swatch shows the colour the story is really drawn in.
+ * They are here, and not utilities of the site's stylesheet, because every page would then
+ * carry them for one example.
+ */
+.kps-swatch-peacock {
+  background-color: var(--kps-peacock);
+}
+
+.kps-swatch-rail-bg {
+  background-color: var(--kps-rail-bg);
+}
+
+.kps-swatch-soft {
+  background-color: var(--kps-soft);
+}
+
+.kps-swatch-deep {
+  background-color: var(--kps-deep);
+}
+
+.kps-swatch-steel {
+  background-color: var(--kps-steel);
+}
+
+.kps-swatch-ply {
+  background-color: var(--kps-ply);
+}
+
+.kps-swatch-ply-line {
+  background-color: var(--kps-ply-line);
+}
+
+.kps-swatch-ply-pale {
+  background-color: var(--kps-ply-pale);
+}
+
+/* --- The story: its lengths -------------------------------------------------------------- */
+
+/*
+ * Compact is the default: a window with the cabinet, pinned at the top, and the words flowing
+ * under it. The wide layout, and a window too low for either, change the lengths here and few
+ * rules besides. The two questions about the window are WIDE_QUERY and SHORT_QUERY of
+ * scene/queries.ts, to the letter.
+ */
+.kps {
+  /* One screen. `svh` is the height a phone has while its address bar shows. */
+  --kps-h: 100vh;
+  /* The part of the store's header that stays at the top of the window (store-header.tsx). */
+  --kps-hd: var(--kps-head, 0px);
+  /* What it leaves free: the screen of the story. */
+  --kps-view: calc(var(--kps-h) - var(--kps-hd));
+  /* The height of the window with the cabinet. */
+  --kps-s: clamp(13.5rem, calc(0.42 * var(--kps-view)), 28rem);
+  /* One em of the scene. */
+  --kps-unit: max(min(6.154vw, calc(var(--kps-s) / 12.8)), calc(100vw / 48));
+  --kps-rail: 4.125rem;
+  --kps-unit-full: var(--kps-unit);
+  /* The line under which the words of a chapter come to stand. */
+  --kps-line: calc(var(--kps-hd) + var(--kps-s));
+  /*
+   * How far the words reach up under the scene. Two pinned blocks that only touch show a strip
+   * of the ground between them where the height is a fraction of a pixel; with 2px none showed
+   * (e2e/landing.spec.ts reads the painted pixels).
+   */
+  --kps-tuck: 2px;
+  /* From one chapter to the next, and the part of it that stays empty for the cabinet to move. */
+  --kps-step: calc(0.9 * var(--kps-view));
+  --kps-gap: calc(0.3 * var(--kps-view));
+
+  position: relative;
+  /* The layers inside are ordered among themselves only. */
+  isolation: isolate;
+  background-color: var(--kps-peacock);
+  color: #ffffff;
+}
+
+@supports (height: 100svh) {
+  .kps {
+    --kps-h: 100svh;
+  }
+}
+
+/* --- The scene --------------------------------------------------------------------------- */
+
+/*
+ * Pinned by the stylesheet alone. Its ground is the wall's own colour: at some sizes the room
+ * ends a little short of the window's edge, and the ground then goes on where it ends.
+ */
+.kps-scene-layer {
+  position: sticky;
+  top: var(--kps-hd);
+  z-index: 2;
+  height: var(--kps-s);
+  overflow: hidden;
+  overflow: clip;
+  background-color: var(--kps-peacock);
+}
+
+.kps-scene {
+  position: absolute;
+  inset: 0;
+  font-size: var(--kps-unit);
+  line-height: 1.5;
+}
+
+/* A page that opens in mid-story goes from the opening to its own picture in one fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .kps-scene {
+    transition: opacity 200ms;
+  }
+}
+
+.kps-scene.kps-swap {
+  opacity: 0;
+  transition: none;
+}
+
+/* The words of a label keep their size while the cabinet grows. */
+.kps-lb-chip {
+  padding: calc(3px / var(--kps-zoom, 1)) calc(9px / var(--kps-zoom, 1));
+  font-size: calc(0.9375rem / var(--kps-zoom, 1));
+  line-height: calc(1.25rem / var(--kps-zoom, 1));
+}
+
+/* Lengths for the script to read. */
+.kps-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.kps-ruler-view {
+  height: var(--kps-view);
+}
+
+.kps-ruler-unit {
+  height: var(--kps-unit-full);
+}
+
+.kps-scrim-a,
+.kps-scrim-b {
+  position: absolute;
+  inset: 0;
+}
+
+.kps-scrim-a {
+  display: none;
+}
+
+.kps-scrim-b {
+  background-image: linear-gradient(to bottom, rgb(0 82 91 / 0) 92%, #00525b 100%);
+}
+
+/* --- The words --------------------------------------------------------------------------- */
+
+/* A flex column, so that the rail can stand second in the document and be laid out last. */
+.kps-flow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(-1 * var(--kps-tuck));
+}
+
+.kps-chapter {
+  width: 100%;
+  padding-bottom: 2rem;
+  scroll-margin-top: var(--kps-line);
+}
+
+/* A focused link comes to stand clear of the pinned scene and of the rail. */
+.kps-chapter :is(a, button) {
+  scroll-margin-block: calc(var(--kps-line) + 1rem) calc(var(--kps-rail) + 1rem);
+}
+
+.kps-body {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: calc(1rem + var(--kps-tuck)) 1rem 0;
+}
+
+/* Set by script on a chapter whose words fit the free part of the window. */
+.kps-chapter[data-pin] .kps-body {
+  position: sticky;
+  top: calc(var(--kps-line) - var(--kps-tuck));
+}
+
+.kps-eyebrow {
+  margin-bottom: 0.375rem;
+  color: var(--kps-soft);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.kps-number {
+  margin-bottom: 0.375rem;
+  color: var(--kps-soft);
+  font-stretch: 112%;
+  line-height: 1.3;
+}
+
+.kps-number strong {
+  font-weight: 750;
+}
+
+.kps-title {
+  font-size: clamp(1.875rem, 8.5vw, 2.5rem);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+}
+
+.kps-text {
+  max-width: 29em;
+  margin-top: 0.75rem;
+  color: var(--kps-soft);
+  line-height: 1.45;
+}
+
+.kps-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: #ffffff;
+  font-weight: 650;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+
+.kps-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.kps-go {
+  gap: 0.5rem;
+}
+
+.kps-arrow {
+  flex: none;
+  width: 1.125rem;
+  height: 0.75rem;
+}
+
+.kps-down {
+  flex: none;
+  width: 0.875rem;
+  height: 1.25rem;
+}
+
+/*
+ * The opening. On a phone its buttons stand directly under the headline, so that the first
+ * screen shows them; the sentence follows.
+ */
+.kps-chapter[data-chapter='0'] .kps-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.kps-chapter[data-chapter='0'] :is(.kps-text, .kps-cue, .kps-demo-note) {
+  order: 1;
+}
+
+.kps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 1rem;
+}
+
+/* Narrow enough for both in one row at 360 px. */
+.kps-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0.5rem 0.4375rem;
+  font-size: 0.9375rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.kps-button-solid {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.kps-button-solid:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.kps-button-line {
+  box-shadow: inset 0 0 0 2px #ffffff;
+  color: #ffffff;
+}
+
+.kps-button-line:hover {
+  background-color: var(--kps-rail-bg);
+}
+
+/* One line for either text, so that nothing moves when a script chooses between them. */
+.kps-cue {
+  display: grid;
+  margin-top: 0.75rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.kps-cue > span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 0.625rem;
+  visibility: hidden;
+}
+
+.kps[data-story='live'] .kps-cue-live,
+.kps[data-story='steps'] .kps-cue-steps {
+  visibility: visible;
+}
+
+.kps-demo-note {
+  margin-top: 0.75rem;
+  color: var(--kps-soft);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* A chapter's products. */
+.kps-rows {
+  max-width: 37.5rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--kps-steel);
+}
+
+.kps-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.875rem;
+  padding-block: 0.125rem;
+  border-top: 1px solid var(--kps-steel);
+  line-height: 1.3;
+}
+
+.kps-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.kps-row-demo {
+  flex: none;
+  padding-inline: 0.375rem;
+  border: 1px solid var(--kps-soft);
+  color: var(--kps-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.kps-row-pack {
+  padding-block: 0.375rem;
+  margin-left: auto;
+  color: var(--kps-soft);
+  font-size: 0.9375rem;
+}
+
+.kps-row-price {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.kps-shop-links,
+.kps-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.375rem;
+}
+
+/* The bolt chapter. */
+.kps-counter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+/* As wide as two figures from the start, so that counting moves nothing. */
+.kps-count {
+  flex: none;
+  min-width: 1.46em;
+  font-size: 3.125rem;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  text-align: right;
+}
+
+.kps-count-label {
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+/* The last chapter. The choices work by script: their place is kept until it runs. */
+.kps-choices {
+  margin-top: 0.75rem;
+  visibility: hidden;
+}
+
+.kps[data-story] .kps-choices {
+  visibility: visible;
+}
+
+.kps-choices-label {
+  font-weight: 650;
+}
+
+.kps-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.kps-choice {
+  min-height: 3rem;
+  padding-inline: 0.3125rem;
+  border: 2px solid var(--kps-steel);
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kps-choice[aria-pressed='true'] {
+  border-color: #ffffff;
+  background-color: #ffffff;
+  color: var(--color-ink);
+}
+
+.kps-choice-note {
+  max-width: 29em;
+  min-height: 3em;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.kps-onward {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+/* --- The rail ---------------------------------------------------------------------------- */
+
+/*
+ * Last in the column, and held at the bottom edge of the window while the story is on screen.
+ * Its place uses no viewport unit, so a phone's address bar cannot leave it floating.
+ */
+.kps-rail {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--kps-rail);
+  padding-inline: 0.5rem;
+  background-color: var(--kps-rail-bg);
+}
+
+.kps-steps {
+  display: none;
+}
+
+.kps-rail-now {
+  flex: 1 0 100%;
+  min-height: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.kps-marks {
+  display: flex;
+}
+
+.kps-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--kps-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.kps-mark:hover {
+  color: #ffffff;
+  text-decoration-line: underline;
+}
+
+.kps-mark[aria-current] {
+  color: #ffffff;
+  font-weight: 750;
+  box-shadow: inset 0 -3px 0 #ffffff;
+}
+
+/* Read out, and not shown: a phone has no room for them. */
+.kps-mark-name,
+.kps-skip-rest {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kps-skip {
+  position: relative;
+  justify-content: center;
+  margin-left: 0.25rem;
+}
+
+/* --- The wide layout: the cabinet beside the words --------------------------------------- */
+
+@media (min-width: 64rem) and (min-height: 30rem) and (min-aspect-ratio: 5/4) {
+  .kps {
+    /* The store's header, which stands above the stage until the page is scrolled. */
+    --kps-top: 9.5rem;
+    --kps-rail: 4.75rem;
+    --kps-unit: clamp(
+      16px,
+      min(3.472vw, calc((var(--kps-h) - var(--kps-top) - var(--kps-rail) - 3rem) / 14.08)),
+      64px
+    );
+    /* The same once the top of the page has left: the script lets the cabinet grow to it. */
+    --kps-unit-full: clamp(
+      16px,
+      min(3.472vw, calc((var(--kps-view) - var(--kps-rail) - 3rem) / 14.08)),
+      64px
+    );
+    --kps-ax: 74%;
+    --kps-ay: calc((var(--kps-h) - var(--kps-top) - var(--kps-rail)) / 2);
+    --kps-line: var(--kps-hd);
+    --kps-tuck: 0px;
+    --kps-step: calc(1.2 * var(--kps-view));
+    --kps-gap: calc(0.4 * var(--kps-view));
+  }
+
+  /*
+   * A whole screen, and the words flow over it. The words are moved up, and the scene keeps its
+   * room: with a negative margin of its own a pinned block is held past the end of the story,
+   * over the categories.
+   */
+  .kps-scene-layer {
+    z-index: 0;
+    height: var(--kps-view);
+  }
+
+  .kps-flow {
+    margin-top: calc(-1 * var(--kps-view));
+  }
+
+  /* On a very wide window the wall and the floor run on past this box to the edges. */
+  .kps-scene {
+    max-width: 120rem;
+    margin-inline: auto;
+    transform-origin: var(--kps-ax) var(--kps-ay);
+  }
+
+  .kps-scrim-a {
+    display: block;
+    transform-origin: var(--kps-ax) var(--kps-ay);
+    background-image: linear-gradient(to right, #00525b 43%, rgb(0 82 91 / 0) 60%);
+  }
+
+  .kps-scrim-a::before {
+    position: absolute;
+    top: 0;
+    /* one px over the seam */
+    right: calc(100% - 1px);
+    bottom: 0;
+    width: 100%;
+    background-color: #00525b;
+    content: '';
+  }
+
+  .kps-scrim-b {
+    display: none;
+  }
+
+  .kps-chapter {
+    max-width: 120rem;
+    margin-inline: auto;
+  }
+
+  .kps-body {
+    width: min(40rem, 44.5%);
+    max-width: none;
+    margin-inline: max(1.5rem, 4.44%) 0;
+    padding: clamp(3rem, calc(0.16 * var(--kps-h)), 10rem) 0 0;
+  }
+
+  .kps-chapter[data-chapter='0'] .kps-body {
+    display: block;
+    padding-top: clamp(1.5rem, calc(0.05 * var(--kps-h)), 3.5rem);
+  }
+
+  .kps-eyebrow {
+    margin-bottom: clamp(0.5rem, calc(0.02 * var(--kps-h)), 1.125rem);
+    font-size: clamp(1rem, calc(0.021 * var(--kps-h)), 1.1875rem);
+  }
+
+  .kps-number {
+    margin-bottom: clamp(0.5rem, calc(0.02 * var(--kps-h)), 1.125rem);
+    font-size: clamp(1rem, calc(0.0245 * var(--kps-h)), 1.375rem);
+    line-height: 1;
+  }
+
+  .kps-title {
+    font-size: clamp(2rem, min(4.6vw, calc(0.078 * var(--kps-h))), 4.375rem);
+  }
+
+  .kps-text {
+    margin-top: clamp(0.75rem, calc(0.0267 * var(--kps-h)), 1.5rem);
+    font-size: clamp(1rem, calc(0.021 * var(--kps-h)), 1.1875rem);
+  }
+
+  .kps-actions,
+  .kps-rows,
+  .kps-counter,
+  .kps-choices {
+    margin-top: clamp(0.75rem, calc(0.0267 * var(--kps-h)), 1.5rem);
+  }
+
+  .kps-actions {
+    gap: 0.75rem;
+  }
+
+  .kps-button {
+    min-height: clamp(2.875rem, calc(0.06 * var(--kps-h)), 3.375rem);
+    padding-inline: 1.625rem;
+    font-size: 1.0625rem;
+    letter-spacing: normal;
+  }
+
+  .kps-cue {
+    margin-top: clamp(0.75rem, calc(0.02 * var(--kps-h)), 1.125rem);
+  }
+
+  .kps-row {
+    padding-block: clamp(0rem, calc(0.004 * var(--kps-h)), 0.25rem);
+  }
+
+  .kps-row-name,
+  .kps-row-price,
+  .kps-count-label {
+    font-size: 1.0625rem;
+  }
+
+  .kps-count {
+    font-size: clamp(3.5rem, calc(0.138 * var(--kps-h)), 7.75rem);
+  }
+
+  .kps-choice-row {
+    gap: 0.5rem;
+  }
+
+  .kps-choice {
+    padding-inline: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .kps-rail {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    padding-inline: 1.5rem;
+  }
+
+  /* Their place is kept; they are shown once their script is there. */
+  .kps-steps {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    visibility: hidden;
+  }
+
+  .kps[data-story] .kps-steps {
+    visibility: visible;
+  }
+
+  .kps-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding-inline: 0.75rem;
+    border: 2px solid var(--kps-steel);
+    background-color: transparent;
+    color: #ffffff;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .kps-step:hover {
+    border-color: #ffffff;
+  }
+
+  .kps-step[aria-disabled] {
+    border-color: var(--kps-steel);
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .kps-chevron {
+    flex: none;
+    width: 0.625rem;
+    height: 1rem;
+  }
+
+  .kps-rail-now {
+    display: none;
+  }
+
+  .kps-marks {
+    flex: 1 1 0;
+    align-self: stretch;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .kps-mark-item {
+    display: flex;
+    flex: 1 1 auto;
+  }
+
+  .kps-mark {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 0.375rem;
+    padding-inline: 0.125rem;
+    border-top: 2px solid var(--kps-steel);
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .kps-mark[aria-current] {
+    border-top-color: #ffffff;
+    box-shadow: inset 0 4px 0 #ffffff;
+  }
+
+  .kps-mark-name,
+  .kps-skip-rest {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .kps-skip {
+    flex: none;
+    margin-left: 0;
+  }
+
+  /* The link is a flex box, which would drop the space these words begin with. */
+  .kps-skip-rest {
+    white-space: pre;
+  }
+}
+
+/* A narrower window breaks the header into one more line. */
+@media (min-width: 64rem) and (min-height: 30rem) and (min-aspect-ratio: 5/4) and (max-width: 79.99rem) {
+  .kps {
+    --kps-top: 12.5rem;
+  }
+}
+
+/* --- The room each chapter takes ---------------------------------------------------------- */
+
+/*
+ * Decided here and not by script, so the page has its height from the first paint. Someone who
+ * asks for less motion gets the chapters one after the other, without room for a flight.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .kps-chapter {
+    min-height: var(--kps-step);
+    padding-bottom: var(--kps-gap);
+  }
+
+  /* It fills what the scene and the rail leave free, and the page goes on after it. */
+  .kps-chapter-last {
+    min-height: calc(var(--kps-h) - var(--kps-line) - var(--kps-rail) + var(--kps-tuck));
+    padding-bottom: 2rem;
+  }
+}
+
+/* --- A window too low for the story (a phone on its side): nothing is pinned --------------- */
+
+@media (max-height: 29.9375rem) {
+  .kps {
+    --kps-hd: 0px;
+    --kps-s: min(70vh, 20rem);
+    --kps-line: 0px;
+    --kps-tuck: 0px;
+  }
+
+  .kps-scene-layer {
+    position: relative;
+    top: 0;
+  }
+
+  /* No script runs the story here, so nothing waits for one. */
+  .kps-choices,
+  .kps-cue,
+  .kps-rail-now {
+    display: none;
+  }
+
+  .kps-chapter[data-pin] .kps-body,
+  .kps-rail {
+    position: static;
+  }
+
+  /* Where it stands in the document: a row of links after the opening. */
+  .kps-rail {
+    order: 0;
+  }
+
+  .kps-chapter,
+  .kps-chapter-last {
+    min-height: 0;
+    padding-bottom: 2rem;
+  }
+}

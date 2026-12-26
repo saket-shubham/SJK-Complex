@@ -26,10 +26,12 @@
 //
 // What a visitor does: in a loop, one request and then a pause. The request is drawn from
 // the mix in MIX below, which is the catalogue requests that the store's own pages make
-// (apps/web/app/lib/catalogue.server.ts): the category tree, the home page's featured
-// products, a category, its list with and without filters and sorting, its filters, a
+// (apps/web/app/lib/catalogue.server.ts, landing.server.ts and collections.server.ts): the
+// category tree, a category, its list with and without filters and sorting, its filters, a
 // search (now and then misspelt), the suggestions, a product, its related products and a
-// delivery check. The sign-in, cart, checkout, payment and mail are not part of it.
+// delivery check. The home page asks five requests: the category tree, its featured products,
+// the collections, and twice the comparison, for the products of its cabinet story; so the
+// comparison is drawn twice as often as the other two. The sign-in, cart, checkout, payment and mail are not part of it.
 //
 // Nothing about the catalogue is written here: the categories, products, product codes,
 // filter values and search words are read from the API before the run starts.
@@ -46,22 +48,27 @@ import { parseArgs } from 'node:util';
 
 /** Share of each kind of request, in parts of a hundred. */
 const MIX = [
-  ['category tree', 18],
-  ['home: featured products', 6],
-  ['category', 8],
-  ['list', 10],
-  ['list, filtered and sorted', 8],
-  ['filters', 10],
-  ['search', 7],
+  ['category tree', 16],
+  ['home: featured products', 5],
+  ['home: collections', 5],
+  ['home: story products', 10],
+  ['category', 7],
+  ['list', 8],
+  ['list, filtered and sorted', 6],
+  ['filters', 8],
+  ['search', 6],
   ['search, misspelt', 1],
-  ['suggestions', 10],
-  ['product', 9],
-  ['related products', 9],
+  ['suggestions', 8],
+  ['product', 8],
+  ['related products', 8],
   ['delivery check', 4],
 ];
 
-/** How many catalogue requests one page view of the store makes, for the page-view figure. */
+/** How many catalogue requests one page view of the store makes on average (the home page: 5), for the page-view figure. */
 const REQUESTS_PER_PAGE_VIEW = 3;
+
+/** How many products one comparison is asked for (COMPARE_MAX_PRODUCTS of the contracts). */
+const COMPARED = 4;
 
 const SORTS = ['name', 'price_asc', 'price_desc', 'newest'];
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -257,6 +264,13 @@ function addressOf(kind, catalogue, options, random) {
       return '/categories';
     case 'home: featured products':
       return '/products?featured=true';
+    case 'home: collections':
+      return '/collections';
+    case 'home: story products': {
+      const slugs = new Set();
+      for (let index = 0; index < COMPARED; index += 1) slugs.add(pick(random, products).slug);
+      return `/compare?${query([...slugs].map((slug) => ['slug', slug]))}`;
+    }
     case 'category':
       return `/categories/${pick(random, categories)}`;
     case 'list':

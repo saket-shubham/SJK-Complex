@@ -645,6 +645,9 @@ enum MediaLicence {
   supplier_permission
   licensed
   public_domain
+  /// Copied from another site, without permission, until the store has its own photograph.
+  /// Shown only where demo data is allowed (ADR 0028).
+  stand_in
 
   @@map("media_licence")
 }

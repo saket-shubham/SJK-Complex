@@ -18,6 +18,7 @@ import { CompareLink, ComparisonUnderWay } from '~/components/catalogue/compare'
 import { DeliveryOptions } from '~/components/catalogue/delivery-options';
 import { OptionChooser } from '~/components/catalogue/option-chooser';
 import { ProductGrid } from '~/components/catalogue/product-card';
+import { SamplePictureBadge } from '~/components/catalogue/product-picture';
 import { KeepForLater } from '~/components/catalogue/save-controls';
 import { ProductStructuredData } from '~/components/catalogue/structured-data';
 import { BusinessPriceSection, QuoteRequestLink } from '~/components/quotes/business-parts';
@@ -213,7 +214,24 @@ const BAND_COLUMNS: readonly Column<PriceBand>[] = [
  * Whether the chosen size can be had now, as the API said. A size the store keeps no stock
  * record of is "on sale" and nothing more. How many there are is never shown.
  */
-function AvailabilityLine({ availability, demo }: { availability: Availability; demo: boolean }) {
+function AvailabilityLine({
+  availability,
+  quoted,
+  demo,
+}: {
+  availability: Availability;
+  /** Sold on quotation only. */
+  quoted: boolean;
+  demo: boolean;
+}) {
+  if (quoted && availability === 'not_tracked') {
+    return (
+      <>
+        On quotation.{' '}
+        <span className="text-ink-muted">The quotation says what the store can supply.</span>
+      </>
+    );
+  }
   if (availability === 'not_tracked') {
     return (
       <>
@@ -438,9 +456,19 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                   fetchPriority="high"
                   className="mx-auto h-auto max-h-80 w-full rounded-sm object-contain"
                 />
-                {images.length > 1 ? (
+                {images.length > 1 || picture.standIn === true ? (
                   <figcaption className="mt-3 text-center text-sm text-ink-muted">
-                    Picture {imageIndex + 1} of {images.length}
+                    {images.length > 1 ? (
+                      <span className="block">
+                        Picture {imageIndex + 1} of {images.length}
+                      </span>
+                    ) : null}
+                    <SamplePictureBadge image={picture} />
+                    {picture.standIn === true ? (
+                      <span className="mt-1 block">
+                        Not a photograph of our own goods. The product may differ.
+                      </span>
+                    ) : null}
                   </figcaption>
                 ) : null}
               </>
@@ -558,7 +586,11 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               <dt className="text-ink-muted">Availability</dt>
               <dd data-testid="chosen-availability">
                 {selected.available ? (
-                  <AvailabilityLine availability={selected.variant.availability} demo={demo} />
+                  <AvailabilityLine
+                    availability={selected.variant.availability}
+                    quoted={selected.variant.saleMode === 'quote_only'}
+                    demo={demo}
+                  />
                 ) : (
                   <>
                     Unavailable.{' '}
@@ -586,7 +618,9 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               <dd>{category.name}</dd>
             </dl>
             <p className="mt-3 max-w-prose text-sm text-ink-muted">
-              Every price is for one pack{demo ? ' and is made up for this demonstration' : ''}.
+              {selected.available && selected.variant.saleMode === 'quote_only'
+                ? 'No price is shown for this size. Ask for a quotation, and the store answers with one.'
+                : `Every price is for one pack${demo ? ' and is made up for this demonstration' : ''}.`}
             </p>
           </section>
 
@@ -613,7 +647,9 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
 
           <section aria-labelledby="add-to-cart" className="mt-8" data-testid="add-to-cart">
             <h2 id="add-to-cart" className="text-2xl">
-              Add to cart
+              {selected.available && selected.variant.saleMode === 'quote_only'
+                ? 'Ask for a quote'
+                : 'Add to cart'}
             </h2>
             <div className="mt-3 max-w-prose">
               {cannotOrder !== null || !selected.available ? (

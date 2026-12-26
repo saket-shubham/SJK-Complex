@@ -45,14 +45,14 @@ test.describe('header', () => {
     for (const path of ['/', '/categories', `/p/${PRODUCT.slug}`, '/login']) {
       await openPage(page, path);
       await expect(page.getByRole('banner')).toContainText(
-        'Sample products and prices. Payments are simulated: no money moves.',
+        'Trial store. Payments are simulated: no money moves.',
       );
     }
   });
 
   test('the name leads home from anywhere', async ({ page }) => {
     await openPage(page, '/help');
-    await page.getByRole('banner').getByRole('link', { name: 'Fixwell Supply' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'KP' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME_HEADING);
   });
@@ -289,7 +289,7 @@ test.describe('menu drawer (phone)', () => {
     await expect(drawer(page)).toBeVisible();
   });
 
-  test('keeps the search box in reach, on a row of its own', async ({ page }) => {
+  test('keeps the search box in reach, in the one row of the band', async ({ page }) => {
     await openPage(page, '/');
     // Two copies are in the page, one for each layout. Only the one that fits is displayed,
     // so only that one is offered to a screen reader or to the Tab key.
@@ -299,8 +299,21 @@ test.describe('menu drawer (phone)', () => {
     await expect(copies).toHaveCount(2);
     await expect(box).toHaveCount(1);
     await expect(box).toBeVisible();
-    const size = await box.boundingBox();
-    expect(size?.width).toBeGreaterThan(240);
+
+    // One row: the band is as high as a control and its two margins.
+    const band = await page.locator('.store-band').boundingBox();
+    expect(band?.height).toBe(60);
+
+    // In use, the box takes the place of the name, the account and the cart, and gives it back.
+    const banner = page.getByRole('banner');
+    await box.focus();
+    expect((await box.boundingBox())?.width).toBeGreaterThan(200);
+    await expect(banner.getByRole('link', { name: 'Cart' })).not.toBeInViewport();
+    await box.fill('hinge');
+    await expect(banner.getByRole('button', { name: 'Search' })).toBeInViewport({ ratio: 1 });
+    await box.blur();
+    await expect(banner.getByRole('link', { name: 'Cart' })).toBeInViewport({ ratio: 1 });
+    await expect(banner.getByRole('link', { name: 'KP' })).toBeInViewport({ ratio: 1 });
   });
 });
 
@@ -450,7 +463,7 @@ test.describe('footer', () => {
       'Delivery information',
       'Returns and refunds',
     ]);
-    await expect(footer).toContainText('Fixwell Supply is a placeholder name');
+    await expect(footer).toContainText('KP stands for Krishna Ply');
     await expect(footer).toContainText(
       'Payments are simulated: no money moves and nothing is delivered.',
     );
@@ -478,10 +491,18 @@ test.describe('footer', () => {
     const text = await response.text();
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('text/plain');
-    for (const font of ['Inter', 'Barlow Semi Condensed', 'JetBrains Mono']) {
+    // Four typefaces since Phase 15: Archivo is the home page's. Each is named in the list at
+    // the top with the package it came from, and each brings its own copy of the licence.
+    for (const font of [
+      'Inter: body text and controls. @fontsource/inter',
+      'Barlow Semi Condensed: headings. @fontsource/barlow-semi-condensed',
+      'JetBrains Mono: product codes. @fontsource/jetbrains-mono',
+      'Archivo: the home page. @fontsource-variable/archivo',
+    ]) {
       expect(text).toContain(font);
     }
-    expect(text.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(3);
+    expect(text).toContain('Copyright 2020 The Archivo Project Authors');
+    expect(text.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(4);
   });
 });
 

@@ -4,7 +4,7 @@ For a customer or a business buyer. It describes the pilot build: **a demonstrat
 
 - **No money moves.** Every payment and every refund goes through a payment simulator.
 - **Nothing is delivered.** The products, prices, stock and delivery charges are samples, marked "Demo".
-- "Fixwell Supply" is a placeholder name.
+- The store is called "KP", short for "Krishna Ply". Its logo is a placeholder.
 
 Each task below gives the page's address and the words on its buttons.
 

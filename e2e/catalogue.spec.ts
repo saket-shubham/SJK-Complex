@@ -410,6 +410,40 @@ test.describe('what the catalogue refuses', () => {
 });
 
 test.describe('pictures', () => {
+  test('that are not the store’s own are marked wherever they are shown', async ({ page }) => {
+    test.slow();
+    const product = await makeProduct();
+    await transition(product.id, 'submit');
+    await transition(product.id, 'publish');
+    try {
+      await signInAsDemo(page, DEMO.catalogue);
+      await openPage(page, `/admin/catalogue/${product.id}`);
+      const section = pictures(page);
+      await section.getByLabel('Picture file').setInputFiles({
+        name: 'crate.png',
+        mimeType: 'image/png',
+        buffer: pngFile(),
+      });
+      await section.getByLabel('What the picture shows').fill('A grey plastic crate');
+      await section.getByLabel('Where the picture comes from').fill('Drawn for this test');
+      await section.getByLabel('Right to use it').selectOption('stand_in');
+      await section.getByRole('button', { name: 'Add picture' }).click();
+      await expect(section.getByRole('status')).toContainText('The picture has been added');
+      await section.getByRole('button', { name: /^Approve/ }).click();
+      await expect(section.getByRole('status')).toContainText('The picture has been approved');
+
+      for (const path of [`/p/${product.slug}`, `/search?q=${product.sku}`]) {
+        await openPage(page, path);
+        await expect(
+          page.getByRole('main').getByText('Sample picture', { exact: true }).first(),
+        ).toBeVisible();
+        await expectPageIsSound(page);
+      }
+    } finally {
+      await takeOut(product.id);
+    }
+  });
+
   test('are checked, wait for approval, appear in the store and can be removed', async ({
     page,
   }) => {
@@ -487,6 +521,16 @@ test.describe('pictures', () => {
         await shown.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth),
       ).toBe(48);
       await expect(page.getByRole('main')).not.toContainText('A drawing for the category');
+      await expectPageIsSound(page);
+
+      // The card shows it too, in place of the drawing.
+      await openPage(page, `/search?q=${product.sku}`);
+      const photograph = page.getByRole('main').getByRole('article').locator('img').first();
+      await expect(photograph).toBeVisible();
+      await expect
+        .poll(() => photograph.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBe(48);
+      await expect(page.getByRole('main')).not.toContainText('Sample picture');
       await expectPageIsSound(page);
 
       await openPage(page, `/admin/catalogue/${product.id}`);

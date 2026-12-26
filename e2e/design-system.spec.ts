@@ -40,6 +40,8 @@ test.describe('design system page', () => {
       'Table',
       'Cards',
       'Drawings and icons',
+      // Phase 15: parts of the home page's cabinet story, and its palette.
+      'Cabinet story',
     ]);
     expect(problems).toEqual([]);
   });
