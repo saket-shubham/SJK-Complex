@@ -67,8 +67,16 @@ describe('transactional outbox', () => {
     await moduleRef.close();
   });
 
+  /**
+   * Due a second ago, and so due at once: the time is this computer's, the worker asks by the
+   * database's clock, and the two can be some milliseconds apart (Docker's clock drifts).
+   */
   const enqueue = (type: string, payload: Record<string, string | number> = {}): Promise<string> =>
-    prisma.$transaction((transaction) => outbox.enqueue(transaction, { type, payload }));
+    prisma.$transaction(async (transaction) => {
+      const id = await outbox.enqueue(transaction, { type, payload });
+      await transaction.$executeRaw`UPDATE outbox_events SET next_attempt_at = next_attempt_at - interval '1 second' WHERE id = ${id}::uuid`;
+      return id;
+    });
   /** Enqueues `count` events, oldest first, each with its own millisecond timestamp. */
   const enqueueInOrder = async (count: number): Promise<string[]> => {
     const ids: string[] = [];
@@ -144,6 +152,27 @@ describe('transactional outbox', () => {
 
       expect((await worker.runOnce()).claimed).toBe(2);
       expect(delivered.map((event) => event.id)).toEqual(ids);
+    });
+
+    it('takes no more than one batch, however PostgreSQL chooses to join', async () => {
+      // With these switched off it compares row by row, and used to pick a new batch each time.
+      const ids = await enqueueInOrder(BATCH_SIZE * 2);
+      const slow = ['hashjoin', 'mergejoin', 'material', 'hashagg', 'sort'];
+      const claimed = await prisma.$transaction(async (transaction) => {
+        for (const way of slow) {
+          await transaction.$queryRaw`SELECT set_config(${`enable_${way}`}, 'off', true)`;
+        }
+        const client = worker as unknown as { prisma: unknown; claim(): Promise<unknown[]> };
+        const own = client.prisma;
+        client.prisma = transaction;
+        try {
+          return await client.claim();
+        } finally {
+          client.prisma = own;
+        }
+      });
+      expect(claimed).toHaveLength(BATCH_SIZE);
+      expect(ids).toHaveLength(BATCH_SIZE * 2);
     });
 
     it('leaves an event that is not due yet', async () => {

@@ -150,13 +150,11 @@ export class OutboxWorker implements OnApplicationShutdown {
 
   private async claim(): Promise<ClaimedRow[]> {
     const { batchSize, leaseSeconds, maxAttempts } = this.config.outbox;
+    // The batch is picked in a step of its own (MATERIALIZED), so that it is picked once. As a
+    // subquery of the UPDATE, PostgreSQL may run it again for each row it compares: each run
+    // skips what the runs before it locked, and the batch grows past its limit.
     const rows = await this.prisma.$queryRaw<ClaimedRow[]>`
-      UPDATE outbox_events AS event
-      SET state = 'processing',
-          attempts = event.attempts + 1,
-          locked_until = now() + make_interval(secs => ${leaseSeconds}::double precision),
-          updated_at = now()
-      WHERE event.id IN (
+      WITH picked AS MATERIALIZED (
         SELECT candidate.id
         FROM outbox_events AS candidate
         WHERE candidate.attempts < ${maxAttempts}::int
@@ -168,6 +166,13 @@ export class OutboxWorker implements OnApplicationShutdown {
         LIMIT ${batchSize}::int
         FOR UPDATE SKIP LOCKED
       )
+      UPDATE outbox_events AS event
+      SET state = 'processing',
+          attempts = event.attempts + 1,
+          locked_until = now() + make_interval(secs => ${leaseSeconds}::double precision),
+          updated_at = now()
+      FROM picked
+      WHERE event.id = picked.id
       RETURNING event.id, event.type, event.payload, event.attempts, event.created_at`;
 
     // RETURNING does not promise an order; deliver oldest first.
